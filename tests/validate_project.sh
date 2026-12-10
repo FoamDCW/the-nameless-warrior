@@ -48,7 +48,7 @@ require_text "export_presets.cfg" 'package/unique_name="com.foamdcw.thenamelessw
 echo "Checking startup scenes..."
 require_text "scenes/hello_world.tscn" 'text = "THE NAMELESS WARRIOR"'
 require_text "scenes/core/bootstrap.tscn" 'text = "THE NAMELESS WARRIOR"'
-require_text "scenes/core/bootstrap.tscn" 'CORE_BOOTSTRAP'
+require_text "scripts/core/bootstrap.gd" 'CORE_BOOTSTRAP_READY'
 
 echo "Checking architecture baseline..."
 require_text "docs/architecture/technical-architecture.md" "offline-first"
