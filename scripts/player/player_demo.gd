@@ -94,6 +94,7 @@ func _build_hud() -> void:
 	var hud := Control.new()
 	hud.name = "HUD"
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ui_theme := Theme.new()
 	var ui_font := load("res://assets/fonts/NotoSansThai.ttf") as Font
 	if ui_font != null:
@@ -111,6 +112,9 @@ func _build_hud() -> void:
 	_back_button.name = "BackButton"
 	_back_button.position = Vector2(520, 32)
 	_back_button.size = Vector2(176, 62)
+	_back_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_back_button.focus_mode = Control.FOCUS_ALL
+	_back_button.z_index = 20
 	_back_button.add_theme_font_size_override("font_size", 20)
 	_back_button.add_theme_color_override("font_color", Color("#f0e5d1"))
 	var back_style := StyleBoxFlat.new()
@@ -186,4 +190,6 @@ func _on_dodge_requested() -> void:
 
 
 func _return_to_bootstrap() -> void:
-	SceneRouter.change_to("res://scenes/core/bootstrap.tscn")
+	var result: Error = SceneRouter.change_to("res://scenes/core/bootstrap.tscn")
+	if result != OK:
+		push_error("Could not return to the main menu. SceneRouter error: %s" % error_string(result))

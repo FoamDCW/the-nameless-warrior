@@ -12,16 +12,16 @@ var _held_actions: Array[StringName] = []
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	## PASS keeps the overlay transparent to HUD controls while allowing its
-	## child Buttons to receive real mouse and touchscreen GUI events.
-	mouse_filter = Control.MOUSE_FILTER_PASS
+	## The full-screen overlay and its layout containers must not intercept
+	## taps intended for sibling HUD controls such as the Back button.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_control_group(["←", "→"], ["move_left", "move_right"], false)
 	_build_control_group(["↑", "↻"], ["jump", "dodge"], true)
 
 
 func _build_control_group(labels: Array, actions: Array, align_right: bool) -> void:
 	var group := HBoxContainer.new()
-	group.mouse_filter = Control.MOUSE_FILTER_PASS
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	group.add_theme_constant_override("separation", 12)
 	group.anchor_top = 1.0
 	group.anchor_bottom = 1.0
@@ -54,14 +54,16 @@ func _build_control_group(labels: Array, actions: Array, align_right: bool) -> v
 		button.add_theme_stylebox_override("normal", style)
 		button.add_theme_stylebox_override("pressed", style)
 		var action: StringName = actions[index]
-		button.button_down.connect(_press_action.bind(action))
-		button.button_up.connect(_release_action.bind(action))
+		var original_label: String = labels[index]
+		button.button_down.connect(_press_action.bind(action, button, original_label))
+		button.button_up.connect(_release_action.bind(action, button, original_label))
 		group.add_child(button)
 
 
-func _press_action(action: StringName) -> void:
+func _press_action(action: StringName, button: Button, original_label: String) -> void:
 	if action == &"dodge":
-		## Dodge is a one-shot intent: emit immediately on finger-down.
+		## Give immediate visual feedback on finger-down, then notify gameplay.
+		button.text = "✓"
 		action_tapped.emit(action)
 		return
 	if not _held_actions.has(action):
@@ -69,8 +71,9 @@ func _press_action(action: StringName) -> void:
 	Input.action_press(action)
 
 
-func _release_action(action: StringName) -> void:
+func _release_action(action: StringName, button: Button, original_label: String) -> void:
 	if action == &"dodge":
+		button.text = original_label
 		return
 	Input.action_release(action)
 	_held_actions.erase(action)
