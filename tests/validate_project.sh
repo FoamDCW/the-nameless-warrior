@@ -20,15 +20,20 @@ echo "Checking required project files..."
 require_file "project.godot"
 require_file "export_presets.cfg"
 require_file "scenes/hello_world.tscn"
+require_file "scenes/core/bootstrap.tscn"
+require_file "scripts/core/bootstrap.gd"
+require_file "scripts/core/scene_router.gd"
+require_file "scripts/services/app_lifecycle.gd"
 require_file ".github/workflows/android-debug.yml"
 require_file "docs/architecture/technical-architecture.md"
 require_file "docs/architecture/project-structure.md"
 require_file "docs/architecture/data-contracts.md"
 require_file "tests/validate_data_contracts.sh"
+require_file "tests/validate_core_runtime.sh"
 
 echo "Checking Godot project configuration..."
 require_text "project.godot" 'config/name="The Nameless Warrior"'
-require_text "project.godot" 'run/main_scene="res://scenes/hello_world.tscn"'
+require_text "project.godot" 'run/main_scene="res://scenes/core/bootstrap.tscn"'
 require_text "project.godot" 'window/handheld/orientation=1'
 require_text "project.godot" 'renderer/rendering_method="gl_compatibility"'
 require_text "project.godot" 'textures/vram_compression/import_etc2_astc=true'
@@ -40,8 +45,10 @@ require_text "export_presets.cfg" 'architectures/arm64-v8a=true'
 require_text "export_presets.cfg" 'screen/orientation=1'
 require_text "export_presets.cfg" 'package/unique_name="com.foamdcw.thenamelesswarrior"'
 
-echo "Checking Hello World scene..."
+echo "Checking startup scenes..."
 require_text "scenes/hello_world.tscn" 'text = "THE NAMELESS WARRIOR"'
+require_text "scenes/core/bootstrap.tscn" 'text = "THE NAMELESS WARRIOR"'
+require_text "scenes/core/bootstrap.tscn" 'CORE_BOOTSTRAP'
 
 echo "Checking architecture baseline..."
 require_text "docs/architecture/technical-architecture.md" "offline-first"
