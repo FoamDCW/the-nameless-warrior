@@ -1,0 +1,16 @@
+# Godot generated editor/cache data
+.godot/
+
+# Exported builds
+/build/
+/dist/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Local/editor files
+.export/
+*.tmp
+.DS_Store
+Thumbs.db
