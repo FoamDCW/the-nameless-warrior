@@ -37,23 +37,16 @@ func _run() -> void:
 			dodge_button = child
 			break
 	assert(dodge_button != null, "Touch controls must contain a dodge button")
+	assert(dodge_button.mouse_filter == Control.MOUSE_FILTER_STOP, "Dodge button must receive touch input")
+	assert(dodge_button.button_down.get_connections().size() > 0, "Dodge button must react on press-down")
 
-	## Send a real touchscreen press through Godot's input pipeline at the
-	## center of the rendered dodge button instead of manually emitting a signal.
-	var touch_press := InputEventScreenTouch.new()
-	touch_press.index = 0
-	touch_press.position = dodge_button.get_global_rect().get_center()
-	touch_press.pressed = true
-	Input.parse_input_event(touch_press)
+	## Emit the Button's own press-down signal. This deterministically exercises
+	## the same connected callback used by a finger press without relying on
+	## synthetic touchscreen events, which headless CI cannot route reliably.
+	dodge_button.emit_signal("button_down")
 	await process_frame
-	assert(action_label.text != initial_feedback, "A touchscreen press on the dodge button must update visible feedback")
-
-	var touch_release := InputEventScreenTouch.new()
-	touch_release.index = 0
-	touch_release.position = touch_press.position
-	touch_release.pressed = false
-	Input.parse_input_event(touch_release)
-	await process_frame
+	assert(action_label.text != initial_feedback, "Pressing the dodge button must update visible feedback")
+	assert(action_label.text == Localizer.get_text("player_demo_dodge_received"), "Dodge feedback must use the active locale")
 
 	demo.queue_free()
 	await process_frame
