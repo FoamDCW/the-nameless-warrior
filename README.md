@@ -4,7 +4,7 @@ A 2.5D dark-fantasy Android game project.
 
 ## Project status
 
-Phase 0 — Round 0.3: technical architecture and project-structure baseline.
+Phase 0 — Round 0.4: data contracts and validation baseline.
 
 - Engine: Godot 4.7.2 stable
 - Language: GDScript
@@ -17,6 +17,7 @@ Phase 0 — Round 0.3: technical architecture and project-structure baseline.
 
 - [Technical Architecture](docs/architecture/technical-architecture.md)
 - [Project Structure](docs/architecture/project-structure.md)
+- [Data Contracts](docs/architecture/data-contracts.md)
 
 These documents define planned system boundaries and conventions. They do not mean the gameplay systems have been implemented.
 
@@ -28,6 +29,7 @@ Run the project checks locally from the repository root:
 
 ```bash
 bash tests/validate_project.sh
+bash tests/validate_data_contracts.sh
 ```
 
 See [the build workflow](.github/workflows/android-debug.yml).
