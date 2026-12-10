@@ -23,6 +23,8 @@ require_file "scenes/hello_world.tscn"
 require_file ".github/workflows/android-debug.yml"
 require_file "docs/architecture/technical-architecture.md"
 require_file "docs/architecture/project-structure.md"
+require_file "docs/architecture/data-contracts.md"
+require_file "tests/validate_data_contracts.sh"
 
 echo "Checking Godot project configuration..."
 require_text "project.godot" 'config/name="The Nameless Warrior"'
@@ -48,5 +50,7 @@ require_text "docs/architecture/technical-architecture.md" "unbanked"
 require_text "docs/architecture/technical-architecture.md" "No gameplay feature is authorized"
 require_text "docs/architecture/project-structure.md" "Target layout"
 require_text "docs/architecture/project-structure.md" "Current implementation status"
+require_text "docs/architecture/data-contracts.md" "Round 0.4 baseline"
+require_text "docs/architecture/data-contracts.md" "No gameplay code"
 
-echo "PASS: Project structure, architecture baseline and Android configuration checks passed."
+echo "PASS: Project structure, architecture and data-contract baseline checks passed."
