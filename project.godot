@@ -1,13 +1,18 @@
-; The Nameless Warrior — Phase 0 Hello World project
-; ค่าตั้งต้นสำหรับโปรเจกต์ Android แนวตั้ง
+; The Nameless Warrior — Phase 0 Core Runtime Foundation
+; Android portrait project
 
 config_version=5
 
 [application]
 
 config/name="The Nameless Warrior"
-run/main_scene="res://scenes/hello_world.tscn"
+run/main_scene="res://scenes/core/bootstrap.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+SceneRouter="*res://scripts/core/scene_router.gd"
+AppLifecycle="*res://scripts/services/app_lifecycle.gd"
 
 [display]
 
