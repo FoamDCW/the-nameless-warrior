@@ -39,6 +39,19 @@ func _run() -> void:
 	assert(player.request_attack(player.heavy_attack_hold_seconds) == &"heavy", "Heavy attack request must return its action type")
 	assert(attacks == [&"quick", &"heavy"], "Attack requests must emit their classified action")
 
+	## Simulate a normal touch release.
+	player.update_attack_input(true, true, false, 1000)
+	assert(player._attack_started_at_msec == 1000, "Press must begin attack tracking")
+	player.update_attack_input(false, false, true, 1200)
+	assert(player._attack_started_at_msec == -1, "Release must always clear attack tracking")
+	assert(attacks.size() == 3 and attacks[2] == &"quick", "Release must emit exactly one quick attack")
+
+	## Simulate a lost just-released edge: the held-state fallback must still clear.
+	player.update_attack_input(true, true, false, 2000)
+	player.update_attack_input(false, false, false, 2500)
+	assert(player._attack_started_at_msec == -1, "A released action without an edge must not remain stuck")
+	assert(attacks.size() == 4 and attacks[3] == &"heavy", "Fallback release must classify held duration")
+
 	var controls := load("res://scenes/ui/player_touch_controls.tscn") as PackedScene
 	assert(controls != null, "Touch controls scene must load")
 	var controls_instance := controls.instantiate()
