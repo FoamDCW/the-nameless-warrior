@@ -10,15 +10,17 @@
     "gameplay_notice": "The journey begins soon.",
     "footer_label": "DARKNESS REMEMBERS",
     "try_controls_button": "TRY PLAYER CONTROLS",
-    "player_demo_title": "PLAYER MOVEMENT TEST",
-    "player_demo_hint": "Hold ← / → to move. Tap ↑ to jump. Use ↻ to test the dodge signal. Keyboard: A / D, Space, Shift.",
+    "player_demo_title": "PLAYER MOVEMENT & DODGE TEST",
+    "player_demo_hint": "Hold ← / → to move. Tap ↑ to jump. Tap ↻ to backstep away from the facing direction. Keyboard: A / D, Space, Shift.",
     "player_demo_back": "BACK",
-    "player_demo_dodge_note": "Dodge is currently an input signal only; no dodge movement is implemented yet.",
-    "player_demo_dodge_received": "DODGE INPUT RECEIVED — movement is intentionally not implemented yet.",
+    "player_demo_dodge_note": "Dodge is a short backstep prototype. It has no invulnerability or combat effects yet.",
+    "player_demo_dodge_started": "DODGE BACKSTEP STARTED — prototype movement only.",
+    "player_demo_dodge_finished": "DODGE COMPLETE — backstep test finished.",
     "player_state_idle": "STATE: IDLE",
     "player_state_run": "STATE: RUN",
     "player_state_jump": "STATE: JUMP",
-    "player_state_fall": "STATE: FALL"
+    "player_state_fall": "STATE: FALL",
+    "player_state_dodge": "STATE: DODGE"
   },
   "th": {
     "game_title": "นักรบนิรนาม",
@@ -31,14 +33,16 @@
     "gameplay_notice": "การเดินทางกำลังจะเริ่มต้น",
     "footer_label": "ความมืดยังคงจดจำ",
     "try_controls_button": "ทดลองควบคุมตัวละคร",
-    "player_demo_title": "ทดสอบการเคลื่อนไหว",
-    "player_demo_hint": "กดค้าง ← / → เพื่อเดิน แตะ ↑ เพื่อกระโดด และใช้ ↻ เพื่อทดสอบสัญญาณหลบ บนคีย์บอร์ดใช้ A / D, Space และ Shift",
+    "player_demo_title": "ทดสอบการเคลื่อนไหวและหลบ",
+    "player_demo_hint": "กดค้าง ← / → เพื่อเดิน แตะ ↑ เพื่อกระโดด และแตะ ↻ เพื่อถอยหลบไปด้านหลังทิศที่ตัวละครหันอยู่ คีย์บอร์ดใช้ A / D, Space และ Shift",
     "player_demo_back": "กลับ",
-    "player_demo_dodge_note": "ขณะนี้ปุ่มหลบส่งสัญญาณอินพุตเท่านั้น ยังไม่มีการเคลื่อนที่หลบ",
-    "player_demo_dodge_received": "ได้รับสัญญาณปุ่มหลบแล้ว — ยังไม่ได้เปิดใช้การเคลื่อนที่หลบ",
+    "player_demo_dodge_note": "การหลบเป็นต้นแบบการถอยหลังระยะสั้น ยังไม่มีช่วงอมตะหรือผลต่อระบบต่อสู้",
+    "player_demo_dodge_started": "เริ่มถอยหลบแล้ว — เป็นเพียงต้นแบบการเคลื่อนไหว",
+    "player_demo_dodge_finished": "หลบเสร็จสิ้น — จบการทดสอบถอยหลัง",
     "player_state_idle": "สถานะ: ยืนนิ่ง",
     "player_state_run": "สถานะ: วิ่ง",
     "player_state_jump": "สถานะ: กระโดด",
-    "player_state_fall": "สถานะ: กำลังตก"
+    "player_state_fall": "สถานะ: กำลังตก",
+    "player_state_dodge": "สถานะ: หลบ"
   }
 }

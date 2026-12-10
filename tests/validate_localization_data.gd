@@ -15,11 +15,13 @@ const REQUIRED_KEYS: Array[String] = [
 	"player_demo_hint",
 	"player_demo_back",
 	"player_demo_dodge_note",
-	"player_demo_dodge_received",
+	"player_demo_dodge_started",
+	"player_demo_dodge_finished",
 	"player_state_idle",
 	"player_state_run",
 	"player_state_jump",
 	"player_state_fall",
+	"player_state_dodge",
 ]
 
 
