@@ -28,10 +28,23 @@ func _physics_process(delta: float) -> void:
 	update_motion(move_axis, jump_pressed, delta)
 	if Input.is_action_just_pressed("dodge"):
 		request_dodge()
-	if Input.is_action_just_pressed("attack"):
-		_attack_started_at_msec = Time.get_ticks_msec()
-	if Input.is_action_just_released("attack") and _attack_started_at_msec >= 0:
-		var held_seconds := float(Time.get_ticks_msec() - _attack_started_at_msec) / 1000.0
+	update_attack_input(
+		Input.is_action_pressed("attack"),
+		Input.is_action_just_pressed("attack"),
+		Input.is_action_just_released("attack"),
+		Time.get_ticks_msec()
+	)
+
+
+## Centralizes press/release handling so missed just-released edges cannot leave
+## attack tracking active. The held-state fallback also covers touch cancellation.
+func update_attack_input(is_pressed: bool, just_pressed: bool, just_released: bool, now_msec: int) -> void:
+	if just_pressed:
+		_attack_started_at_msec = now_msec
+	if _attack_started_at_msec < 0:
+		return
+	if just_released or not is_pressed:
+		var held_seconds := float(maxi(now_msec - _attack_started_at_msec, 0)) / 1000.0
 		_attack_started_at_msec = -1
 		request_attack(held_seconds)
 
