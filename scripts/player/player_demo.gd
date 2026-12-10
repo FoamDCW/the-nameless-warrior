@@ -167,7 +167,7 @@ func _refresh_text(_locale: String = "") -> void:
 func _refresh_state() -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
-	var state_key := "player_state_" + _player.get_state_name().to_lower()
+	var state_key: String = "player_state_" + str(_player.get_state_name()).to_lower()
 	_state_label.text = Localizer.get_text(state_key)
 
 
