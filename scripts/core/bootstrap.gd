@@ -3,6 +3,13 @@ extends Control
 
 
 func _ready() -> void:
+	var ui_theme := Theme.new()
+	var ui_font := load("res://assets/fonts/NotoSansThai.ttf") as Font
+	if ui_font == null:
+		push_error("Required UI font could not be loaded: Noto Sans Thai")
+		return
+	ui_theme.default_font = ui_font
+	theme = ui_theme
 	_build_ui()
 	Localizer.locale_changed.connect(_refresh_text)
 	_refresh_text()

@@ -10,7 +10,7 @@ This round establishes a reusable portrait UI presentation foundation and runtim
 
 - `scenes/core/bootstrap.tscn` remains the application entry scene.
 - `scripts/core/bootstrap.gd` owns only composition of the initial foundation screen.
-- Shared UI presentation is built from standard Godot Control nodes and theme overrides; no external fonts or image assets are required for this baseline.
+- Shared UI presentation is built from standard Godot Control nodes and theme overrides. The bundled Noto Sans Thai variable font is assigned as the root UI theme's default font so Thai glyph coverage does not depend on fonts installed on the Android device. Its SIL Open Font License 1.1 is included at `assets/fonts/OFL.txt`.
 - The screen uses full-rect background and centered content containers so layout adapts to the portrait viewport and canvas-items stretch mode.
 - UI scripts must not own gameplay state. Future gameplay HUDs should receive display data through explicit interfaces or signals.
 
@@ -33,8 +33,8 @@ This round establishes a reusable portrait UI presentation foundation and runtim
 
 ## Validation
 
-`tests/validate_ui_localization.sh` validates required resources, exact locale coverage, non-empty matching keys and a Godot headless startup that confirms both the localization service and UI foundation initialize.
+`tests/validate_ui_localization.sh` validates required resources, exact locale coverage, non-empty matching keys, required Thai glyph coverage in the bundled font, and a Godot headless startup that confirms both the localization service and UI foundation initialize.
 
 ## Explicitly deferred
 
-Gameplay HUD binding, combat controls, menu navigation, settings persistence, font asset selection, audio, animation, player/combat systems and save/load are outside Round 0.6.
+Gameplay HUD binding, combat controls, menu navigation, settings persistence, additional font asset selection, audio, animation, player/combat systems and save/load are outside Round 0.6.
