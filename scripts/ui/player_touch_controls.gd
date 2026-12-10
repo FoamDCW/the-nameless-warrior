@@ -12,13 +12,16 @@ var _held_actions: Array[StringName] = []
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	## PASS keeps the overlay transparent to HUD controls while allowing its
+	## child Buttons to receive real mouse and touchscreen GUI events.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	_build_control_group(["←", "→"], ["move_left", "move_right"], false)
 	_build_control_group(["↑", "↻"], ["jump", "dodge"], true)
 
 
 func _build_control_group(labels: Array, actions: Array, align_right: bool) -> void:
 	var group := HBoxContainer.new()
+	group.mouse_filter = Control.MOUSE_FILTER_PASS
 	group.add_theme_constant_override("separation", 12)
 	group.anchor_top = 1.0
 	group.anchor_bottom = 1.0
@@ -39,6 +42,7 @@ func _build_control_group(labels: Array, actions: Array, align_right: bool) -> v
 	for index in labels.size():
 		var button := Button.new()
 		button.text = labels[index]
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		button.custom_minimum_size = BUTTON_SIZE
 		button.add_theme_font_size_override("font_size", 30)
 		button.add_theme_color_override("font_color", BUTTON_TEXT_COLOR)
@@ -52,14 +56,12 @@ func _build_control_group(labels: Array, actions: Array, align_right: bool) -> v
 		var action: StringName = actions[index]
 		button.button_down.connect(_press_action.bind(action))
 		button.button_up.connect(_release_action.bind(action))
-		button.pressed.connect(_tap_action.bind(action))
 		group.add_child(button)
 
 
 func _press_action(action: StringName) -> void:
 	if action == &"dodge":
-		## Treat dodge as a one-shot touch action on finger-down. Do not wait
-		## for a release/pressed event, which can be lost when touch focus moves.
+		## Dodge is a one-shot intent: emit immediately on finger-down.
 		action_tapped.emit(action)
 		return
 	if not _held_actions.has(action):
@@ -72,11 +74,6 @@ func _release_action(action: StringName) -> void:
 		return
 	Input.action_release(action)
 	_held_actions.erase(action)
-
-
-func _tap_action(action: StringName) -> void:
-	if action == &"dodge":
-		action_tapped.emit(action)
 
 
 func _exit_tree() -> void:

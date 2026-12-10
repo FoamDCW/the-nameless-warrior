@@ -27,7 +27,7 @@ func _run() -> void:
 	assert(hud.get_node_or_null("player_state_idle") is Label, "Live player state label must exist")
 
 	var controls := hud.get_node("TouchControls")
-	assert(controls.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Touch overlay must not block HUD buttons")
+	assert(controls.mouse_filter == Control.MOUSE_FILTER_PASS, "Touch overlay must pass GUI events to child buttons and underlying HUD")
 	assert(controls.action_tapped.get_connections().size() > 0, "Touch dodge tap must be connected")
 	var action_label := hud.get_node("player_demo_dodge_note") as Label
 	var initial_feedback := action_label.text
@@ -37,9 +37,23 @@ func _run() -> void:
 			dodge_button = child
 			break
 	assert(dodge_button != null, "Touch controls must contain a dodge button")
-	dodge_button.button_down.emit()
+
+	## Send a real touchscreen press through Godot's input pipeline at the
+	## center of the rendered dodge button instead of manually emitting a signal.
+	var touch_press := InputEventScreenTouch.new()
+	touch_press.index = 0
+	touch_press.position = dodge_button.get_global_rect().get_center()
+	touch_press.pressed = true
+	Input.parse_input_event(touch_press)
 	await process_frame
-	assert(action_label.text != initial_feedback, "Pressing the actual dodge button must update visible feedback")
+	assert(action_label.text != initial_feedback, "A touchscreen press on the dodge button must update visible feedback")
+
+	var touch_release := InputEventScreenTouch.new()
+	touch_release.index = 0
+	touch_release.position = touch_press.position
+	touch_release.pressed = false
+	Input.parse_input_event(touch_release)
+	await process_frame
 
 	demo.queue_free()
 	await process_frame
