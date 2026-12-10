@@ -89,6 +89,7 @@ func _build_ui() -> void:
 
 func _make_label(key: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
+	label.name = key
 	label.text = Localizer.get_text(key)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
@@ -98,6 +99,7 @@ func _make_label(key: String, font_size: int, color: Color) -> Label:
 
 func _make_language_button(key: String) -> Button:
 	var button := Button.new()
+	button.name = key
 	button.text = Localizer.get_text(key)
 	button.custom_minimum_size = Vector2(190.0, 64.0)
 	button.add_theme_font_size_override("font_size", 18)
