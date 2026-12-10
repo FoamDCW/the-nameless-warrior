@@ -10,7 +10,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var packed := load(PLAYER_SCENE) as PackedScene
 	assert(packed != null, "Player scene must load for dodge tests")
-	var player := packed.instantiate()
+	var player = packed.instantiate()
 	assert(player is CharacterBody2D, "Player must remain a CharacterBody2D")
 	root.add_child(player)
 	await process_frame
