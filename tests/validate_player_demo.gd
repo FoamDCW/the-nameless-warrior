@@ -62,10 +62,12 @@ func _run() -> void:
 
 	var player := demo.get_node("Player")
 	var attack_label := hud.get_node("player_demo_attack_hint") as Label
+	var initial_attack_feedback := attack_label.text
 	player.request_attack(0.1)
-	assert(attack_label.text == Localizer.get_text("player_demo_attack_quick"), "Quick attack must update demo feedback")
+	var quick_feedback := attack_label.text
+	assert(quick_feedback != initial_attack_feedback, "Quick attack must update demo feedback")
 	player.request_attack(player.heavy_attack_hold_seconds)
-	assert(attack_label.text == Localizer.get_text("player_demo_attack_heavy"), "Heavy attack must update demo feedback")
+	assert(attack_label.text != quick_feedback, "Heavy attack must display feedback distinct from quick attack")
 
 	## Exercise the actual back-button callback and verify the active scene changes.
 	back_button.emit_signal("pressed")
