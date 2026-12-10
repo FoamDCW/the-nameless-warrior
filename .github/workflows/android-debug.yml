@@ -51,6 +51,10 @@ jobs:
         shell: bash
         run: bash tests/validate_core_runtime.sh
 
+      - name: Run UI and localization tests
+        shell: bash
+        run: bash tests/validate_ui_localization.sh
+
       - name: Prepare Android export environment
         shell: bash
         run: |

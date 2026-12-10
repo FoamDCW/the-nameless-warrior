@@ -1,0 +1,24 @@
+{
+  "en": {
+    "game_title": "THE NAMELESS WARRIOR",
+    "tagline": "A JOURNEY THROUGH THE FORGOTTEN REALM",
+    "foundation_label": "UI FOUNDATION",
+    "language_label": "LANGUAGE",
+    "language_english": "ENGLISH",
+    "language_thai": "ไทย",
+    "status_label": "FOUNDATION BUILD",
+    "gameplay_notice": "The journey begins soon.",
+    "footer_label": "DARKNESS REMEMBERS"
+  },
+  "th": {
+    "game_title": "นักรบนิรนาม",
+    "tagline": "การเดินทางสู่ดินแดนที่ถูกลืม",
+    "foundation_label": "รากฐานส่วนติดต่อผู้เล่น",
+    "language_label": "ภาษา",
+    "language_english": "อังกฤษ",
+    "language_thai": "ไทย",
+    "status_label": "รุ่นทดสอบระบบพื้นฐาน",
+    "gameplay_notice": "การเดินทางกำลังจะเริ่มต้น",
+    "footer_label": "ความมืดยังคงจดจำ"
+  }
+}
