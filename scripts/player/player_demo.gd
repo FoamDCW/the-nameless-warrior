@@ -1,5 +1,5 @@
 extends Node2D
-## Small, device-testable movement arena for the Phase 0.7 player foundation.
+## Small, device-testable arena for player movement and the prototype dodge.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const TOUCH_CONTROLS_SCENE: PackedScene = preload("res://scenes/ui/player_touch_controls.tscn")
@@ -17,6 +17,7 @@ func _ready() -> void:
 	_build_hud()
 	_player.state_changed.connect(_on_player_state_changed)
 	_player.dodge_requested.connect(_on_dodge_requested)
+	_player.dodge_finished.connect(_on_dodge_finished)
 	Localizer.locale_changed.connect(_refresh_text)
 	_refresh_text()
 	print("PLAYER_DEMO_READY")
@@ -186,7 +187,11 @@ func _on_touch_action_tapped(action: StringName) -> void:
 
 
 func _on_dodge_requested() -> void:
-	_action_label.text = Localizer.get_text("player_demo_dodge_received")
+	_action_label.text = Localizer.get_text("player_demo_dodge_started")
+
+
+func _on_dodge_finished() -> void:
+	_action_label.text = Localizer.get_text("player_demo_dodge_finished")
 
 
 func _return_to_bootstrap() -> void:

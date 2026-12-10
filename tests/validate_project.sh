@@ -24,13 +24,14 @@ for file in \
   scripts/services/localization_service.gd scripts/services/player_input_service.gd \
   scripts/player/player_controller.gd scenes/player/player.tscn scenes/player/player_demo.tscn \
   scripts/player/player_demo.gd tests/validate_player_demo.gd tests/validate_player_demo.sh \
+  tests/validate_player_dodge.gd tests/validate_player_dodge.sh \
   scripts/ui/player_touch_controls.gd scenes/ui/player_touch_controls.tscn \
   localization/ui_strings.json .github/workflows/android-debug.yml \
   docs/architecture/technical-architecture.md docs/architecture/project-structure.md \
   docs/architecture/data-contracts.md docs/architecture/ui-localization.md \
-  docs/architecture/player-foundation.md tests/validate_data_contracts.sh \
-  tests/validate_core_runtime.sh tests/validate_ui_localization.sh \
-  tests/validate_player_foundation.sh; do
+  docs/architecture/player-foundation.md docs/architecture/player-dodge.md \
+  tests/validate_data_contracts.sh tests/validate_core_runtime.sh \
+  tests/validate_ui_localization.sh tests/validate_player_foundation.sh; do
   require_file "$file"
 done
 
@@ -68,5 +69,7 @@ require_text docs/architecture/data-contracts.md "Round 0.4 baseline"
 require_text docs/architecture/data-contracts.md "No gameplay code"
 require_text docs/architecture/ui-localization.md "UI Foundation & Localization"
 require_text docs/architecture/player-foundation.md "Round 0.7 implementation baseline"
+require_text docs/architecture/player-dodge.md "Round 0.8"
+require_text docs/architecture/player-dodge.md "invulnerability"
 
 echo "PASS: Project structure, architecture and data-contract baseline checks passed."

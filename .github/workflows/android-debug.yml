@@ -66,6 +66,10 @@ jobs:
         shell: bash
         run: bash tests/validate_player_foundation.sh
 
+      - name: Run player dodge tests
+        shell: bash
+        run: bash tests/validate_player_dodge.sh
+
       - name: Run player demo tests
         shell: bash
         run: bash tests/validate_player_demo.sh

@@ -18,7 +18,8 @@ func _run() -> void:
 	current_scene = demo
 	await process_frame
 
-	assert(demo.get_node_or_null("Player") is CharacterBody2D, "Demo must contain the player actor")
+	var player = demo.get_node_or_null("Player")
+	assert(player is CharacterBody2D, "Demo must contain the player actor")
 	var hud := demo.get_node_or_null("DemoHUD/HUD") as Control
 	assert(hud != null, "Demo HUD must exist")
 	var back_button := hud.get_node_or_null("BackButton") as Button
@@ -48,9 +49,14 @@ func _run() -> void:
 	await process_frame
 	assert(dodge_button.text == "✓", "Dodge button must show immediate press feedback")
 	assert(action_label.text != initial_feedback, "Pressing the dodge button must update visible feedback")
+	assert(player.is_dodging, "Touch dodge must start actual backstep movement")
+	assert(player.current_state == player.PlayerState.DODGE, "Touch dodge must enter the DODGE state")
 	dodge_button.emit_signal("button_up")
 	await process_frame
 	assert(dodge_button.text == "↻", "Dodge button must return to its idle icon after release")
+	player.advance_dodge(player.dodge_duration)
+	assert(not player.is_dodging, "Demo dodge must finish after its configured duration")
+	assert(action_label.text == Localizer.get_text("player_demo_dodge_finished"), "HUD must show dodge completion")
 
 	## Exercise the actual back-button callback and verify the active scene changes.
 	back_button.emit_signal("pressed")
