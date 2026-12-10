@@ -44,6 +44,10 @@ jobs:
         shell: bash
         run: bash tests/validate_project.sh
 
+      - name: Run data contract tests
+        shell: bash
+        run: bash tests/validate_data_contracts.sh
+
       - name: Prepare Android export environment
         shell: bash
         run: |
