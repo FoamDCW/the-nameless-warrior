@@ -43,7 +43,7 @@ require_text "scenes/hello_world.tscn" 'text = "THE NAMELESS WARRIOR"'
 
 echo "Checking architecture baseline..."
 require_text "docs/architecture/technical-architecture.md" "offline-first"
-require_text "docs/architecture/technical-architecture.md" "Atomic"
+require_text "docs/architecture/technical-architecture.md" "atomic"
 require_text "docs/architecture/technical-architecture.md" "unbanked"
 require_text "docs/architecture/technical-architecture.md" "No gameplay feature is authorized"
 require_text "docs/architecture/project-structure.md" "Target layout"
