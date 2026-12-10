@@ -40,7 +40,7 @@ jobs:
       - name: Verify toolchain
         run: |
           godot --version
-          test "$(godot --version)" = "4.7.2.stable.official"
+          case "$(godot --version)" in 4.7.2.stable.official*) ;; *) echo "Unexpected Godot version"; exit 1 ;; esac
 
       - name: Validate and import project
         run: |
