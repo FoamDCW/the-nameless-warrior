@@ -39,6 +39,10 @@ jobs:
           godot --version
           case "$(godot --version)" in 4.7.2.stable.official*) ;; *) echo "Unexpected Godot version"; exit 1 ;; esac
 
+      - name: Import Godot project resources
+        run: |
+          godot --headless --editor --path . --quit
+
       - name: Run project structure tests
         shell: bash
         run: bash tests/validate_project.sh
@@ -103,10 +107,6 @@ jobs:
           test -s "$GODOT_TEMPLATES_DIR/android_release.apk"
           test -s "$GODOT_TEMPLATES_DIR/android_source.zip"
           echo "Android export environment is ready."
-
-      - name: Validate and import project
-        run: |
-          godot --headless --editor --path . --quit
 
       - name: Export Android debug APK
         run: |
