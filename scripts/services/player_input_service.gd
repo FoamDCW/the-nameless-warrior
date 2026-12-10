@@ -6,6 +6,7 @@ const ACTION_BINDINGS: Dictionary = {
 	"move_right": [KEY_D, KEY_RIGHT],
 	"jump": [KEY_SPACE, KEY_W, KEY_UP],
 	"dodge": [KEY_SHIFT, KEY_X],
+	"attack": [KEY_J, KEY_Z],
 }
 
 

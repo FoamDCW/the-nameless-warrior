@@ -52,6 +52,23 @@ func _run() -> void:
 	await process_frame
 	assert(dodge_button.text == "↻", "Dodge button must return to its idle icon after release")
 
+	var attack_button := controls.get_node_or_null("AttackButton") as Button
+	assert(attack_button != null, "Touch controls must expose an attack button")
+	assert(attack_button.mouse_filter == Control.MOUSE_FILTER_STOP, "Attack button must receive touch input")
+	attack_button.emit_signal("button_down")
+	assert(Input.is_action_pressed("attack"), "Attack button down must press the shared attack action")
+	attack_button.emit_signal("button_up")
+	assert(not Input.is_action_pressed("attack"), "Attack button up must release the shared attack action")
+
+	var player := demo.get_node("Player")
+	var attack_label := hud.get_node("player_demo_attack_hint") as Label
+	var initial_attack_feedback := attack_label.text
+	player.request_attack(0.1)
+	var quick_feedback := attack_label.text
+	assert(quick_feedback != initial_attack_feedback, "Quick attack must update demo feedback")
+	player.request_attack(player.heavy_attack_hold_seconds)
+	assert(attack_label.text != quick_feedback, "Heavy attack must display feedback distinct from quick attack")
+
 	## Exercise the actual back-button callback and verify the active scene changes.
 	back_button.emit_signal("pressed")
 	await process_frame
