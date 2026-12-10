@@ -144,6 +144,7 @@ func _build_hud() -> void:
 
 	var touch_controls := TOUCH_CONTROLS_SCENE.instantiate() as Control
 	touch_controls.name = "TouchControls"
+	touch_controls.action_tapped.connect(_on_touch_action_tapped)
 	hud.add_child(touch_controls)
 
 
@@ -173,6 +174,11 @@ func _refresh_state() -> void:
 
 func _on_player_state_changed(_previous_state: int, _current_state: int) -> void:
 	_refresh_state()
+
+
+func _on_touch_action_tapped(action: StringName) -> void:
+	if action == &"dodge":
+		_player.request_dodge()
 
 
 func _on_dodge_requested() -> void:

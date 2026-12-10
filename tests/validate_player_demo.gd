@@ -1,6 +1,7 @@
 extends SceneTree
 
 const DEMO_SCENE := "res://scenes/player/player_demo.tscn"
+const TOUCH_CONTROLS_SCENE := "res://scenes/ui/player_touch_controls.tscn"
 
 
 func _initialize() -> void:
@@ -19,10 +20,19 @@ func _run() -> void:
 	assert(demo.get_node_or_null("Player") is CharacterBody2D, "Demo must contain the player actor")
 	var hud := demo.get_node_or_null("DemoHUD/HUD") as Control
 	assert(hud != null, "Demo HUD must exist")
-	assert(hud.get_node_or_null("BackButton") is Button, "Demo must expose a back button")
+	var back_button := hud.get_node_or_null("BackButton") as Button
+	assert(back_button != null, "Demo must expose a back button")
+	assert(back_button.pressed.get_connections().size() > 0, "Back button must have an action")
 	assert(hud.get_node_or_null("TouchControls") is Control, "Demo must attach touch controls")
 	assert(hud.get_node_or_null("player_demo_title") is Label, "Demo title must exist")
 	assert(hud.get_node_or_null("player_state_idle") is Label, "Live player state label must exist")
+
+	var controls := hud.get_node("TouchControls")
+	assert(controls.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Touch overlay must not block HUD buttons")
+	assert(controls.action_tapped.get_connections().size() > 0, "Touch dodge tap must be connected")
+	var action_label := hud.get_node("player_demo_dodge_note") as Label
+	controls.action_tapped.emit(&"dodge")
+	assert(action_label.text == Localizer.get_text("player_demo_dodge_received"), "Touch dodge must trigger visible feedback")
 
 	demo.queue_free()
 	await process_frame
