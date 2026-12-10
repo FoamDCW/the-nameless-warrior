@@ -17,9 +17,9 @@ grep -Fq 'player_demo.tscn' scripts/core/bootstrap.gd || fail "Bootstrap does no
 grep -Fq 'TouchControls' scripts/player/player_demo.gd || fail "Demo does not attach touch controls"
 grep -Fq 'PLAYER_DEMO_TESTS_PASSED' tests/validate_player_demo.gd || fail "Demo test success marker is missing"
 
-echo "Running player demo scene tests..."
+echo "Running player demo scene tests (120-second limit)..."
 test_log="$(mktemp)"
 trap 'rm -f "$test_log"' EXIT
-godot --headless --path . --script tests/validate_player_demo.gd 2>&1 | tee "$test_log"
+timeout 120s godot --headless --path . --script tests/validate_player_demo.gd 2>&1 | tee "$test_log"
 grep -Fq 'PLAYER_DEMO_TESTS_PASSED' "$test_log" || fail "Player demo tests did not complete"
 echo "PASS: Player demo checks passed."

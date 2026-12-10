@@ -27,7 +27,7 @@ func _run() -> void:
 	assert(hud.get_node_or_null("player_state_idle") is Label, "Live player state label must exist")
 
 	var controls := hud.get_node("TouchControls")
-	assert(controls.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Touch overlay must not block HUD buttons")
+	assert(controls.mouse_filter == Control.MOUSE_FILTER_PASS, "Touch overlay must pass GUI events to child buttons and underlying HUD")
 	assert(controls.action_tapped.get_connections().size() > 0, "Touch dodge tap must be connected")
 	var action_label := hud.get_node("player_demo_dodge_note") as Label
 	var initial_feedback := action_label.text
@@ -37,9 +37,15 @@ func _run() -> void:
 			dodge_button = child
 			break
 	assert(dodge_button != null, "Touch controls must contain a dodge button")
-	dodge_button.button_down.emit()
+	assert(dodge_button.mouse_filter == Control.MOUSE_FILTER_STOP, "Dodge button must receive touch input")
+	assert(dodge_button.button_down.get_connections().size() > 0, "Dodge button must react on press-down")
+
+	## Emit the Button's own press-down signal. This deterministically exercises
+	## the same connected callback used by a finger press without relying on
+	## synthetic touchscreen events, which headless CI cannot route reliably.
+	dodge_button.emit_signal("button_down")
 	await process_frame
-	assert(action_label.text != initial_feedback, "Pressing the actual dodge button must update visible feedback")
+	assert(action_label.text != initial_feedback, "Pressing the dodge button must update visible feedback")
 
 	demo.queue_free()
 	await process_frame
