@@ -21,7 +21,6 @@ jobs:
     name: Build Android Debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # Image includes the pinned Godot release, export templates, JDK and Android SDK.
     container:
       image: barichello/godot-ci:4.7.2
 
@@ -47,6 +46,10 @@ jobs:
       - name: Run data contract tests
         shell: bash
         run: bash tests/validate_data_contracts.sh
+
+      - name: Run core runtime tests
+        shell: bash
+        run: bash tests/validate_core_runtime.sh
 
       - name: Prepare Android export environment
         shell: bash
