@@ -1,0 +1,66 @@
+name: Android Debug APK
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Build Android Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Image includes the pinned Godot release, export templates, JDK and Android SDK.
+    container:
+      image: barichello/godot-ci:4.7.2
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Cache Godot imported resources
+        uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: ${{ runner.os }}-godot-4.7.2-${{ hashFiles('**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.svg', '**/*.tscn', '**/*.tres') }}
+          restore-keys: |
+            ${{ runner.os }}-godot-4.7.2-
+
+      - name: Verify toolchain
+        run: |
+          godot --version
+          test "$(godot --version)" = "4.7.2.stable.official"
+
+      - name: Validate and import project
+        run: |
+          godot --headless --editor --path . --quit
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/TheNamelessWarrior.apk
+
+      - name: Verify APK output
+        run: |
+          test -s build/TheNamelessWarrior.apk
+          unzip -t build/TheNamelessWarrior.apk
+          ls -lh build/TheNamelessWarrior.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TheNamelessWarrior-Android-Debug
+          path: build/TheNamelessWarrior.apk
+          if-no-files-found: error
+          retention-days: 7
