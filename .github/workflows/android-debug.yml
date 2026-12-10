@@ -33,14 +33,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .godot/imported
-          key: ${{ runner.os }}-godot-4.7.2-${{ hashFiles('**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.svg', '**/*.tscn', '**/*.tres') }}
-          restore-keys: |
-            ${{ runner.os }}-godot-4.7.2-
+          key: ${{ runner.os }}-godot-4.7.2-${{ hashFiles('project.godot', 'export_presets.cfg', '**/*.gd', '**/*.tscn', '**/*.tres', '**/*.import', '**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.svg') }}
 
       - name: Verify toolchain
         run: |
           godot --version
           case "$(godot --version)" in 4.7.2.stable.official*) ;; *) echo "Unexpected Godot version"; exit 1 ;; esac
+
+      - name: Run project structure tests
+        shell: bash
+        run: bash tests/validate_project.sh
 
       - name: Prepare Android export environment
         shell: bash
@@ -90,7 +92,7 @@ jobs:
           test -s "$GODOT_TEMPLATES_DIR/android_release.apk"
           test -s "$GODOT_TEMPLATES_DIR/android_source.zip"
           echo "Android export environment is ready."
-          
+
       - name: Validate and import project
         run: |
           godot --headless --editor --path . --quit
