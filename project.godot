@@ -1,4 +1,4 @@
-; The Nameless Warrior — Phase 0 Core Runtime Foundation
+; The Nameless Warrior — Phase 0 UI Foundation & Localization
 ; Android portrait project
 
 config_version=5
@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 SceneRouter="*res://scripts/core/scene_router.gd"
 AppLifecycle="*res://scripts/services/app_lifecycle.gd"
+Localizer="*res://scripts/services/localization_service.gd"
 
 [display]
 
