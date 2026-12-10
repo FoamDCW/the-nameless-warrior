@@ -30,8 +30,16 @@ func _run() -> void:
 	assert(controls.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Touch overlay must not block HUD buttons")
 	assert(controls.action_tapped.get_connections().size() > 0, "Touch dodge tap must be connected")
 	var action_label := hud.get_node("player_demo_dodge_note") as Label
-	controls.action_tapped.emit(&"dodge")
-	assert(not action_label.text.is_empty(), "Touch dodge must trigger visible feedback")
+	var initial_feedback := action_label.text
+	var dodge_button: Button
+	for child in controls.find_children("*", "Button", true, false):
+		if child is Button and child.text == "↻":
+			dodge_button = child
+			break
+	assert(dodge_button != null, "Touch controls must contain a dodge button")
+	dodge_button.button_down.emit()
+	await process_frame
+	assert(action_label.text != initial_feedback, "Pressing the actual dodge button must update visible feedback")
 
 	demo.queue_free()
 	await process_frame

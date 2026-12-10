@@ -58,6 +58,9 @@ func _build_control_group(labels: Array, actions: Array, align_right: bool) -> v
 
 func _press_action(action: StringName) -> void:
 	if action == &"dodge":
+		## Treat dodge as a one-shot touch action on finger-down. Do not wait
+		## for a release/pressed event, which can be lost when touch focus moves.
+		action_tapped.emit(action)
 		return
 	if not _held_actions.has(action):
 		_held_actions.append(action)
