@@ -22,7 +22,8 @@ for file in \
   scenes/core/bootstrap.tscn scripts/core/bootstrap.gd \
   scripts/core/scene_router.gd scripts/services/app_lifecycle.gd \
   scripts/services/localization_service.gd scripts/services/player_input_service.gd \
-  scripts/player/player_controller.gd scenes/player/player.tscn \
+  scripts/player/player_controller.gd scenes/player/player.tscn scenes/player/player_demo.tscn \
+  scripts/player/player_demo.gd tests/validate_player_demo.gd tests/validate_player_demo.sh \
   scripts/ui/player_touch_controls.gd scenes/ui/player_touch_controls.tscn \
   localization/ui_strings.json .github/workflows/android-debug.yml \
   docs/architecture/technical-architecture.md docs/architecture/project-structure.md \
@@ -54,6 +55,7 @@ require_text scenes/hello_world.tscn 'text = "THE NAMELESS WARRIOR"'
 require_text scenes/core/bootstrap.tscn 'text = "THE NAMELESS WARRIOR"'
 require_text scripts/core/bootstrap.gd 'CORE_BOOTSTRAP_READY'
 require_text scripts/core/bootstrap.gd 'UI_FOUNDATION_READY'
+require_text scripts/core/bootstrap.gd 'player_demo.tscn'
 
 echo "Checking architecture baseline..."
 require_text docs/architecture/technical-architecture.md "offline-first"

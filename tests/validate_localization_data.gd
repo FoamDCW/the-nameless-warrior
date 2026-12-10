@@ -10,6 +10,16 @@ const REQUIRED_KEYS: Array[String] = [
 	"status_label",
 	"gameplay_notice",
 	"footer_label",
+	"try_controls_button",
+	"player_demo_title",
+	"player_demo_hint",
+	"player_demo_back",
+	"player_demo_dodge_note",
+	"player_demo_dodge_received",
+	"player_state_idle",
+	"player_state_run",
+	"player_state_jump",
+	"player_state_fall",
 ]
 
 

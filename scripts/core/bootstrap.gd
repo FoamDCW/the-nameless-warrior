@@ -31,7 +31,7 @@ func _build_ui() -> void:
 
 	var panel := PanelContainer.new()
 	panel.name = "FoundationPanel"
-	panel.custom_minimum_size = Vector2(560.0, 560.0)
+	panel.custom_minimum_size = Vector2(560.0, 660.0)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color("#1b1722")
 	panel_style.border_color = Color("#8e7447")
@@ -85,6 +85,11 @@ func _build_ui() -> void:
 	thai_button.pressed.connect(_set_locale.bind("th"))
 	language_row.add_child(thai_button)
 
+	var demo_button := _make_language_button("try_controls_button")
+	demo_button.custom_minimum_size = Vector2(300.0, 68.0)
+	demo_button.pressed.connect(_open_player_demo)
+	content.add_child(demo_button)
+
 	var status := _make_label("status_label", 15, Color("#9b91a3"))
 	content.add_child(status)
 
@@ -125,8 +130,12 @@ func _set_locale(locale: String) -> void:
 	Localizer.set_locale(locale)
 
 
+func _open_player_demo() -> void:
+	SceneRouter.change_to("res://scenes/player/player_demo.tscn")
+
+
 func _refresh_text(_locale: String = "") -> void:
-	for key in ["game_title", "tagline", "foundation_label", "gameplay_notice", "language_label", "language_english", "language_thai", "status_label", "footer_label"]:
+	for key in ["game_title", "tagline", "foundation_label", "gameplay_notice", "language_label", "language_english", "language_thai", "status_label", "footer_label", "try_controls_button"]:
 		var node := find_child(key, true, false)
 		if node is Label:
 			node.text = Localizer.get_text(key)
