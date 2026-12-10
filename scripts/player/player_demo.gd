@@ -1,5 +1,5 @@
 extends Node2D
-## Small, device-testable movement arena for the Phase 0.7 player foundation.
+## Small, device-testable arena for the player foundation and action-input demo.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const TOUCH_CONTROLS_SCENE: PackedScene = preload("res://scenes/ui/player_touch_controls.tscn")
@@ -9,6 +9,7 @@ var _title_label: Label
 var _state_label: Label
 var _hint_label: Label
 var _action_label: Label
+var _attack_label: Label
 var _back_button: Button
 
 
@@ -17,6 +18,7 @@ func _ready() -> void:
 	_build_hud()
 	_player.state_changed.connect(_on_player_state_changed)
 	_player.dodge_requested.connect(_on_dodge_requested)
+	_player.attack_requested.connect(_on_attack_requested)
 	Localizer.locale_changed.connect(_refresh_text)
 	_refresh_text()
 	print("PLAYER_DEMO_READY")
@@ -146,6 +148,13 @@ func _build_hud() -> void:
 	_action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud.add_child(_action_label)
 
+	_attack_label = _make_label("player_demo_attack_hint", 16, Color("#d2b77e"))
+	_attack_label.position = Vector2(24, 350)
+	_attack_label.size = Vector2(672, 56)
+	_attack_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_attack_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud.add_child(_attack_label)
+
 	var touch_controls := TOUCH_CONTROLS_SCENE.instantiate() as Control
 	touch_controls.name = "TouchControls"
 	touch_controls.action_tapped.connect(_on_touch_action_tapped)
@@ -166,6 +175,7 @@ func _refresh_text(_locale: String = "") -> void:
 	_back_button.text = Localizer.get_text("player_demo_back")
 	_hint_label.text = Localizer.get_text("player_demo_hint")
 	_action_label.text = Localizer.get_text("player_demo_dodge_note")
+	_attack_label.text = Localizer.get_text("player_demo_attack_hint")
 	_refresh_state()
 
 
@@ -187,6 +197,11 @@ func _on_touch_action_tapped(action: StringName) -> void:
 
 func _on_dodge_requested() -> void:
 	_action_label.text = Localizer.get_text("player_demo_dodge_received")
+
+
+func _on_attack_requested(attack_kind: StringName) -> void:
+	var key := "player_demo_attack_heavy" if attack_kind == &"heavy" else "player_demo_attack_quick"
+	_attack_label.text = Localizer.get_text(key)
 
 
 func _return_to_bootstrap() -> void:

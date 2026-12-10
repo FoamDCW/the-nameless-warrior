@@ -14,7 +14,7 @@ func _run() -> void:
 	assert(player != null, "Player root must be CharacterBody2D")
 	root.add_child(player)
 
-	for action_name in ["move_left", "move_right", "jump", "dodge"]:
+	for action_name in ["move_left", "move_right", "jump", "dodge", "attack"]:
 		assert(InputMap.has_action(action_name), "Missing input action: " + action_name)
 
 	player.update_state(true, 0.0, 0.0)
@@ -30,6 +30,14 @@ func _run() -> void:
 	player.dodge_requested.connect(func() -> void: dodge_count[0] += 1)
 	player.request_dodge()
 	assert(dodge_count[0] == 1, "Dodge intent signal must be emitted exactly once")
+
+	var attacks: Array[StringName] = []
+	player.attack_requested.connect(func(kind: StringName) -> void: attacks.append(kind))
+	assert(player.classify_attack(0.1) == &"quick", "Short press must classify as quick attack")
+	assert(player.classify_attack(player.heavy_attack_hold_seconds) == &"heavy", "Hold threshold must classify as heavy attack")
+	assert(player.request_attack(0.1) == &"quick", "Quick attack request must return its action type")
+	assert(player.request_attack(player.heavy_attack_hold_seconds) == &"heavy", "Heavy attack request must return its action type")
+	assert(attacks == [&"quick", &"heavy"], "Attack requests must emit their classified action")
 
 	var controls := load("res://scenes/ui/player_touch_controls.tscn") as PackedScene
 	assert(controls != null, "Touch controls scene must load")
