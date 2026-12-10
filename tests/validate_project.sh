@@ -13,7 +13,7 @@ require_file() {
 require_text() {
   local file="$1"
   local expected="$2"
-  grep -Fq -- "$expected" "$file" || fail "Expected setting not found in $file: $expected"
+  grep -Fq -- "$expected" "$file" || fail "Expected text not found in $file: $expected"
 }
 
 echo "Checking required project files..."
@@ -21,6 +21,8 @@ require_file "project.godot"
 require_file "export_presets.cfg"
 require_file "scenes/hello_world.tscn"
 require_file ".github/workflows/android-debug.yml"
+require_file "docs/architecture/technical-architecture.md"
+require_file "docs/architecture/project-structure.md"
 
 echo "Checking Godot project configuration..."
 require_text "project.godot" 'config/name="The Nameless Warrior"'
@@ -39,4 +41,12 @@ require_text "export_presets.cfg" 'package/unique_name="com.foamdcw.thenamelessw
 echo "Checking Hello World scene..."
 require_text "scenes/hello_world.tscn" 'text = "THE NAMELESS WARRIOR"'
 
-echo "PASS: Project structure and Android configuration checks passed."
+echo "Checking architecture baseline..."
+require_text "docs/architecture/technical-architecture.md" "offline-first"
+require_text "docs/architecture/technical-architecture.md" "atomic"
+require_text "docs/architecture/technical-architecture.md" "unbanked"
+require_text "docs/architecture/technical-architecture.md" "No gameplay feature is authorized"
+require_text "docs/architecture/project-structure.md" "Target layout"
+require_text "docs/architecture/project-structure.md" "Current implementation status"
+
+echo "PASS: Project structure, architecture baseline and Android configuration checks passed."
