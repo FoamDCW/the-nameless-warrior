@@ -4,7 +4,7 @@ A 2.5D dark-fantasy Android game project.
 
 ## Project status
 
-Phase 0 — Round 0.6: UI foundation and English/Thai localization baseline.
+Phase 0 — Round 0.7: Player foundation and touch/keyboard input architecture.
 
 - Engine: Godot 4.7.2 stable
 - Language: GDScript
@@ -19,28 +19,30 @@ Phase 0 — Round 0.6: UI foundation and English/Thai localization baseline.
 - Project Structure: docs/architecture/project-structure.md
 - Data Contracts: docs/architecture/data-contracts.md
 - UI and Localization: docs/architecture/ui-localization.md
+- Player Foundation: docs/architecture/player-foundation.md
 
 ## Current foundations
 
-- Startup bootstrap and guarded scene routing.
-- Android application pause/resume lifecycle handling.
-- Responsive portrait UI foundation using standard Godot Control containers.
-- Dark charcoal/plum surfaces, muted-gold accents and readable text hierarchy.
-- Runtime English/Thai switching through the Localizer autoload and stable translation keys.
-- English fallback for missing translation keys; locale selection is runtime-only in this round.
+- Startup bootstrap, guarded scene routing and Android lifecycle handling.
+- Dark Fantasy UI foundation and runtime English/Thai switching with bundled Noto Sans Thai.
+- Player CharacterBody2D scene with IDLE/RUN/JUMP/FALL locomotion state machine.
+- Shared InputMap actions for keyboard and Android touch controls.
+- Reusable touch overlay for left/right movement, jump and dodge intent.
+- Dodge is an intent signal only; its gameplay execution is deferred.
 
-Gameplay systems are not implemented. This round does not add player movement, combat, enemies, gameplay HUD data, inventory, equipment, save/load, settings persistence or audio services.
+Combat, attacks/combos, HP/Armor, enemies, bosses, progression, inventory, equipment and save/load are not implemented in this round.
 
 ## Build and validation
 
-Pushes and pull requests targeting main run the Android debug APK workflow. The workflow runs project structure, data contract, core runtime and UI/localization checks, performs Godot headless import/startup validation, exports an Android Debug APK, verifies the APK archive, and uploads it as a workflow artifact.
+Pushes and pull requests targeting main run the Android debug APK workflow. CI runs project structure, data contract, core runtime, UI/localization and player foundation checks, imports Godot resources, exports an Android Debug APK, verifies the APK archive and uploads the artifact.
 
-Run the project checks locally from the repository root:
+Run project checks locally from the repository root:
 
     bash tests/validate_project.sh
     bash tests/validate_data_contracts.sh
     bash tests/validate_core_runtime.sh
     bash tests/validate_ui_localization.sh
+    bash tests/validate_player_foundation.sh
 
 See .github/workflows/android-debug.yml.
 
