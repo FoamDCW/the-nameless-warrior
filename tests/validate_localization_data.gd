@@ -70,5 +70,27 @@ func _initialize() -> void:
 			quit(1)
 			return
 
-	print("PASS: English and Thai localization data are valid and complete.")
+	var thai_font := load("res://assets/fonts/NotoSansThai.ttf") as Font
+	if thai_font == null:
+		push_error("Bundled Noto Sans Thai font could not be loaded.")
+		quit(1)
+		return
+
+	var required_thai_codepoints: Array[int] = [
+		0x0E01, # KO KAI
+		0x0E32, # SARA AA
+		0x0E34, # SARA I
+		0x0E35, # SARA II
+		0x0E31, # MAI HAN-AKAT
+		0x0E48, # MAI EK
+		0x0E49, # MAI THO
+		0x0E4D, # NIKHAHIT
+	]
+	for codepoint in required_thai_codepoints:
+		if not thai_font.has_char(codepoint):
+			push_error("Bundled font is missing required Thai codepoint: " + str(codepoint))
+			quit(1)
+			return
+
+	print("PASS: English and Thai localization data and bundled Thai font coverage are valid.")
 	quit(0)
