@@ -58,7 +58,6 @@ func _build_ui() -> void:
 	content.add_child(foundation)
 
 	var notice := _make_label("gameplay_notice", 22, Color("#eee7dc"))
-	notice.name = "Notice"
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(notice)
 
@@ -80,7 +79,6 @@ func _build_ui() -> void:
 	language_row.add_child(thai_button)
 
 	var status := _make_label("status_label", 15, Color("#9b91a3"))
-	status.name = "Status"
 	content.add_child(status)
 
 	var footer := _make_label("footer_label", 14, Color("#8e7447"))
