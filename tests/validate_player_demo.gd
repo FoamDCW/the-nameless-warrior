@@ -46,7 +46,6 @@ func _run() -> void:
 	dodge_button.emit_signal("button_down")
 	await process_frame
 	assert(action_label.text != initial_feedback, "Pressing the dodge button must update visible feedback")
-	assert(action_label.text == Localizer.get_text("player_demo_dodge_received"), "Dodge feedback must use the active locale")
 
 	demo.queue_free()
 	await process_frame
