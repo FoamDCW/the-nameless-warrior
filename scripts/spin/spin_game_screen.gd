@@ -45,6 +45,7 @@ var _restart_button: Button
 var _result_label: Label
 var _legend_label: Label
 var _language_buttons: Dictionary = {}
+var _effects_layer: Control
 
 
 func _ready() -> void:
@@ -220,6 +221,14 @@ func _build_ui() -> void:
 		language_button.pressed.connect(_set_locale.bind(locale))
 		language_row.add_child(language_button)
 		_language_buttons[locale] = language_button
+
+	# A viewport-level overlay lets burst particles escape the clipped reel cells.
+	_effects_layer = Control.new()
+	_effects_layer.name = "GemEffectsLayer"
+	_effects_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_effects_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_effects_layer.z_index = 100
+	add_child(_effects_layer)
 
 
 func _make_panel() -> PanelContainer:
@@ -436,30 +445,94 @@ func _generate_spin_result_board() -> Array:
 
 func _animate_match_groups(groups: Array[Dictionary]) -> void:
 	var matched_cells: Array[Button] = []
+	var match_strengths: Dictionary = {}
 	var flash_tween := create_tween().set_parallel(true)
 	for group in groups:
+		var group_size := group.cells.size()
 		for position in group.cells:
 			var cell: Button = _board_cells[position.y * SpinEngine.BOARD_WIDTH + position.x]
 			if not matched_cells.has(cell):
 				matched_cells.append(cell)
-				cell.scale = Vector2.ONE
-				cell.rotation = 0.0
-				cell.modulate = Color(2.2, 1.9, 1.45, 1.0)
-				flash_tween.tween_property(cell, "scale", Vector2(1.24, 1.24), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-				flash_tween.parallel().tween_property(cell, "rotation", deg_to_rad(5.0), 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-				flash_tween.parallel().tween_property(cell, "modulate", Color(2.8, 2.5, 1.9, 1.0), 0.12)
+				match_strengths[cell] = group_size
+			else:
+				match_strengths[cell] = maxi(int(match_strengths[cell]), group_size)
+			cell.scale = Vector2.ONE
+			cell.rotation = 0.0
+			cell.modulate = Color(2.2, 1.9, 1.45, 1.0)
+			flash_tween.tween_property(cell, "scale", Vector2(1.24, 1.24), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			flash_tween.parallel().tween_property(cell, "rotation", deg_to_rad(5.0), 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			flash_tween.parallel().tween_property(cell, "modulate", Color(2.8, 2.5, 1.9, 1.0), 0.12)
 	await flash_tween.finished
 	var pulse_tween := create_tween().set_parallel(true)
 	for cell in matched_cells:
 		pulse_tween.tween_property(cell, "scale", Vector2(1.10, 1.10), 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		pulse_tween.parallel().tween_property(cell, "modulate", Color(1.5, 1.8, 2.2, 1.0), 0.09)
 	await pulse_tween.finished
+
+	# Burst strength is visual-only and follows the largest matched group touching each gem.
+	for cell in matched_cells:
+		var cell_index := _board_cells.find(cell)
+		var row := int(cell_index / SpinEngine.BOARD_WIDTH)
+		var column := cell_index % SpinEngine.BOARD_WIDTH
+		_spawn_gem_burst(cell, int(_board[row][column]), int(match_strengths[cell]))
+	await get_tree().create_timer(0.06).timeout
+
 	var clear_tween := create_tween().set_parallel(true)
 	for cell in matched_cells:
 		clear_tween.tween_property(cell, "scale", Vector2.ZERO, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 		clear_tween.parallel().tween_property(cell, "rotation", deg_to_rad(-12.0), 0.18)
 		clear_tween.parallel().tween_property(cell, "modulate", Color(2.0, 1.5, 1.0, 0.0), 0.18)
 	await clear_tween.finished
+
+
+func _spawn_gem_burst(cell: Control, gem_id: int, match_size: int) -> void:
+	if not is_instance_valid(_effects_layer):
+		return
+	var gem_color: Color = GEM_COLORS[gem_id].lightened(0.38)
+	var global_center := cell.get_global_rect().get_center()
+	var local_center: Vector2 = _effects_layer.get_global_transform_with_canvas().affine_inverse() * global_center
+	var particle_count := 4 if match_size <= 3 else (6 if match_size == 4 else 8)
+	var burst_scale := 1.0 if match_size <= 3 else (1.25 if match_size == 4 else 1.55)
+	var duration := 0.24 if match_size <= 3 else (0.29 if match_size == 4 else 0.34)
+
+	# Expanding ring gives the clear a readable impact without obscuring neighboring gems.
+	var ring := Panel.new()
+	ring.name = "GemBurstRing"
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.size = Vector2(14, 14)
+	ring.pivot_offset = ring.size * 0.5
+	ring.position = local_center - ring.pivot_offset
+	var ring_style := StyleBoxFlat.new()
+	ring_style.bg_color = Color(0, 0, 0, 0)
+	ring_style.border_color = gem_color
+	ring_style.set_border_width_all(2)
+	ring_style.set_corner_radius_all(20)
+	ring.add_theme_stylebox_override("panel", ring_style)
+	_effects_layer.add_child(ring)
+	var ring_tween := create_tween().set_parallel(true)
+	ring_tween.tween_property(ring, "scale", Vector2(2.8, 2.8) * burst_scale, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	ring_tween.tween_property(ring, "modulate", Color(1, 1, 1, 0), duration)
+	ring_tween.chain().tween_callback(ring.queue_free)
+
+	for particle_index in range(particle_count):
+		var particle := ColorRect.new()
+		particle.name = "GemBurstParticle"
+		particle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var particle_size := 4.0 if match_size <= 3 else 5.0
+		particle.size = Vector2(particle_size, particle_size)
+		particle.pivot_offset = particle.size * 0.5
+		particle.position = local_center - particle.pivot_offset
+		particle.color = gem_color
+		particle.rotation = _rng.randf_range(-PI, PI)
+		_effects_layer.add_child(particle)
+		var angle := TAU * float(particle_index) / float(particle_count) + _rng.randf_range(-0.22, 0.22)
+		var travel := _rng.randf_range(17.0, 30.0) * burst_scale
+		var destination := local_center + Vector2.RIGHT.rotated(angle) * travel - particle.pivot_offset
+		var particle_tween := create_tween().set_parallel(true)
+		particle_tween.tween_property(particle, "position", destination, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		particle_tween.tween_property(particle, "scale", Vector2(0.15, 0.15), duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		particle_tween.tween_property(particle, "modulate", Color(1, 1, 1, 0), duration)
+		particle_tween.chain().tween_callback(particle.queue_free)
 
 
 func _animate_cascade_drop() -> void:
