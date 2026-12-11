@@ -26,7 +26,7 @@ func _run() -> void:
 	assert(groups.size() == 1, "An orthogonally connected L group must be one match")
 	assert(groups[0].size == 3, "Three connected gems form one group")
 	assert(not groups[0].has_effect, "Match 3 must not activate a gem effect")
-	assert(not SpinEngine.should_enemy_counterattack(groups), "Match 3 still prevents counterattack")
+	assert(SpinEngine.should_enemy_counterattack(groups), "Enemy retaliates after every completed spin, even when a match occurs")
 	assert(SpinEngine.calculate_damage(groups, 1) == 0, "Match 3 must deal no damage")
 
 	board = _empty_board()
@@ -63,7 +63,7 @@ func _run() -> void:
 	assert(is_equal_approx(SpinEngine.cascade_damage_multiplier(6), 0.75), "Cascade 6 multiplier")
 	assert(is_equal_approx(SpinEngine.cascade_damage_multiplier(7), 0.5), "Cascade 7 multiplier")
 	assert(is_equal_approx(SpinEngine.cascade_damage_multiplier(8), 0.25), "Cascade 8+ multiplier")
-	assert(SpinEngine.should_enemy_counterattack([]), "No match allows enemy counterattack")
+	assert(SpinEngine.should_enemy_counterattack([]), "Enemy retaliates after a spin with no match")
 	assert(SpinEngine.is_valid_board(_empty_board()), "6x6 board should be valid")
 
 	print("SPIN_ENGINE_TESTS_PASSED")
