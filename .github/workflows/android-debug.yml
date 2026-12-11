@@ -9,6 +9,7 @@ on:
       - main
       - phase-1/spin-cascade-engine
       - phase-1/gem-effects-combat
+      - phase-1/board-generation-stance
   workflow_dispatch:
 
 permissions:
