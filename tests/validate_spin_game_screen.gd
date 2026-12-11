@@ -13,6 +13,11 @@ func _run() -> void:
 	await process_frame
 
 	assert(screen._board_cells.size() == 36, "The UI must display exactly 36 gem cells")
+	var board_before_scroll: Array = screen._board.duplicate(true)
+	screen._scroll_board_down()
+	for y in range(1, SpinEngine.BOARD_HEIGHT):
+		assert(screen._board[y] == board_before_scroll[y - 1], "Each existing gem row must descend exactly one row")
+	screen._board = board_before_scroll
 	assert(SpinEngine.is_valid_board(screen._board), "The initial board must be a valid 6x6 board")
 	assert(SpinEngine.find_groups(screen._board).is_empty(), "The initial board must not contain automatic matches")
 	assert(screen._spin_button.disabled, "SPIN must remain disabled until a stance is selected")
