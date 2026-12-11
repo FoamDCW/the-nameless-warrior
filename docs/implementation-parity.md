@@ -32,7 +32,7 @@
 | Bosses | No playable phase transitions | Integrate 70% / 30% phase state and readable transition presentation |
 | Progression | No XP / Level / Gold loop | Implement data/state and reward flow from approved definitions; do not invent reward amounts |
 | Equipment | No Weapon / Armor inventory, shop or upgrades | Implement the two approved slots, rarity data, special-ability hooks and upgrade/shop flow without unapproved stats |
-| Save / resume | Not implemented | Add local, versioned, validated save and recovery tests |
+| Save / resume | Versioned JSON save service foundation is implemented and tested; playable run/profile state is not yet connected | Integrate durable profile/run payloads, resume flow, migrations and interruption recovery |
 | Tutorial | Not implemented | Add a functional first-run guide for SPIN, matching and the three approved styles |
 | Localization | English / Thai runtime strings exist | Extend matching keys for all newly implemented systems |
 | Android quality | Debug APK export and automated CI tests work | Continue CI plus on-device verification; CI success alone is not playability proof |
@@ -44,7 +44,7 @@
 3. Add data-driven enemy definitions, readable tells and boss phase transitions using only approved behavior contracts.
 4. Add XP, Level, Gold, Weapon / Armor, rewards, shop and upgrades as data-driven systems.
 5. Add potion inventory and Recovery interactions once the unresolved recovery parameters are approved; preserve the approved max-5 inventory limit.
-6. Add local save / resume, migrations, interruption recovery and tutorial.
+6. Connect the versioned local save service to approved durable profile/run state, then add resume, migrations, interruption recovery and tutorial.
 7. Run all automated tests, export APK, and verify the complete loop on the user's Android device.
 
 ## Known document / code conflicts to resolve explicitly
@@ -52,3 +52,11 @@
 - GDD v1.2b still describes Assault / Guard / Focus and direct Emerald HP recovery. These are superseded by the approved Attack / Defense / Recovery exception above; update the GDD text when the style implementation is landed so there is one unambiguous source of truth.
 - Runtime prototype starts at 100 player HP, 240 enemy HP and 18 retaliation damage, while the architecture data contract records a different 120 / 180 / 10 playtest baseline. Do not choose between them silently.
 - The playable screen now routes its existing single prototype enemy through `EnemyEncounterResolver`. The authored multi-enemy roster, behavior-specific attack execution and boss presentation remain follow-up work.
+
+
+## Local save service foundation
+
+- `LocalSaveService` stores a JSON-safe payload in `user://profile_save.json` inside a versioned envelope.
+- Writes use a temporary file and backup/rename sequence to reduce the risk of a partially written save.
+- Loading rejects malformed JSON, unknown schema versions and non-dictionary payloads. Godot Objects/Nodes and other non-JSON values are rejected before writing.
+- This is a storage foundation only: the playable screen does not yet serialize or restore its game state, and no XP/equipment/run progression is claimed as saved.
