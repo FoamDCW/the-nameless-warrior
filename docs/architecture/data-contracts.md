@@ -82,7 +82,7 @@ Boss phase thresholds are 70% and 30% HP, with clear transitions. Exact timings 
 
 The approved MVP progression includes XP, Level and Gold, with two equipment slots: Weapon and Armor. Rarity tiers are Common, Uncommon, Rare, Epic and Legendary. Epic/Legendary equipment may have special abilities. A simple shop and upgrade path are in scope.
 
-Do not reintroduce the superseded action-game Skill Point tree, sword subtypes, accessory slot, healing-item run inventory, armor stat model or old checkpoint/death-run contracts unless a later GDD revision explicitly approves them.
+Do not reintroduce superseded action-game skill trees, sword subtypes, an accessory slot, run-based healing inventory, an armor stat model or old checkpoint/death-run contracts unless a later GDD revision explicitly approves them.
 
 ## 8. Save data boundary
 
