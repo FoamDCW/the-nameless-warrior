@@ -14,7 +14,7 @@ The current game is a 6×6 gem board controlled through a Tactical Stance choice
 
 1. **Presentation:** playable Spin board, enemy HUD, reward and settings scenes.
 2. **Gameplay rules:** board generation, match groups, gem effects, combat resolution, stance and cascade rules.
-3. **Application services:** scene routing, localization, lifecycle, and future save/settings services.
+3. **Application services:** scene routing, localization, lifecycle and versioned local save storage.
 4. **Platform:** Godot runtime, Android lifecycle, local filesystem and export pipeline.
 
 Presentation sends player intent to the gameplay layer and displays returned state. Gameplay rules must not depend on UI nodes or Android APIs.
@@ -30,7 +30,7 @@ Presentation sends player intent to the gameplay layer and displays returned sta
 | Stance Resolver | Assault, Guard, Focus and neutral handling | UI selection widgets |
 | Enemy Encounter | Validated enemy definitions, encounter order, active HP, cascade-safe enemy advancement, retaliation eligibility and boss phase state | Board generation |
 | Progression | XP, Level, Gold and approved Weapon/Armor slots (future implementation) | Board rules |
-| Save Service | Local versioned save/resume (future implementation) | Gameplay rule decisions |
+| Save Service | Versioned JSON-safe local storage, atomic replacement and schema validation | Gameplay rule decisions or authoritative payload ownership |
 | Localization | Thai/English string lookup | Gameplay balance |
 | Scene Router | Validated scene transitions | Gameplay state |
 | UI | Render board/state and relay stance/SPIN input | Authoritative rules or persistent state |
@@ -46,13 +46,14 @@ Implemented and covered by automated tests:
 - Tactical Stance modifiers and neutral default behavior.
 - Data-driven enemy encounter state, cascade-safe enemy advancement and boss phase thresholds.
 - Playable SPIN flow opens and closes encounter cascade transactions and applies damage through the encounter resolver.
+- Versioned local save service foundation with JSON-safe payload validation and temporary-file/backup replacement.
 - Interactive 6×6 board, stance selection, SPIN button and first enemy encounter screen.
 - Board shuffle, automatic match/cascade display, gem effects and HP updates.
 
 Not yet implemented:
 - Authoring the first balanced enemy roster and wiring its readable attack tells/behavior-specific effects into the playable encounter.
 - XP/Level/Gold rewards, Weapon/Armor inventory, shop and upgrades.
-- Local save/resume and tutorial.
+- Wiring the save service to live profile/run state, resume restoration and tutorial.
 - Device-tested playable Android MVP.
 
 ## 5. State and deterministic rules
@@ -79,3 +80,8 @@ The future save system must be local-first, versioned, validated and interruptio
 ## 8. Quality gates
 
 Every feature change must pass project structure checks, Godot headless import/tests and Android Debug APK export. Review the complete diff before merge. CI build success proves build integrity, not that the game is playable; the visible board and full loop must still be tested on device.
+
+
+## 6. Local save storage contract
+
+`LocalSaveService` is an application-level storage boundary. It accepts only JSON-safe dictionaries, wraps them with a schema version, writes through a temporary file and backup replacement, and rejects corrupt or unsupported save versions. Gameplay systems remain responsible for defining the approved payload and restoring it into runtime state. Until that integration is complete, the service must not be described as a playable save/resume feature.
