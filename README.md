@@ -24,9 +24,9 @@ No manual gem dragging/rotation, character movement, jumping, dodging, or quick/
 - Approved match-rule revision 1.2b: Match 3+ requires a straight horizontal or vertical line; intersecting qualifying lines merge into L/T/cross groups, while incidental adjacent gems do not match.
 
 - Implemented and tested rules foundation: 6×6 horizontal/vertical line-match detection, seeded board generation, gravity/refill, cascade resolution, five gem effects, combat resolution and Tactical Stances.
-- Implemented: interactive 6×6 board, Tactical Stance selection, stationary gem board with match clearing, gravity/refill and animated cascades, visible match highlighting, animated cascade beats, gem effects, enemy/player HP and Thai/English UI.
+- Implemented: interactive 6×6 board, Tactical Stance selection, animated SPIN rearrangement of the 36 existing gems, match clearing, gravity/refill and cascades, visible match highlighting, animated cascade beats, gem effects, enemy/player HP and Thai/English UI.
 - Playtest revision 1.2a: enemy retaliates after every completed SPIN; Guard/Sapphire reduce the hit up to 50%; Emerald base healing reduced to 3 HP per gem. Encounter HP and retaliation values remain at the existing prototype baseline pending equipment-system design.
-- Board interaction: the 6×6 board stays stationary between SPIN actions. Only matched gems clear; gems above fall under gravity and new gems refill from the top. Cascades continue until no matches remain.
+- Board interaction: each SPIN randomly rearranges the positions of the existing 36 gems, then resolves qualifying matches. Matched gems clear; gems above fall under gravity and new gems refill from the top. Cascades continue until no matches remain.
 - Still pending: multiple enemy types/boss, XP/Level/Gold rewards, Weapon/Armor progression, tutorial, local save/resume and full MVP balance/device validation.
 
 - The current Android Debug APK is an early playable board prototype, not the completed MVP. The full game still needs additional enemy content, progression, save/resume, tutorial, balance work and on-device testing.
