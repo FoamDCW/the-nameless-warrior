@@ -51,6 +51,7 @@ Run checks from the repository root:
     bash tests/validate_cascade_resolver.sh
     bash tests/validate_spin_combat_resolver.sh
     bash tests/validate_spin_board_stance.sh
+    bash tests/validate_spin_game_screen.sh
 
 See [.github/workflows/android-debug.yml](.github/workflows/android-debug.yml).
 
