@@ -26,6 +26,7 @@ static func resolve(board: Array, refill_values: Array, max_cascades: int = MAX_
 				"remaining_matches": false,
 			}
 
+		var board_before: Array = current.duplicate(true)
 		var clear_cells: Dictionary = {}
 		var cleared_count: int = 0
 		for group in groups:
@@ -45,6 +46,8 @@ static func resolve(board: Array, refill_values: Array, max_cascades: int = MAX_
 			"groups": groups,
 			"cleared_count": cleared_count,
 			"refilled_count": refill_count,
+			"board_before": board_before,
+			"board_after": current.duplicate(true),
 		})
 
 		if not SpinEngine.is_valid_board(current):
