@@ -17,6 +17,7 @@ var _rng := RandomNumberGenerator.new()
 var _board: Array = []
 var _board_cells: Array[Button] = []
 var _slot_reel_cells: Array = []
+var _slot_reel_symbol_ids: Array = []
 var _last_spin_result_board: Array = []
 var _stance_buttons: Dictionary = {}
 var _stance_group := ButtonGroup.new()
@@ -140,6 +141,7 @@ func _build_ui() -> void:
 	board_content.add_child(grid)
 	_board_cells.resize(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT)
 	_slot_reel_cells.clear()
+	_slot_reel_symbol_ids.clear()
 	for x in range(SpinEngine.BOARD_WIDTH):
 		var reel := Control.new()
 		reel.name = "Reel_%d" % x
@@ -148,6 +150,7 @@ func _build_ui() -> void:
 		reel.clip_contents = true
 		grid.add_child(reel)
 		var reel_cells: Array[Button] = []
+		var reel_symbol_ids: Array[int] = []
 		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
 			var cell := Button.new()
 			cell.custom_minimum_size = Vector2(88, 76)
@@ -159,9 +162,11 @@ func _build_ui() -> void:
 			cell.add_theme_color_override("font_color", Color.WHITE)
 			reel.add_child(cell)
 			reel_cells.append(cell)
+			reel_symbol_ids.append(_rng.randi_range(0, GEM_SYMBOLS.size() - 1))
 			if reel_row > 0:
 				_board_cells[(reel_row - 1) * SpinEngine.BOARD_WIDTH + x] = cell
 		_slot_reel_cells.append(reel_cells)
+		_slot_reel_symbol_ids.append(reel_symbol_ids)
 
 	_stance_title_label = _make_label("stance_title", 17, Color("#e8d8b5"))
 	content.add_child(_stance_title_label)
@@ -353,29 +358,73 @@ func _on_spin_pressed() -> void:
 
 
 func _animate_slot_spin() -> void:
+	# All six reels share one motion curve and one stop time, like a physical slot machine.
 	const CELL_PITCH := 81.0
+	const SPIN_DURATION := 2.4
+	const FRAME_COUNT := 144
 	var reel_length := CELL_PITCH * float(SpinEngine.BOARD_HEIGHT + 1)
-	var total_distance := reel_length * 3.0
-	const FRAME_COUNT := 30
+	# Whole-number rotations guarantee that every symbol lands on a cell boundary.
+	var total_distance := reel_length * 5.0
+	var previous_wraps: Array = []
+	for x in range(SpinEngine.BOARD_WIDTH):
+		var wraps_for_reel: Array[int] = []
+		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+			wraps_for_reel.append(0)
+			var cell: Button = _slot_reel_cells[x][reel_row]
+			var gem_id := _rng.randi_range(0, GEM_SYMBOLS.size() - 1)
+			if reel_row > 0:
+				gem_id = int(_board[reel_row - 1][x])
+			_slot_reel_symbol_ids[x][reel_row] = gem_id
+			_set_reel_cell_gem(cell, gem_id)
+		previous_wraps.append(wraps_for_reel)
+
 	for frame in range(1, FRAME_COUNT + 1):
-		var progress := float(frame) / float(FRAME_COUNT)
-		var eased_progress := 1.0 - pow(1.0 - progress, 3.0)
-		var offset := total_distance * eased_progress
+		var time_ratio := float(frame) / float(FRAME_COUNT)
+		var travelled_ratio: float
+		# 20% acceleration, 45% steady rotation, 35% smooth deceleration.
+		if time_ratio < 0.20:
+			var phase := time_ratio / 0.20
+			travelled_ratio = 0.10 * phase * phase
+		elif time_ratio < 0.65:
+			travelled_ratio = 0.10 + 0.60 * ((time_ratio - 0.20) / 0.45)
+		else:
+			var phase := (time_ratio - 0.65) / 0.35
+			travelled_ratio = 0.70 + 0.30 * (1.0 - pow(1.0 - phase, 3.0))
+		var offset := total_distance * travelled_ratio
 		for x in range(SpinEngine.BOARD_WIDTH):
 			var reel_cells: Array = _slot_reel_cells[x]
 			for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+				var base_y := float(reel_row - 1) * CELL_PITCH
+				var wrapped_distance := base_y + offset + CELL_PITCH
+				var wraps := int(floor(wrapped_distance / reel_length))
 				var cell: Button = reel_cells[reel_row]
-				cell.position.y = fposmod(float(reel_row - 1) * CELL_PITCH + offset + CELL_PITCH, reel_length) - CELL_PITCH
-				cell.text = GEM_SYMBOLS[_rng.randi_range(0, GEM_SYMBOLS.size() - 1)]
-		await get_tree().create_timer(0.03).timeout
-	# The reels stop together and reveal the single result generated for this SPIN.
+				cell.position.y = fposmod(wrapped_distance, reel_length) - CELL_PITCH
+				if wraps != int(previous_wraps[x][reel_row]):
+					var gem_id := _rng.randi_range(0, GEM_SYMBOLS.size() - 1)
+					_slot_reel_symbol_ids[x][reel_row] = gem_id
+					_set_reel_cell_gem(cell, gem_id)
+					previous_wraps[x][reel_row] = wraps
+		await get_tree().create_timer(SPIN_DURATION / float(FRAME_COUNT)).timeout
+
+	# All reels lock to the same final position and reveal the resolved random board.
 	for x in range(SpinEngine.BOARD_WIDTH):
-		var reel_cells: Array = _slot_reel_cells[x]
 		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
-			var cell: Button = reel_cells[reel_row]
+			var cell: Button = _slot_reel_cells[x][reel_row]
 			cell.position.y = float(reel_row - 1) * CELL_PITCH
 	_render_board()
+	var stop_tween := create_tween().set_parallel(true)
+	for cell in _board_cells:
+		cell.scale = Vector2(1.04, 0.96)
+		stop_tween.tween_property(cell, "scale", Vector2.ONE, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await stop_tween.finished
 
+
+func _set_reel_cell_gem(cell: Button, gem_id: int) -> void:
+	cell.text = GEM_SYMBOLS[gem_id]
+	var base := _button_style(GEM_COLORS[gem_id], GEM_COLORS[gem_id].lightened(0.32))
+	cell.add_theme_stylebox_override("normal", base)
+	cell.add_theme_stylebox_override("hover", base)
+	cell.add_theme_stylebox_override("pressed", base)
 
 func _generate_spin_result_board() -> Array:
 	var result: Array = []
