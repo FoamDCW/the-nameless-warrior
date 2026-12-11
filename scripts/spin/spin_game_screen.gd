@@ -370,10 +370,12 @@ func _refresh_ui_state() -> void:
 	_spin_button.disabled = _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0
 	for stance in _stance_buttons:
 		var button: Button = _stance_buttons[stance]
-		button.add_theme_stylebox_override("normal", _button_style(
-			Color("#6d512f") if stance == _selected_stance else Color("#332b3b"),
-			Color("#e3c58d") if stance == _selected_stance else Color("#66566c")
-		))
+		var stance_fill := Color("#6d512f") if stance == _selected_stance else Color("#332b3b")
+		var stance_border := Color("#e3c58d") if stance == _selected_stance else Color("#66566c")
+		var stance_style := _button_style(stance_fill, stance_border)
+		button.add_theme_stylebox_override("normal", stance_style)
+		button.add_theme_stylebox_override("pressed", stance_style)
+		button.add_theme_stylebox_override("hover", stance_style)
 	_spin_button.text = Localizer.get_text("spin_button")
 	if _enemy_hp <= 0 or int(_player_state.hp) <= 0:
 		_restart_button.show()
