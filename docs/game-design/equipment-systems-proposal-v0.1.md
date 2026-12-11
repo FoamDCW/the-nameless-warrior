@@ -66,7 +66,7 @@ This keeps the existing Guard/Sapphire rule intact while giving armor a clear de
 Armor special abilities are passive and require no extra button. Example design patterns:
 - **Ward:** once per SPIN, reduce the first incoming hit further.
 - **Recovery:** after winning an encounter, restore a small amount of HP.
-- **Steadfast:** improve Shield gained from Emerald overflow by a modest amount.
+- **Steadfast:** modestly improve a clearly defined defensive effect, such as Shield strength or duration, without changing Emerald's proposed role as a potion-effectiveness enhancer.
 
 These are examples only. An individual armor item should have at most one special ability.
 
@@ -128,7 +128,7 @@ Permanent combat values must wait until these are designed and tested together:
 - Weapon Power, affinity bonuses and upgrade gains.
 - Enemy retaliation damage and armor Defense.
 - Guard and Sapphire reduction.
-- Emerald healing, Shield generation and Armor abilities.
+- Potion base recovery, Emerald's potion-effectiveness bonus, Recovery Stack, Shield generation and Armor abilities.
 - Enemy resistances and boss phase behavior.
 - Gold rewards, item drop rates and upgrade costs.
 
