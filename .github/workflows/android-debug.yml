@@ -62,6 +62,10 @@ jobs:
         shell: bash
         run: bash tests/validate_core_runtime.sh
 
+      - name: Run local save service tests
+        shell: bash
+        run: bash tests/validate_local_save_service.sh
+
       - name: Run UI and localization tests
         shell: bash
         run: bash tests/validate_ui_localization.sh
