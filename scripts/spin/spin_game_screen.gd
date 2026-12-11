@@ -19,6 +19,9 @@ var _board_cells: Array[Button] = []
 var _slot_reel_cells: Array = []
 var _slot_reel_symbol_ids: Array = []
 var _last_spin_result_board: Array = []
+var _reel_previous_wraps: Array = []
+var _reel_cell_pitch: float = 81.0
+var _reel_length: float = 567.0
 var _stance_buttons: Dictionary = {}
 var _stance_group := ButtonGroup.new()
 var _selected_stance: String = ""
@@ -358,12 +361,10 @@ func _on_spin_pressed() -> void:
 
 
 func _animate_slot_spin() -> void:
-	# All six reels share one motion curve and one stop time, like a physical slot machine.
+	# Tween interpolation updates every rendered frame while preserving the approved 0.6s spin.
 	const CELL_PITCH := 81.0
 	const SPIN_DURATION := 0.6
-	const FRAME_COUNT := 36
 	var reel_length := CELL_PITCH * float(SpinEngine.BOARD_HEIGHT + 1)
-	# Whole-number rotations guarantee that every symbol lands on a cell boundary.
 	var total_distance := reel_length * 5.0
 	var previous_wraps: Array = []
 	for x in range(SpinEngine.BOARD_WIDTH):
@@ -377,36 +378,15 @@ func _animate_slot_spin() -> void:
 			_slot_reel_symbol_ids[x][reel_row] = gem_id
 			_set_reel_cell_gem(cell, gem_id)
 		previous_wraps.append(wraps_for_reel)
-
-	for frame in range(1, FRAME_COUNT + 1):
-		var time_ratio := float(frame) / float(FRAME_COUNT)
-		var travelled_ratio: float
-		# 10% snap acceleration, 75% sustained high-speed rotation, 15% decisive stop.
-		if time_ratio < 0.10:
-			var acceleration_phase := time_ratio / 0.10
-			travelled_ratio = 0.05 * acceleration_phase * acceleration_phase
-		elif time_ratio < 0.85:
-			travelled_ratio = 0.05 + 0.75 * ((time_ratio - 0.10) / 0.75)
-		else:
-			var deceleration_phase := (time_ratio - 0.85) / 0.15
-			travelled_ratio = 0.80 + 0.20 * (1.0 - pow(1.0 - deceleration_phase, 2.0))
-		var offset := total_distance * travelled_ratio
-		for x in range(SpinEngine.BOARD_WIDTH):
-			var reel_cells: Array = _slot_reel_cells[x]
-			for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
-				var base_y := float(reel_row - 1) * CELL_PITCH
-				var wrapped_distance := base_y + offset + CELL_PITCH
-				var wraps := int(floor(wrapped_distance / reel_length))
-				var cell: Button = reel_cells[reel_row]
-				cell.position.y = fposmod(wrapped_distance, reel_length) - CELL_PITCH
-				if wraps != int(previous_wraps[x][reel_row]):
-					var gem_id := _rng.randi_range(0, GEM_SYMBOLS.size() - 1)
-					_slot_reel_symbol_ids[x][reel_row] = gem_id
-					_set_reel_cell_gem(cell, gem_id)
-					previous_wraps[x][reel_row] = wraps
-		await get_tree().create_timer(SPIN_DURATION / float(FRAME_COUNT)).timeout
-
-	# All reels lock to the same final position and reveal the resolved random board.
+	_reel_previous_wraps = previous_wraps
+	_reel_cell_pitch = CELL_PITCH
+	_reel_length = reel_length
+	var tween := create_tween()
+	# Fast pickup, sustained rotation, then a sharp but smooth landing.
+	tween.tween_method(_set_reel_scroll_offset, 0.0, total_distance * 0.06, SPIN_DURATION * 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_method(_set_reel_scroll_offset, total_distance * 0.06, total_distance * 0.82, SPIN_DURATION * 0.75)
+	tween.tween_method(_set_reel_scroll_offset, total_distance * 0.82, total_distance, SPIN_DURATION * 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await tween.finished
 	for x in range(SpinEngine.BOARD_WIDTH):
 		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
 			var cell: Button = _slot_reel_cells[x][reel_row]
@@ -414,9 +394,27 @@ func _animate_slot_spin() -> void:
 	_render_board()
 	var stop_tween := create_tween().set_parallel(true)
 	for cell in _board_cells:
-		cell.scale = Vector2(1.04, 0.96)
-		stop_tween.tween_property(cell, "scale", Vector2.ONE, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		cell.scale = Vector2(1.07, 0.94)
+		cell.modulate = Color(1.35, 1.25, 1.05, 1.0)
+		stop_tween.tween_property(cell, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		stop_tween.parallel().tween_property(cell, "modulate", Color.WHITE, 0.16).set_trans(Tween.TRANS_SINE)
 	await stop_tween.finished
+
+
+func _set_reel_scroll_offset(offset: float) -> void:
+	for x in range(SpinEngine.BOARD_WIDTH):
+		var reel_cells: Array = _slot_reel_cells[x]
+		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+			var base_y := float(reel_row - 1) * _reel_cell_pitch
+			var wrapped_distance := base_y + offset + _reel_cell_pitch
+			var wraps := int(floor(wrapped_distance / _reel_length))
+			var cell: Button = reel_cells[reel_row]
+			cell.position.y = fposmod(wrapped_distance, _reel_length) - _reel_cell_pitch
+			if wraps != int(_reel_previous_wraps[x][reel_row]):
+				var gem_id := _rng.randi_range(0, GEM_SYMBOLS.size() - 1)
+				_slot_reel_symbol_ids[x][reel_row] = gem_id
+				_set_reel_cell_gem(cell, gem_id)
+				_reel_previous_wraps[x][reel_row] = wraps
 
 
 func _set_reel_cell_gem(cell: Button, gem_id: int) -> void:
@@ -437,32 +435,45 @@ func _generate_spin_result_board() -> Array:
 
 
 func _animate_match_groups(groups: Array[Dictionary]) -> void:
-	var tween := create_tween().set_parallel(true)
 	var matched_cells: Array[Button] = []
+	var flash_tween := create_tween().set_parallel(true)
 	for group in groups:
 		for position in group.cells:
 			var cell: Button = _board_cells[position.y * SpinEngine.BOARD_WIDTH + position.x]
 			if not matched_cells.has(cell):
 				matched_cells.append(cell)
 				cell.scale = Vector2.ONE
-				cell.modulate = Color(2.0, 2.0, 2.0, 1.0)
-				tween.tween_property(cell, "scale", Vector2(1.18, 1.18), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await tween.finished
-	await get_tree().create_timer(0.32).timeout
+				cell.rotation = 0.0
+				cell.modulate = Color(2.2, 1.9, 1.45, 1.0)
+				flash_tween.tween_property(cell, "scale", Vector2(1.24, 1.24), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				flash_tween.parallel().tween_property(cell, "rotation", deg_to_rad(5.0), 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				flash_tween.parallel().tween_property(cell, "modulate", Color(2.8, 2.5, 1.9, 1.0), 0.12)
+	await flash_tween.finished
+	var pulse_tween := create_tween().set_parallel(true)
+	for cell in matched_cells:
+		pulse_tween.tween_property(cell, "scale", Vector2(1.10, 1.10), 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		pulse_tween.parallel().tween_property(cell, "modulate", Color(1.5, 1.8, 2.2, 1.0), 0.09)
+	await pulse_tween.finished
 	var clear_tween := create_tween().set_parallel(true)
 	for cell in matched_cells:
-		clear_tween.tween_property(cell, "scale", Vector2.ZERO, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		clear_tween.tween_property(cell, "modulate", Color(1.0, 1.0, 1.0, 0.15), 0.16)
+		clear_tween.tween_property(cell, "scale", Vector2.ZERO, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		clear_tween.parallel().tween_property(cell, "rotation", deg_to_rad(-12.0), 0.18)
+		clear_tween.parallel().tween_property(cell, "modulate", Color(2.0, 1.5, 1.0, 0.0), 0.18)
 	await clear_tween.finished
 
 
 func _animate_cascade_drop() -> void:
+	# A staggered row rhythm gives the refill a falling, settling feel without moving the board as one block.
 	var tween := create_tween().set_parallel(true)
-	for cell in _board_cells:
-		cell.scale = Vector2(1.0, 0.72)
-		tween.tween_property(cell, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		cell.modulate = Color(1.0, 1.0, 1.0, 0.65)
-		tween.tween_property(cell, "modulate", Color.WHITE, 0.20)
+	for y in range(SpinEngine.BOARD_HEIGHT):
+		for x in range(SpinEngine.BOARD_WIDTH):
+			var cell: Button = _board_cells[y * SpinEngine.BOARD_WIDTH + x]
+			cell.scale = Vector2(0.92, 0.72)
+			cell.modulate = Color(1.35, 1.45, 1.7, 0.85)
+			var delay := float(SpinEngine.BOARD_HEIGHT - 1 - y) * 0.018
+			tween.tween_property(cell, "scale", Vector2(1.0, 1.06), 0.15).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.parallel().tween_property(cell, "modulate", Color.WHITE, 0.18).set_delay(delay)
+			tween.chain().tween_property(cell, "scale", Vector2.ONE, 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await tween.finished
 
 
