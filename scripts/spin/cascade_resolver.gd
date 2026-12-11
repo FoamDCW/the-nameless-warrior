@@ -5,7 +5,7 @@ extends RefCounted
 const MAX_CASCADES: int = 36
 
 
-static func resolve(board: Array, refill_values: Array[int], max_cascades: int = MAX_CASCADES) -> Dictionary:
+static func resolve(board: Array, refill_values: Array, max_cascades: int = MAX_CASCADES) -> Dictionary:
 	if not SpinEngine.is_valid_board(board):
 		return {"ok": false, "error": "invalid_board", "board": [], "steps": [], "refill_used": 0}
 	if max_cascades <= 0:
