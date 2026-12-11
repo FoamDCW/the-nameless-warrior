@@ -25,7 +25,8 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 - All groups on a board resolve together.
 - Match 3 removes the group and counts as a successful match, but causes no damage and activates no gem-color effect.
 - Match 4 or more activates the gem's color effect. Match 5 is stronger; match 6+ scales with group size.
-- **Playtest revision 1.2b:** Match detection now requires horizontal or vertical lines of at least three. Only intersecting qualifying lines merge; incidental adjacent gems are excluded.\n- **Playtest revision 1.2a:** the enemy retaliates after every completed SPIN, even when a match occurs. A successful match no longer grants a risk-free turn.
+- **Playtest revision 1.2b:** Match detection now requires horizontal or vertical lines of at least three. Only intersecting qualifying lines merge; incidental adjacent gems are excluded.
+- **Playtest revision 1.2a:** the enemy retaliates after every completed SPIN, even when a match occurs. A successful match no longer grants a risk-free turn.
 - Guard reduces that retaliation by 25%; Sapphire reduces the next enemy hit by 25%; both stack up to 50%.
 - If the enemy is defeated during the cascade, it does not retaliate.
 - If an enemy dies during a cascade, finish resolving the cascade. The defeated enemy receives no further damage; the next enemy enters after the cascade is complete.
