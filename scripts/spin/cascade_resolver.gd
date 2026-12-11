@@ -26,6 +26,7 @@ static func resolve(board: Array, refill_values: Array, max_cascades: int = MAX_
 				"remaining_matches": false,
 			}
 
+		var board_before: Array = current.duplicate(true)
 		var clear_cells: Dictionary = {}
 		var cleared_count: int = 0
 		for group in groups:
@@ -40,7 +41,10 @@ static func resolve(board: Array, refill_values: Array, max_cascades: int = MAX_
 		if refill_count < 0:
 			return {"ok": false, "error": "insufficient_or_invalid_refill_values", "board": current, "steps": steps, "refill_used": refill_index}
 		refill_index += refill_count
+		var board_after: Array = current.duplicate(true)
 		steps.append({
+			"board_before": board_before,
+			"board_after": board_after,
 			"cascade_index": steps.size() + 1,
 			"groups": groups,
 			"cleared_count": cleared_count,
