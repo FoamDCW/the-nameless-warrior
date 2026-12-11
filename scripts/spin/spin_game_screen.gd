@@ -9,9 +9,9 @@ const GEM_COLORS := [
 	Color("#c49a3d"),
 	Color("#8053a5"),
 ]
-const STARTING_HP := 100
-const STARTING_ENEMY_HP := 240
-const PROVISIONAL_ENEMY_DAMAGE := 18
+const STARTING_HP := 120
+const STARTING_ENEMY_HP := 180
+const PROVISIONAL_ENEMY_DAMAGE := 10
 
 var _rng := RandomNumberGenerator.new()
 var _board: Array = []
@@ -248,7 +248,7 @@ func _on_spin_pressed() -> void:
 		return
 	_is_spinning = true
 	_spin_count += 1
-	_shuffle_board()
+	_scroll_board_down()
 	_render_board()
 	_refresh_ui_state()
 	await _animate_spin()
@@ -336,14 +336,16 @@ func _on_spin_pressed() -> void:
 
 
 func _animate_spin() -> void:
+	# A row-by-row downward pulse makes the board movement readable on a phone.
 	var tween := create_tween().set_parallel(true)
 	for index in range(_board_cells.size()):
 		var cell := _board_cells[index]
-		cell.scale = Vector2(0.72, 0.72)
-		cell.rotation = deg_to_rad(-90.0)
-		var delay := float(index % SpinEngine.BOARD_WIDTH) * 0.012
-		tween.tween_property(cell, "scale", Vector2.ONE, 0.28).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_property(cell, "rotation", 0.0, 0.28).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		var row := int(index / SpinEngine.BOARD_WIDTH)
+		cell.scale = Vector2(1.0, 0.52)
+		cell.modulate = Color(1.0, 1.0, 1.0, 0.55)
+		var delay := float(row) * 0.035
+		tween.tween_property(cell, "scale", Vector2.ONE, 0.24).set_delay(delay).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tween.tween_property(cell, "modulate", Color.WHITE, 0.24).set_delay(delay)
 	await tween.finished
 
 
@@ -377,25 +379,16 @@ func _animate_cascade_drop() -> void:
 	await tween.finished
 
 
-func _shuffle_board() -> void:
-	var gems: Array[int] = []
-	for row in _board:
-		for gem in row:
-			gems.append(int(gem))
-	for index in range(gems.size() - 1, 0, -1):
-		var swap_index := _rng.randi_range(0, index)
-		var temp := gems[index]
-		gems[index] = gems[swap_index]
-		gems[swap_index] = temp
-	var cursor := 0
-	var shuffled: Array = []
-	for _y in range(SpinEngine.BOARD_HEIGHT):
-		var row: Array[int] = []
-		for _x in range(SpinEngine.BOARD_WIDTH):
-			row.append(gems[cursor])
-			cursor += 1
-		shuffled.append(row)
-	_board = shuffled
+func _scroll_board_down() -> void:
+	# Existing gems descend one row; the old bottom row leaves and a fresh row enters at the top.
+	var next_board: Array = []
+	var top_row: Array[int] = []
+	for _x in range(SpinEngine.BOARD_WIDTH):
+		top_row.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST))
+	next_board.append(top_row)
+	for y in range(1, SpinEngine.BOARD_HEIGHT):
+		next_board.append(_board[y - 1].duplicate())
+	_board = next_board
 
 
 func _make_refill_values(count: int) -> Array[int]:
