@@ -15,6 +15,10 @@ func _run() -> void:
 	assert(screen._board_cells.size() == 36, "The UI must display exactly 36 visible gem cells")
 	assert(screen._slot_reel_cells.size() == 6, "The board must contain six simultaneous slot reels")
 	assert(screen._slot_reel_symbol_ids.size() == 6, "Each reel must keep a stable symbol strip while spinning")
+	assert(screen._effects_layer != null, "Match bursts must render on a viewport-level effects layer")
+	assert(screen._effects_layer.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Gem effects must not block touch input")
+	screen._spawn_gem_burst(screen._board_cells[0], SpinEngine.GemColor.RUBY, 5)
+	assert(screen._effects_layer.get_child_count() >= 9, "A large match must create a ring and a burst of gem particles")
 	for reel_index in range(screen._slot_reel_cells.size()):
 		assert(screen._slot_reel_cells[reel_index].size() == 7, "Each reel must include one hidden buffer gem for continuous vertical scrolling")
 		assert(screen._slot_reel_symbol_ids[reel_index].size() == 7, "Each reel symbol strip must match its seven scrolling cells")
