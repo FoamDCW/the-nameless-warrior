@@ -6,7 +6,7 @@ A dark-fantasy, spin-based gem-combat game for Android.
 
 **Approved design: [GDD v1.2](docs/game-design/gdd-v1.2.md).** It is the single gameplay source of truth and supersedes the earlier real-time action-game specifications v1.1 and v1.1-A.
 
-- Board: 6×6, five gem colors, orthogonal connected matches.
+- Board: 6×6, five gem colors; matches require qualifying horizontal or vertical lines.
 - Player action: choose one Tactical Stance, then press one primary SPIN action.
 - Resolution: matches, attacks/defense, gravity and cascades are automatic.
 - Platform: Android ARM64, portrait, offline-first.
@@ -31,7 +31,7 @@ No manual gem dragging/rotation, character movement, jumping, dodging, or quick/
 
 ## Development rules
 
-1. GDD v1.2 is the sole gameplay authority. If another document, prototype or test conflicts with it, update that material; do not change the approved design implicitly.
+1. GDD v1.2b is the sole gameplay authority. If another document, prototype or test conflicts with it, update that material; do not change the approved design implicitly.
 2. Keep only systems that support the spin-based gem game. Do not retain superseded real-time action-game controls or combat scaffolding as active project code.
 3. Work on feature branches and pull requests; do not commit directly to `main`.
 4. Review each diff and require all CI checks to pass before merging.
