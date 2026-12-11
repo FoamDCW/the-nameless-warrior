@@ -360,8 +360,8 @@ func _on_spin_pressed() -> void:
 func _animate_slot_spin() -> void:
 	# All six reels share one motion curve and one stop time, like a physical slot machine.
 	const CELL_PITCH := 81.0
-	const SPIN_DURATION := 2.4
-	const FRAME_COUNT := 144
+	const SPIN_DURATION := 1.5
+	const FRAME_COUNT := 90
 	var reel_length := CELL_PITCH * float(SpinEngine.BOARD_HEIGHT + 1)
 	# Whole-number rotations guarantee that every symbol lands on a cell boundary.
 	var total_distance := reel_length * 5.0
