@@ -2,13 +2,14 @@ class_name SpinStanceResolver
 extends RefCounted
 ## Small, readable pre-spin choice. Values are prototype tuning, not final balance.
 
+const NEUTRAL := "neutral"
 const ASSAULT := "assault"
 const GUARD := "guard"
 const FOCUS := "focus"
 
 static func normalize(stance: String) -> String:
 	var value := stance.strip_edges().to_lower()
-	if value == GUARD or value == FOCUS:
+	if value == NEUTRAL or value == GUARD or value == FOCUS:
 		return value
 	return ASSAULT
 
