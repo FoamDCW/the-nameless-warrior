@@ -12,16 +12,34 @@ func _run() -> void:
 	root.add_child(screen)
 	await process_frame
 
-	assert(screen._board_cells.size() == 36, "The UI must display exactly 36 gem cells")
+	assert(screen._board_cells.size() == 36, "The UI must display exactly 36 visible gem cells")
+	assert(screen._slot_reel_cells.size() == 6, "The board must contain six simultaneous slot reels")
+	assert(screen._slot_reel_symbol_ids.size() == 6, "Each reel must keep a stable symbol strip while spinning")
+	assert(screen._effects_layer != null, "Match bursts must render on a viewport-level effects layer")
+	assert(screen._effects_layer.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Gem effects must not block touch input")
+	screen._spawn_gem_burst(screen._board_cells[0], SpinEngine.GemColor.RUBY, 5)
+	assert(screen._effects_layer.get_child_count() >= 9, "A large match must create a ring and a burst of gem particles")
+	for reel_index in range(screen._slot_reel_cells.size()):
+		assert(screen._slot_reel_cells[reel_index].size() == 7, "Each reel must include one hidden buffer gem for continuous vertical scrolling")
+		assert(screen._slot_reel_symbol_ids[reel_index].size() == 7, "Each reel symbol strip must match its seven scrolling cells")
+	var board_before_spin: Array = screen._board.duplicate(true)
+	assert(SpinEngine.find_groups(board_before_spin).is_empty(), "The generated opening board must not contain automatic matches")
 	assert(SpinEngine.is_valid_board(screen._board), "The initial board must be a valid 6x6 board")
 	assert(SpinEngine.find_groups(screen._board).is_empty(), "The initial board must not contain automatic matches")
 	assert(screen._spin_button.disabled, "SPIN must remain disabled until a stance is selected")
 
+	screen._rng.seed = 20261211
 	screen._on_stance_pressed(SpinStanceResolver.ASSAULT)
 	assert(not screen._spin_button.disabled, "Selecting a stance enables SPIN")
 	await screen._on_spin_pressed()
 	assert(screen._spin_count == 1, "Pressing SPIN must resolve one spin")
 	assert(SpinEngine.is_valid_board(screen._board), "The board must remain valid after spin and cascades")
+	assert(SpinEngine.is_valid_board(screen._last_spin_result_board), "The slot reels must produce a valid 6x6 random result")
+	assert(screen._last_spin_result_board != board_before_spin, "SPIN must generate a fresh reel result rather than rearrange the old gems")
+	for reel_cells in screen._slot_reel_cells:
+		for reel_row in range(reel_cells.size()):
+			assert(is_equal_approx(reel_cells[reel_row].position.y, float(reel_row - 1) * 81.0), "All reels must finish aligned on the same cell pitch")
+	assert(SpinEngine.find_groups(screen._board).is_empty(), "All matches and cascades must resolve before SPIN completes")
 	assert(screen._enemy_hp >= 0 and screen._enemy_hp <= screen.STARTING_ENEMY_HP, "Enemy HP must stay within bounds")
 	assert(screen._player_state.hp >= 0 and screen._player_state.hp <= screen.STARTING_HP, "Player HP must stay within bounds")
 	assert(not screen._result_label.text.is_empty(), "A spin must report its result")

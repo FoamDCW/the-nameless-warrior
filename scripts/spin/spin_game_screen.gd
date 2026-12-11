@@ -16,6 +16,12 @@ const PROVISIONAL_ENEMY_DAMAGE := 18
 var _rng := RandomNumberGenerator.new()
 var _board: Array = []
 var _board_cells: Array[Button] = []
+var _slot_reel_cells: Array = []
+var _slot_reel_symbol_ids: Array = []
+var _last_spin_result_board: Array = []
+var _reel_previous_wraps: Array = []
+var _reel_cell_pitch: float = 81.0
+var _reel_length: float = 567.0
 var _stance_buttons: Dictionary = {}
 var _stance_group := ButtonGroup.new()
 var _selected_stance: String = ""
@@ -39,6 +45,7 @@ var _restart_button: Button
 var _result_label: Label
 var _legend_label: Label
 var _language_buttons: Dictionary = {}
+var _effects_layer: Control
 
 
 func _ready() -> void:
@@ -131,21 +138,39 @@ func _build_ui() -> void:
 	board_panel.add_child(board_content)
 	_legend_label = _make_label("board_legend", 13, Color("#c8bdcc"))
 	board_content.add_child(_legend_label)
-	var grid := GridContainer.new()
+	var grid := HBoxContainer.new()
 	grid.name = "GemBoard"
-	grid.columns = SpinEngine.BOARD_WIDTH
-	grid.add_theme_constant_override("h_separation", 5)
-	grid.add_theme_constant_override("v_separation", 5)
+	grid.alignment = BoxContainer.ALIGNMENT_CENTER
+	grid.add_theme_constant_override("separation", 5)
 	board_content.add_child(grid)
-	for _index in range(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT):
-		var cell := Button.new()
-		cell.custom_minimum_size = Vector2(88, 76)
-		cell.focus_mode = Control.FOCUS_NONE
-		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_theme_font_size_override("font_size", 27)
-		cell.add_theme_color_override("font_color", Color.WHITE)
-		grid.add_child(cell)
-		_board_cells.append(cell)
+	_board_cells.resize(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT)
+	_slot_reel_cells.clear()
+	_slot_reel_symbol_ids.clear()
+	for x in range(SpinEngine.BOARD_WIDTH):
+		var reel := Control.new()
+		reel.name = "Reel_%d" % x
+		reel.custom_minimum_size = Vector2(88, 481)
+		reel.size = reel.custom_minimum_size
+		reel.clip_contents = true
+		grid.add_child(reel)
+		var reel_cells: Array[Button] = []
+		var reel_symbol_ids: Array[int] = []
+		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+			var cell := Button.new()
+			cell.custom_minimum_size = Vector2(88, 76)
+			cell.size = Vector2(88, 76)
+			cell.position = Vector2(0, float(reel_row - 1) * 81.0)
+			cell.focus_mode = Control.FOCUS_NONE
+			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cell.add_theme_font_size_override("font_size", 27)
+			cell.add_theme_color_override("font_color", Color.WHITE)
+			reel.add_child(cell)
+			reel_cells.append(cell)
+			reel_symbol_ids.append(_rng.randi_range(0, GEM_SYMBOLS.size() - 1))
+			if reel_row > 0:
+				_board_cells[(reel_row - 1) * SpinEngine.BOARD_WIDTH + x] = cell
+		_slot_reel_cells.append(reel_cells)
+		_slot_reel_symbol_ids.append(reel_symbol_ids)
 
 	_stance_title_label = _make_label("stance_title", 17, Color("#e8d8b5"))
 	content.add_child(_stance_title_label)
@@ -196,6 +221,14 @@ func _build_ui() -> void:
 		language_button.pressed.connect(_set_locale.bind(locale))
 		language_row.add_child(language_button)
 		_language_buttons[locale] = language_button
+
+	# A viewport-level overlay lets burst particles escape the clipped reel cells.
+	_effects_layer = Control.new()
+	_effects_layer.name = "GemEffectsLayer"
+	_effects_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_effects_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_effects_layer.z_index = 100
+	add_child(_effects_layer)
 
 
 func _make_panel() -> PanelContainer:
@@ -248,10 +281,11 @@ func _on_spin_pressed() -> void:
 		return
 	_is_spinning = true
 	_spin_count += 1
-	_shuffle_board()
-	_render_board()
+	# Each SPIN produces a fresh random 6x6 reel result; all six reels spin together.
+	_board = _generate_spin_result_board()
+	_last_spin_result_board = _board.duplicate(true)
 	_refresh_ui_state()
-	await _animate_spin()
+	await _animate_slot_spin()
 
 	var initial_groups := SpinEngine.find_groups(_board)
 	var refill_values := _make_refill_values(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT * CascadeResolver.MAX_CASCADES)
@@ -335,67 +369,233 @@ func _on_spin_pressed() -> void:
 	_refresh_ui_state()
 
 
-func _animate_spin() -> void:
-	var tween := create_tween().set_parallel(true)
-	for index in range(_board_cells.size()):
-		var cell := _board_cells[index]
-		cell.scale = Vector2(0.72, 0.72)
-		cell.rotation = deg_to_rad(-90.0)
-		var delay := float(index % SpinEngine.BOARD_WIDTH) * 0.012
-		tween.tween_property(cell, "scale", Vector2.ONE, 0.28).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_property(cell, "rotation", 0.0, 0.28).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+func _animate_slot_spin() -> void:
+	# Tween interpolation updates every rendered frame while preserving the approved 0.6s spin.
+	const CELL_PITCH := 81.0
+	const SPIN_DURATION := 0.6
+	var reel_length := CELL_PITCH * float(SpinEngine.BOARD_HEIGHT + 1)
+	var total_distance := reel_length * 5.0
+	var previous_wraps: Array = []
+	for x in range(SpinEngine.BOARD_WIDTH):
+		var wraps_for_reel: Array[int] = []
+		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+			wraps_for_reel.append(0)
+			var cell: Button = _slot_reel_cells[x][reel_row]
+			var gem_id := _rng.randi_range(0, GEM_SYMBOLS.size() - 1)
+			if reel_row > 0:
+				gem_id = int(_board[reel_row - 1][x])
+			_slot_reel_symbol_ids[x][reel_row] = gem_id
+			_set_reel_cell_gem(cell, gem_id)
+		previous_wraps.append(wraps_for_reel)
+	_reel_previous_wraps = previous_wraps
+	_reel_cell_pitch = CELL_PITCH
+	_reel_length = reel_length
+	var tween := create_tween()
+	# Fast pickup, sustained rotation, then a sharp but smooth landing.
+	tween.tween_method(_set_reel_scroll_offset, 0.0, total_distance * 0.06, SPIN_DURATION * 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_method(_set_reel_scroll_offset, total_distance * 0.06, total_distance * 0.82, SPIN_DURATION * 0.75)
+	tween.tween_method(_set_reel_scroll_offset, total_distance * 0.82, total_distance, SPIN_DURATION * 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await tween.finished
+	for x in range(SpinEngine.BOARD_WIDTH):
+		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+			var cell: Button = _slot_reel_cells[x][reel_row]
+			cell.position.y = float(reel_row - 1) * CELL_PITCH
+	_render_board()
+	var stop_tween := create_tween().set_parallel(true)
+	for cell in _board_cells:
+		cell.scale = Vector2(1.07, 0.94)
+		cell.modulate = Color(1.35, 1.25, 1.05, 1.0)
+		stop_tween.tween_property(cell, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		stop_tween.parallel().tween_property(cell, "modulate", Color.WHITE, 0.16).set_trans(Tween.TRANS_SINE)
+	await stop_tween.finished
+
+
+func _set_reel_scroll_offset(offset: float) -> void:
+	for x in range(SpinEngine.BOARD_WIDTH):
+		var reel_cells: Array = _slot_reel_cells[x]
+		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+			var base_y := float(reel_row - 1) * _reel_cell_pitch
+			var wrapped_distance := base_y + offset + _reel_cell_pitch
+			var wraps := int(floor(wrapped_distance / _reel_length))
+			var cell: Button = reel_cells[reel_row]
+			cell.position.y = fposmod(wrapped_distance, _reel_length) - _reel_cell_pitch
+			if wraps != int(_reel_previous_wraps[x][reel_row]):
+				var gem_id := _rng.randi_range(0, GEM_SYMBOLS.size() - 1)
+				_slot_reel_symbol_ids[x][reel_row] = gem_id
+				_set_reel_cell_gem(cell, gem_id)
+				_reel_previous_wraps[x][reel_row] = wraps
+
+
+func _set_reel_cell_gem(cell: Button, gem_id: int) -> void:
+	cell.text = GEM_SYMBOLS[gem_id]
+	var base := _button_style(GEM_COLORS[gem_id], GEM_COLORS[gem_id].lightened(0.32))
+	cell.add_theme_stylebox_override("normal", base)
+	cell.add_theme_stylebox_override("hover", base)
+	cell.add_theme_stylebox_override("pressed", base)
+
+func _generate_spin_result_board() -> Array:
+	var result: Array = []
+	for _y in range(SpinEngine.BOARD_HEIGHT):
+		var row: Array[int] = []
+		for _x in range(SpinEngine.BOARD_WIDTH):
+			row.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST))
+		result.append(row)
+	return result
 
 
 func _animate_match_groups(groups: Array[Dictionary]) -> void:
-	var tween := create_tween().set_parallel(true)
 	var matched_cells: Array[Button] = []
+	var match_strengths: Dictionary = {}
+	var flash_tween := create_tween().set_parallel(true)
 	for group in groups:
+		var group_size: int = group.get("cells", []).size()
 		for position in group.cells:
 			var cell: Button = _board_cells[position.y * SpinEngine.BOARD_WIDTH + position.x]
 			if not matched_cells.has(cell):
 				matched_cells.append(cell)
-				cell.scale = Vector2.ONE
-				cell.modulate = Color(2.0, 2.0, 2.0, 1.0)
-				tween.tween_property(cell, "scale", Vector2(1.18, 1.18), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await tween.finished
-	await get_tree().create_timer(0.32).timeout
+				match_strengths[cell] = group_size
+			else:
+				match_strengths[cell] = maxi(int(match_strengths[cell]), group_size)
+			cell.scale = Vector2.ONE
+			cell.rotation = 0.0
+			cell.modulate = Color(2.2, 1.9, 1.45, 1.0)
+			flash_tween.tween_property(cell, "scale", Vector2(1.24, 1.24), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			flash_tween.parallel().tween_property(cell, "rotation", deg_to_rad(5.0), 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			flash_tween.parallel().tween_property(cell, "modulate", Color(2.8, 2.5, 1.9, 1.0), 0.12)
+	await flash_tween.finished
+	var pulse_tween := create_tween().set_parallel(true)
+	for cell in matched_cells:
+		pulse_tween.tween_property(cell, "scale", Vector2(1.10, 1.10), 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		pulse_tween.parallel().tween_property(cell, "modulate", Color(1.5, 1.8, 2.2, 1.0), 0.09)
+	await pulse_tween.finished
+
+	# Burst strength is visual-only and follows the largest matched group touching each gem.
+	for cell in matched_cells:
+		var cell_index := _board_cells.find(cell)
+		var row := int(cell_index / SpinEngine.BOARD_WIDTH)
+		var column := cell_index % SpinEngine.BOARD_WIDTH
+		_spawn_gem_burst(cell, int(_board[row][column]), int(match_strengths[cell]))
+	await get_tree().create_timer(0.06).timeout
+
 	var clear_tween := create_tween().set_parallel(true)
 	for cell in matched_cells:
-		clear_tween.tween_property(cell, "scale", Vector2.ZERO, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		clear_tween.tween_property(cell, "modulate", Color(1.0, 1.0, 1.0, 0.15), 0.16)
+		clear_tween.tween_property(cell, "scale", Vector2.ZERO, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		clear_tween.parallel().tween_property(cell, "rotation", deg_to_rad(-12.0), 0.18)
+		clear_tween.parallel().tween_property(cell, "modulate", Color(2.0, 1.5, 1.0, 0.0), 0.18)
 	await clear_tween.finished
 
 
+func _spawn_gem_burst(cell: Control, gem_id: int, match_size: int) -> void:
+	if not is_instance_valid(_effects_layer):
+		return
+	# Dark-fantasy impact: a shadowed core, restrained gem light, fractured crystal shards,
+	# and broken rune marks. This is presentation only; it never changes combat values.
+	var base_color: Color = GEM_COLORS[gem_id]
+	var glow_color: Color = base_color.lightened(0.18)
+	var shadow_color: Color = base_color.darkened(0.58)
+	var global_center := cell.get_global_rect().get_center()
+	var local_center: Vector2 = _effects_layer.get_global_transform_with_canvas().affine_inverse() * global_center
+	var shard_count := 4 if match_size <= 3 else (6 if match_size == 4 else 8)
+	var burst_scale := 1.0 if match_size <= 3 else (1.22 if match_size == 4 else 1.48)
+	var duration := 0.28 if match_size <= 3 else (0.34 if match_size == 4 else 0.40)
+
+	# A dark seal sits behind the flash so the effect belongs to the game's occult world.
+	var core := Panel.new()
+	core.name = "GemShadowCore"
+	core.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	core.size = Vector2(18, 18)
+	core.pivot_offset = core.size * 0.5
+	core.position = local_center - core.pivot_offset
+	var core_style := StyleBoxFlat.new()
+	core_style.bg_color = Color(0.035, 0.025, 0.055, 0.88)
+	core_style.border_color = shadow_color
+	core_style.set_border_width_all(2)
+	core_style.set_corner_radius_all(9)
+	core.add_theme_stylebox_override("panel", core_style)
+	_effects_layer.add_child(core)
+	var core_tween := create_tween().set_parallel(true)
+	core_tween.tween_property(core, "scale", Vector2(2.0, 2.0) * burst_scale, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	core_tween.tween_property(core, "modulate", Color(1, 1, 1, 0), duration)
+	core_tween.chain().tween_callback(core.queue_free)
+
+	# Broken concentric rune rings replace the generic bright arcade explosion.
+	for ring_index in range(2):
+		var ring := Panel.new()
+		ring.name = "GemRuneRing"
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ring_size := 12.0 + float(ring_index) * 8.0
+		ring.size = Vector2(ring_size, ring_size)
+		ring.pivot_offset = ring.size * 0.5
+		ring.position = local_center - ring.pivot_offset
+		var ring_style := StyleBoxFlat.new()
+		ring_style.bg_color = Color(0, 0, 0, 0)
+		ring_style.border_color = glow_color if ring_index == 0 else shadow_color.lightened(0.12)
+		ring_style.set_border_width_all(1 if ring_index == 0 else 2)
+		ring_style.set_corner_radius_all(20)
+		ring.add_theme_stylebox_override("panel", ring_style)
+		_effects_layer.add_child(ring)
+		var ring_tween := create_tween().set_parallel(true)
+		var ring_factor := 2.2 if ring_index == 0 else 1.65
+		ring_tween.tween_property(ring, "scale", Vector2.ONE * ring_factor * burst_scale, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		ring_tween.tween_property(ring, "rotation", 0.35 if ring_index == 0 else -0.28, duration)
+		ring_tween.tween_property(ring, "modulate", Color(1, 1, 1, 0), duration)
+		ring_tween.chain().tween_callback(ring.queue_free)
+
+	# Angular fragments read as fractured gemstone rather than square confetti.
+	for shard_index in range(shard_count):
+		var shard := Polygon2D.new()
+		shard.name = "GemCrystalShard"
+		shard.polygon = PackedVector2Array([
+			Vector2(0, -5), Vector2(2.2, -1), Vector2(0.8, 5), Vector2(-1.8, 1)
+		])
+		shard.color = glow_color if shard_index % 2 == 0 else base_color.darkened(0.12)
+		shard.position = local_center
+		shard.rotation = _rng.randf_range(-PI, PI)
+		_effects_layer.add_child(shard)
+		var angle := TAU * float(shard_index) / float(shard_count) + _rng.randf_range(-0.18, 0.18)
+		var travel := _rng.randf_range(15.0, 26.0) * burst_scale
+		var destination := local_center + Vector2.RIGHT.rotated(angle) * travel
+		var shard_tween := create_tween().set_parallel(true)
+		shard_tween.tween_property(shard, "position", destination, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		shard_tween.tween_property(shard, "rotation", shard.rotation + _rng.randf_range(-1.2, 1.2), duration)
+		shard_tween.tween_property(shard, "scale", Vector2(0.15, 0.15), duration)
+		shard_tween.tween_property(shard, "modulate", Color(1, 1, 1, 0), duration)
+		shard_tween.chain().tween_callback(shard.queue_free)
+
+	# Small radial rune cuts give the burst an ancient, deliberate visual language.
+	for mark_index in range(4):
+		var mark := ColorRect.new()
+		mark.name = "GemRuneMark"
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.size = Vector2(2, 7)
+		mark.pivot_offset = mark.size * 0.5
+		mark.position = local_center - mark.pivot_offset
+		mark.color = glow_color.darkened(0.08)
+		var angle := TAU * float(mark_index) / 4.0 + 0.22
+		mark.rotation = angle
+		_effects_layer.add_child(mark)
+		var mark_tween := create_tween().set_parallel(true)
+		mark_tween.tween_property(mark, "position", local_center + Vector2.RIGHT.rotated(angle) * 23.0 * burst_scale - mark.pivot_offset, duration * 0.82)
+		mark_tween.tween_property(mark, "modulate", Color(1, 1, 1, 0), duration * 0.82)
+		mark_tween.chain().tween_callback(mark.queue_free)
+
+
 func _animate_cascade_drop() -> void:
-	var tween := create_tween().set_parallel(true)
+	# A staggered row rhythm gives the refill a falling, settling feel without moving the board as one block.
+	var drop_tween := create_tween().set_parallel(true)
+	for y in range(SpinEngine.BOARD_HEIGHT):
+		for x in range(SpinEngine.BOARD_WIDTH):
+			var cell: Button = _board_cells[y * SpinEngine.BOARD_WIDTH + x]
+			cell.scale = Vector2(0.94, 0.72)
+			cell.modulate = Color(1.35, 1.45, 1.7, 0.85)
+			var delay := float(SpinEngine.BOARD_HEIGHT - 1 - y) * 0.018
+			drop_tween.tween_property(cell, "scale", Vector2(1.0, 1.06), 0.15).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			drop_tween.parallel().tween_property(cell, "modulate", Color.WHITE, 0.18).set_delay(delay)
+	await drop_tween.finished
+	var settle_tween := create_tween().set_parallel(true)
 	for cell in _board_cells:
-		cell.scale = Vector2(1.0, 0.72)
-		tween.tween_property(cell, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		cell.modulate = Color(1.0, 1.0, 1.0, 0.65)
-		tween.tween_property(cell, "modulate", Color.WHITE, 0.20)
-	await tween.finished
-
-
-func _shuffle_board() -> void:
-	var gems: Array[int] = []
-	for row in _board:
-		for gem in row:
-			gems.append(int(gem))
-	for index in range(gems.size() - 1, 0, -1):
-		var swap_index := _rng.randi_range(0, index)
-		var temp := gems[index]
-		gems[index] = gems[swap_index]
-		gems[swap_index] = temp
-	var cursor := 0
-	var shuffled: Array = []
-	for _y in range(SpinEngine.BOARD_HEIGHT):
-		var row: Array[int] = []
-		for _x in range(SpinEngine.BOARD_WIDTH):
-			row.append(gems[cursor])
-			cursor += 1
-		shuffled.append(row)
-	_board = shuffled
+		settle_tween.tween_property(cell, "scale", Vector2.ONE, 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await settle_tween.finished
 
 
 func _make_refill_values(count: int) -> Array[int]:

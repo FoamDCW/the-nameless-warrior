@@ -21,7 +21,7 @@
     "result_player_defeated": "You have fallen. Try the encounter again.",
     "spin_error": "The board could not finish resolving. Press SPIN to try again.",
     "language_english": "EN",
-    "language_thai": "ไทย"
+    "language_thai": "TH"
   },
   "th": {
     "game_title": "นักรบนิรนาม",
@@ -44,7 +44,7 @@
     "result_enemy_defeated": "คุณเอาชนะภูตเงาทมิฬได้แล้ว!",
     "result_player_defeated": "คุณพ่ายแพ้ ลองเริ่มการต่อสู้อีกครั้ง",
     "spin_error": "กระดานไม่สามารถประมวลผลจนจบได้ กด SPIN เพื่อลองอีกครั้ง",
-    "language_english": "EN",
+    "language_english": "อังกฤษ",
     "language_thai": "ไทย"
   }
 }

@@ -43,7 +43,7 @@ Rules represented by the result:
 - After removal, gems fall and new gems spawn at the top. Cascades continue until no matches remain.
 - If an enemy is defeated during a cascade, finish resolving the cascade; the defeated enemy receives no more damage and the next enemy enters after the cascade.
 
-The first playable prototype currently shuffles the existing 36 gem positions when the player presses SPIN, then resolves the resulting matches and cascades. This is a provisional presentation/input implementation detail for playtesting, not a new approved gameplay rule; the user must confirm the interaction before it is treated as final.
+Each SPIN generates a fresh random 6×6 result through six vertical slot reels. All reels share one motion curve: accelerate, rotate at a steady speed with symbols changing only as cells pass the reel boundary, then decelerate and stop together with a synchronized landing. The resulting board is checked for matches. Matched gems are removed, gems above fall under gravity, and new gems refill from the top. Cascades continue until no matches remain. A SPIN with no qualifying match produces no gem effect. The reel result and animation sequence must be deterministic when the random-number generator is seeded.
 
 ## 4. Gem effect data
 
@@ -59,7 +59,7 @@ The first playable prototype currently shuffles the existing 36 gem positions wh
 - Sapphire reduction lasts until the next enemy attack.
 - Citrine expires after the current SPIN and its cascades; it does not change damage already resolved.
 - Match 3 has no gem-color effect.
-- Base damage, healing and cascade falloff values are provisional as identified in GDD v1.2b and must remain easy to tune. Emerald heals 3 HP per gem in the current playtest balance.
+- Playtest balance baseline: player starts at 120 HP, the first test enemy has 180 HP and deals 10 damage per retaliation. Base damage, healing and cascade falloff values remain provisional and tunable. Emerald heals 3 HP per gem.
 
 ## 5. Tactical Stance data
 
