@@ -19,8 +19,8 @@ for file in \
   docs/architecture/data-contracts.md docs/architecture/ui-localization.md \
   scripts/spin/spin_engine.gd scripts/spin/cascade_resolver.gd \
   scripts/spin/spin_board_generator.gd scripts/spin/spin_combat_resolver.gd \
-  scripts/spin/spin_stance_resolver.gd scripts/spin/enemy_encounter_resolver.gd \
-  tests/validate_enemy_encounter_resolver.gd tests/validate_enemy_encounter_resolver.sh \
+  scripts/spin/spin_stance_resolver.gd scripts/spin/spin_style_resolver.gd scripts/spin/enemy_encounter_resolver.gd \
+  tests/validate_spin_style_resolver.gd tests/validate_spin_style_resolver.sh tests/validate_enemy_encounter_resolver.gd tests/validate_enemy_encounter_resolver.sh \
   tests/validate_spin_game_screen.gd tests/validate_spin_game_screen.sh; do
   require_file "$file"
 done
@@ -39,7 +39,10 @@ echo "Checking approved Spin game authority..."
 require_text README.md "Approved design: [GDD v1.2]"
 require_text README.md "one primary SPIN action"
 require_text docs/game-design/gdd-v1.2.md "Status:** User-approved"
-require_text docs/game-design/gdd-v1.2.md "SPIN → MATCH → ATTACK/DEFEND → CASCADE"
+require_text docs/game-design/gdd-v1.2.md "CHOOSE STYLE → SPIN → MATCH → APPLY STYLE EFFECT → CASCADE"
+require_text docs/game-design/gdd-v1.2.md "Attack / Defense / Recovery"
+require_text docs/game-design/gdd-v1.2.md "maximum 5 potions per encounter"
+require_text scripts/spin/spin_style_resolver.gd "stack_capacity_not_configured"
 require_text docs/game-design/gdd-v1.2.md "Visible 6×6 board and one SPIN button."
 require_text docs/architecture/data-contracts.md "approved GDD v1.2"
 require_text docs/architecture/technical-architecture.md "sole gameplay authority"
