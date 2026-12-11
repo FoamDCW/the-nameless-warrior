@@ -19,7 +19,9 @@ No manual gem dragging/rotation, character movement, jumping, dodging, or quick/
 
 **SPIN → MATCH → ATTACK/DEFEND → CASCADE → REWARD → PROGRESS → SPIN AGAIN**
 
-## Implementation status\n\n- Approved match-rule revision 1.2b: Match 3+ requires a straight horizontal or vertical line; intersecting qualifying lines merge into L/T/cross groups, while incidental adjacent gems do not match.
+## Implementation status
+
+- Approved match-rule revision 1.2b: Match 3+ requires a straight horizontal or vertical line; intersecting qualifying lines merge into L/T/cross groups, while incidental adjacent gems do not match.
 
 - Implemented and tested rules foundation: 6×6 horizontal/vertical line-match detection, seeded board generation, gravity/refill, cascade resolution, five gem effects, combat resolution and Tactical Stances.
 - Implemented: interactive 6×6 board, Tactical Stance selection, animated SPIN reveal with random board shuffle, visible match highlighting, animated cascade beats, gem effects, enemy/player HP and Thai/English UI.
