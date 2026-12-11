@@ -13,7 +13,7 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 
 - The board is a 6×6 grid using five gem colors. Each SPIN randomly rearranges the positions of the existing 36 gems; it does not add or remove gems during this initial rearrangement.
 - The player chooses one Tactical Stance before a spin: **Assault**, **Guard**, or **Focus**.
-- The player presses one primary **SPIN** button. The 36 existing gems are randomly rearranged across the board with a spin animation. The game then checks for qualifying matches, clears them, and applies gravity so gems above fall into empty spaces while new gems enter from the top. Cascades resolve automatically.
+- The player presses one primary **SPIN** button. All six vertical reels scroll downward simultaneously, cycling gem symbols continuously before stopping together to reveal a fresh random 6×6 result. The game then checks for qualifying matches, clears them, and applies gravity so gems above fall into empty spaces while new gems enter from the top. Cascades resolve automatically.
 - No manual gem dragging, manual rotation, real-time movement, jump, dodge, or quick/heavy attack controls.
 - All match groups from the same board state resolve together. Gravity and refill then continue cascades until no matches remain.
 
@@ -55,7 +55,7 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 - **Focus:** +25% Emerald healing. With the reduced Emerald base value, a four-gem match restores 15 HP before other effects.
 - Guard and Sapphire reductions stack, capped at 50%.
 - If no stance is selected, combat resolution is neutral; do not silently apply Assault.
-- SPIN rearranges the existing gems but does not guarantee a match. If the rearranged board contains no qualifying match, no gem effect is activated; the normal enemy retaliation rule still applies.
+- SPIN generates a fresh random reel result and does not guarantee a match. If the stopped board contains no qualifying match, no gem effect is activated; the normal enemy retaliation rule still applies.
 
 ## 6. Enemies and bosses
 
