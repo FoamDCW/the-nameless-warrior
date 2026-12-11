@@ -60,10 +60,9 @@ Rules:
 - Switching stance never clears unrelated gauges.
 - Only matches belonging to a non-selected stance are banked. Matches belonging to the selected stance are resolved in the current SPIN and are not duplicated into Stack.
 - Stack gained during cascades follows the same rule as the initial match.
-- When a gauge is full, excess points are discarded; there is no overflow conversion.
 - The exact gauge capacities and the conversion from matched gems / match size to Stack points are intentionally unset.
 
-### 4.1 Using a stance's stored Stack — approved direction
+### 4.1 Using a stance's stored Stack — proposed rule
 
 When the player selects a stance, its stored Stack is released only if the current SPIN produces at least one qualifying Match 4+ result for that stance. The stored amount is combined with all eligible current-SPIN results, including cascades, and used once as a single SPIN total. The consumed gauge then returns to zero. If there is no qualifying current-SPIN result for that stance, its stored Stack remains untouched. This prevents a player from cashing out a stored gauge on a no-match turn.
 
@@ -127,16 +126,15 @@ Citrine is a universal stance enhancer, not a fourth primary combat stance.
 2. During the preparation window, player may use one potion if Recovery is selected and HP is not full.
 3. Player presses SPIN; the board performs its approved movement/refill behavior.
 4. Match detection resolves according to the approved horizontal/vertical line rules.
-5. Match 3 clears without gem effect; eligible Match 4+ groups produce stance effects or bank Stack.
-6. Combine eligible current-spin results with the relevant stored Stack for the selected stance.
-7. Apply Citrine enhancement where valid.
-8. Apply the selected primary effect:
-   - Assault: resolve physical/magic damage.
+5. Resolve all cascades as part of this SPIN transaction. For every eligible Match 4+ group, collect selected-stance results and bank non-selected-stance results; Match 3 remains clear-only.
+6. After all cascades finish, combine the selected stance's current-SPIN results with its eligible stored Stack. Consume that stored gauge at most once; if the required qualifying match is absent, retain the gauge.
+7. Combine eligible current-spin Citrine with stored Citrine. Apply and consume that enhancement pool only if the selected stance has a valid effect; otherwise retain stored Citrine and bank current eligible Citrine.
+8. Apply the selected primary effect once:
+   - Assault: resolve aggregated physical/magic damage.
    - Guard: establish the defensive effect for the next enemy attack.
-   - Recovery: resolve potion recovery, enhanced by Emerald / Recovery Stack / Citrine as finalized.
-9. Resolve all cascades as part of the same SPIN transaction. Collect all eligible results first; do not consume a gauge once per cascade. Apply the selected stance's combined result and Citrine enhancement once after cascade resolution. Bank non-selected stance results during that same transaction, respecting gauge caps.
-10. If the enemy is defeated, it does not retaliate. Otherwise, the enemy takes its normal turn.
-11. Update gauges and present clear feedback showing Stack gained, Stack consumed, and effect applied.
+   - Recovery: if a potion was used, resolve its base recovery and any eligible Emerald / Recovery Stack / Citrine enhancement. Without a potion, do not heal and retain Recovery Stack.
+9. If the enemy is defeated, it does not retaliate. Otherwise, the enemy takes its normal turn.
+10. Update gauges and present clear feedback showing Stack gained, Stack consumed, and effect applied.
 
 All cascades belong to one SPIN transaction. Each relevant stored gauge can be consumed at most once per SPIN; current-SPIN matches are aggregated before applying effects.
 
