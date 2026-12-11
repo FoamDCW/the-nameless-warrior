@@ -4,7 +4,7 @@ const REQUIRED_KEYS: Array[String] = [
 	"game_title", "game_subtitle", "enemy_name", "enemy_tell", "enemy_hp",
 	"player_hp", "shield_value", "board_legend", "stance_title",
 	"stance_assault", "stance_guard", "stance_focus", "spin_button",
-	"restart_button", "result_ready", "result_no_match", "result_match",
+	"restart_button", "result_ready", "result_no_match", "result_match", "result_match_preview",
 	"result_enemy_defeated", "result_player_defeated", "spin_error",
 	"language_english", "language_thai",
 ]
