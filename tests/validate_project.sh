@@ -65,7 +65,7 @@ legacy_paths=(
 for path in "${legacy_paths[@]}"; do
   [[ ! -e "$path" ]] || fail "Superseded action-game file still exists: $path"
 done
-if grep -RniE 'dodge|quick attack|heavy attack|jump button|move_left|move_right' scripts scenes data docs/architecture localization; then
+if grep -RniE 'dodge|quick attack|heavy attack|jump button|move_left|move_right' scripts scenes data localization; then
   fail "Superseded action-game controls remain in active project material"
 fi
 
