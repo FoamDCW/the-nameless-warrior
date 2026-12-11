@@ -22,6 +22,7 @@ var _selected_stance: String = ""
 var _player_state: Dictionary = {}
 var _enemy_hp: int = STARTING_ENEMY_HP
 var _spin_count: int = 0
+var _is_resolving: bool = false
 
 var _title_label: Label
 var _subtitle_label: Label
@@ -340,6 +341,21 @@ func _make_refill_values(count: int) -> Array[int]:
 	return values
 
 
+func _highlight_groups(groups: Array[Dictionary]) -> void:
+	var highlighted: Dictionary = {}
+	for group in groups:
+		for cell_position in group.cells:
+			highlighted[cell_position] = true
+	for y in range(SpinEngine.BOARD_HEIGHT):
+		for x in range(SpinEngine.BOARD_WIDTH):
+			if highlighted.has(Vector2i(x, y)):
+				var cell := _board_cells[y * SpinEngine.BOARD_WIDTH + x]
+				var gem := int(_board[y][x])
+				cell.add_theme_stylebox_override("normal", _button_style(GEM_COLORS[gem].lightened(0.42), Color("#fff1a8")))
+				cell.add_theme_stylebox_override("hover", _button_style(GEM_COLORS[gem].lightened(0.42), Color("#fff1a8")))
+				cell.add_theme_stylebox_override("pressed", _button_style(GEM_COLORS[gem].lightened(0.42), Color("#fff1a8")))
+
+
 func _render_board() -> void:
 	for y in range(SpinEngine.BOARD_HEIGHT):
 		for x in range(SpinEngine.BOARD_WIDTH):
@@ -367,7 +383,9 @@ func _update_hud() -> void:
 
 
 func _refresh_ui_state() -> void:
-	_spin_button.disabled = _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0
+	_spin_button.disabled = _is_resolving or _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0
+	for stance_button in _stance_buttons.values():
+		stance_button.disabled = _is_resolving
 	for stance in _stance_buttons:
 		var button: Button = _stance_buttons[stance]
 		var stance_fill := Color("#6d512f") if stance == _selected_stance else Color("#332b3b")
@@ -408,6 +426,8 @@ func _set_locale(locale: String) -> void:
 
 
 func _restart_encounter() -> void:
+	if _is_resolving:
+		return
 	_player_state = {
 		"hp": STARTING_HP,
 		"max_hp": STARTING_HP,
