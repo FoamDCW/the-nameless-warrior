@@ -67,8 +67,8 @@ static func find_groups(board: Array) -> Array[Dictionary]:
 
 
 static func should_enemy_counterattack(groups: Array[Dictionary]) -> bool:
-	## Any match of three or more prevents the enemy's counterattack for this spin.
-	return groups.is_empty()
+	## Enemies retaliate after every completed spin; matching does not grant a free turn.
+	return true
 
 
 static func cascade_damage_multiplier(cascade_index: int) -> float:
