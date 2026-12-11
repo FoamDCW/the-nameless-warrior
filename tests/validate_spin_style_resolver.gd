@@ -63,6 +63,12 @@ func _run() -> void:
 	assert(result.state.stacks.recovery == 0, "Used Recovery Stack resets")
 	state = result.state
 
+	var base_potion := SpinStyleResolver.arm_potion(state, SpinStyleResolver.RECOVERY)
+	var base_recovery := SpinStyleResolver.resolve_spin([], SpinStyleResolver.RECOVERY, base_potion.state, capacities)
+	assert(base_recovery.effect_usable and base_recovery.potion_used, "A potion still has its base Recovery effect without Emerald")
+	assert(base_recovery.potion_recovery_units == 0, "No Emerald Stack means no Emerald enhancement units")
+	state = base_recovery.state
+
 	var no_potion := SpinStyleResolver.resolve_spin(
 		[_group(SpinEngine.GemColor.EMERALD, 4)],
 		SpinStyleResolver.RECOVERY,
