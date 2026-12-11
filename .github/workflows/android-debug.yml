@@ -76,6 +76,10 @@ jobs:
         shell: bash
         run: bash tests/validate_spin_combat_resolver.sh
 
+      - name: Run enemy encounter resolver tests
+        shell: bash
+        run: bash tests/validate_enemy_encounter_resolver.sh
+
       - name: Run Spin board and stance tests
         shell: bash
         run: bash tests/validate_spin_board_stance.sh
