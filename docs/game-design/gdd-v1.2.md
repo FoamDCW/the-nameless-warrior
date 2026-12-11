@@ -45,7 +45,7 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 - Sapphire's reduction lasts until the next enemy attack.
 - Citrine's bonus ends when the current SPIN and its cascades end; it does not retroactively increase damage already resolved.
 - Match 3 has no gem-color effect.
-- Current balance values are provisional and must be tested: player starts at 120 HP, the first test enemy has 180 HP and deals 10 damage per retaliation; base Ruby/Amethyst damage is 10 per gem; Emerald healing is 3 HP per gem.
+- Current balance values are provisional and must be tested: base Ruby/Amethyst damage is 10 per gem; Emerald healing is 3 HP per gem. Player/enemy HP and retaliation values remain at the existing prototype baseline until Weapon, Armor, upgrades and special abilities are designed together.
 - Cascade damage falloff is provisional: cascade indices 1–5 = 100%, 6 = 75%, 7 = 50%, 8+ = 25%.
 
 ## 5. Tactical Stances
