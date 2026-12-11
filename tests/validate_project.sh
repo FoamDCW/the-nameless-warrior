@@ -42,7 +42,7 @@ require_text docs/game-design/gdd-v1.2.md "SPIN → MATCH → ATTACK/DEFEND → 
 require_text docs/game-design/gdd-v1.2.md "Visible 6×6 board and one SPIN button."
 require_text docs/architecture/data-contracts.md "approved GDD v1.2"
 require_text docs/architecture/technical-architecture.md "sole gameplay authority"
-require_text README.md "random board shuffle"
+require_text README.md "animated downward board scroll"
 
 echo "Checking obsolete action-game scaffolding is absent..."
 legacy_paths=(
