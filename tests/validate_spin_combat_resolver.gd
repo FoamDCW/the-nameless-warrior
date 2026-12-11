@@ -53,6 +53,36 @@ func _run() -> void:
 	assert(attack.damage_after_sapphire == 75, "Sapphire reduces the next enemy attack by 25 percent")
 	assert(not attack.player_state.sapphire_guard, "Sapphire protection is consumed after one attack")
 
+	var assault := SpinCombatResolver.resolve_cascade_step(
+		[_group(SpinEngine.GemColor.RUBY, 4)],
+		1,
+		state,
+		{},
+		false,
+		SpinStanceResolver.ASSAULT
+	)
+	assert(assault.total_damage == 46, "Assault adds 15 percent damage")
+
+	var focus := SpinCombatResolver.resolve_cascade_step(
+		[_group(SpinEngine.GemColor.EMERALD, 4)],
+		1,
+		{"hp": 50, "max_hp": 100, "shield": 0},
+		{},
+		false,
+		SpinStanceResolver.FOCUS
+	)
+	assert(focus.healing == 50, "Focus adds 25 percent to 40 base healing")
+
+	var guard_state := SpinCombatResolver.prepare_spin(state, SpinStanceResolver.GUARD)
+	assert(guard_state.stance_guard, "Guard is armed at spin start even before match resolution")
+	attack = SpinCombatResolver.apply_enemy_attack(guard_state, 100)
+	assert(attack.damage_reduction == 0.25 and attack.hp_damage == 75, "Guard reduces the next enemy attack by 25 percent")
+	assert(not attack.player_state.stance_guard, "Guard is consumed after one enemy attack")
+
+	var stacked_guard := {"hp": 100, "max_hp": 100, "shield": 0, "sapphire_guard": true, "stance_guard": true}
+	attack = SpinCombatResolver.apply_enemy_attack(stacked_guard, 100)
+	assert(attack.damage_reduction == 0.5 and attack.hp_damage == 50, "Sapphire and Guard stack up to a 50 percent cap")
+
 	var shield_state := {"hp": 80, "max_hp": 100, "shield": 20, "sapphire_guard": false}
 	attack = SpinCombatResolver.apply_enemy_attack(shield_state, 50)
 	assert(attack.shield_absorbed == 20, "Shield absorbs damage before HP")
