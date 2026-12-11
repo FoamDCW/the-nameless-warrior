@@ -237,6 +237,8 @@ func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
 
 
 func _on_stance_pressed(stance: String) -> void:
+	if _is_spinning:
+		return
 	_selected_stance = stance
 	_refresh_ui_state()
 
@@ -372,6 +374,7 @@ func _animate_cascade_drop() -> void:
 		tween.tween_property(cell, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		cell.modulate = Color(1.0, 1.0, 1.0, 0.65)
 		tween.tween_property(cell, "modulate", Color.WHITE, 0.20)
+	await tween.finished
 
 
 func _shuffle_board() -> void:
@@ -433,6 +436,8 @@ func _update_hud() -> void:
 
 func _refresh_ui_state() -> void:
 	_spin_button.disabled = _is_spinning or _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0
+	for stance_button in _stance_buttons.values():
+		stance_button.disabled = _is_spinning
 	for stance in _stance_buttons:
 		var button: Button = _stance_buttons[stance]
 		var stance_fill := Color("#6d512f") if stance == _selected_stance else Color("#332b3b")
