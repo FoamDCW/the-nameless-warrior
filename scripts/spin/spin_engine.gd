@@ -36,34 +36,70 @@ static func find_groups(board: Array) -> Array[Dictionary]:
 	if not is_valid_board(board):
 		return groups
 
-	var visited: Dictionary = {}
+	var line_runs: Array[Dictionary] = []
 	for y in range(BOARD_HEIGHT):
+		var run_cells: Array[Vector2i] = []
+		var run_color: int = GemColor.EMPTY
 		for x in range(BOARD_WIDTH):
-			var origin := Vector2i(x, y)
-			var color: int = board[y][x]
-			if color == GemColor.EMPTY or visited.has(origin):
-				continue
+			var color: int = int(board[y][x])
+			if color != GemColor.EMPTY and color == run_color:
+				run_cells.append(Vector2i(x, y))
+			else:
+				_add_line_run(line_runs, run_color, run_cells)
+				run_cells = []
+				run_color = color
+				if color != GemColor.EMPTY:
+					run_cells.append(Vector2i(x, y))
+		_add_line_run(line_runs, run_color, run_cells)
 
-			var queue: Array[Vector2i] = [origin]
-			var cells: Array[Vector2i] = []
-			visited[origin] = true
-			while not queue.is_empty():
-				var cell: Vector2i = queue.pop_front()
-				cells.append(cell)
-				for neighbor in _orthogonal_neighbors(cell):
-					if _is_inside(neighbor) and not visited.has(neighbor):
-						if int(board[neighbor.y][neighbor.x]) == color:
-							visited[neighbor] = true
-							queue.append(neighbor)
+	for x in range(BOARD_WIDTH):
+		var run_cells: Array[Vector2i] = []
+		var run_color: int = GemColor.EMPTY
+		for y in range(BOARD_HEIGHT):
+			var color: int = int(board[y][x])
+			if color != GemColor.EMPTY and color == run_color:
+				run_cells.append(Vector2i(x, y))
+			else:
+				_add_line_run(line_runs, run_color, run_cells)
+				run_cells = []
+				run_color = color
+				if color != GemColor.EMPTY:
+					run_cells.append(Vector2i(x, y))
+		_add_line_run(line_runs, run_color, run_cells)
 
-			if cells.size() >= MIN_MATCH:
-				groups.append({
-					"color": color,
-					"size": cells.size(),
-					"cells": cells,
-					"has_effect": cells.size() >= EFFECT_MATCH,
-				})
+	# Merge only runs that share at least one cell. This combines L/T/cross
+	# intersections without absorbing merely adjacent same-color gems.
+	for run in line_runs:
+		var merged_cells: Array[Vector2i] = run.cells.duplicate()
+		var index := 0
+		while index < groups.size():
+			var existing: Dictionary = groups[index]
+			if int(existing.color) == int(run.color) and _shares_cell(merged_cells, existing.cells):
+				for cell in existing.cells:
+					if not merged_cells.has(cell):
+						merged_cells.append(cell)
+				groups.remove_at(index)
+				index = 0
+			else:
+				index += 1
+		groups.append({"color": int(run.color), "cells": merged_cells})
+
+	for group in groups:
+		group["size"] = group.cells.size()
+		group["has_effect"] = group.cells.size() >= EFFECT_MATCH
 	return groups
+
+
+static func _add_line_run(runs: Array[Dictionary], color: int, cells: Array[Vector2i]) -> void:
+	if color != GemColor.EMPTY and cells.size() >= MIN_MATCH:
+		runs.append({"color": color, "cells": cells.duplicate()})
+
+
+static func _shares_cell(first: Array[Vector2i], second: Array[Vector2i]) -> bool:
+	for cell in first:
+		if second.has(cell):
+			return true
+	return false
 
 
 static func should_enemy_counterattack(groups: Array[Dictionary]) -> bool:
@@ -105,16 +141,3 @@ static func has_effect_group(groups: Array[Dictionary], color: int) -> bool:
 		if int(group.get("color", GemColor.EMPTY)) == color and int(group.get("size", 0)) >= EFFECT_MATCH:
 			return true
 	return false
-
-
-static func _orthogonal_neighbors(cell: Vector2i) -> Array[Vector2i]:
-	return [
-		Vector2i(cell.x - 1, cell.y),
-		Vector2i(cell.x + 1, cell.y),
-		Vector2i(cell.x, cell.y - 1),
-		Vector2i(cell.x, cell.y + 1),
-	]
-
-
-static func _is_inside(cell: Vector2i) -> bool:
-	return cell.x >= 0 and cell.x < BOARD_WIDTH and cell.y >= 0 and cell.y < BOARD_HEIGHT
