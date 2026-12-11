@@ -53,7 +53,7 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 This section records the user's later approved design decisions and supersedes the older Assault / Guard / Focus modifiers and direct Emerald healing described in earlier drafts.
 
 **Approved style model: Attack / Defense / Recovery.**
-**At most 5 potions per encounter.**
+The carry limit is at most 5 potions per encounter.
 
 ### Attack
 - Ruby and Amethyst Match 4+ contributions fill the Attack Stack when Attack is not selected.
