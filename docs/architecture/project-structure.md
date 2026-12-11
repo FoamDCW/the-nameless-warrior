@@ -16,7 +16,7 @@ This document describes the current spin-based gem-combat project. GDD v1.2 rema
 ├── localization/            # Thai and English strings
 ├── scenes/
 │   ├── core/                # Bootstrap and application flow
-│   └── spin/                # Planned board and encounter presentation
+│   └── spin/                # Playable board and encounter presentation
 ├── scripts/
 │   ├── core/                # Bootstrap and scene routing
 │   ├── services/            # Lifecycle and localization
