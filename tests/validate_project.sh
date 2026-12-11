@@ -23,6 +23,10 @@ for file in \
   scripts/core/scene_router.gd scripts/services/app_lifecycle.gd \
   scripts/services/localization_service.gd scripts/services/player_input_service.gd \
   scripts/player/player_controller.gd scenes/player/player.tscn scenes/player/player_demo.tscn \
+  scripts/combat/attack_definition.gd scripts/combat/combat_controller.gd \
+  data/attacks/player_quick_attack.tres data/attacks/player_heavy_attack.tres \
+  tests/validate_combat_foundation.gd tests/validate_combat_foundation.sh \
+  docs/architecture/combat-foundation.md \
   scripts/player/player_demo.gd tests/validate_player_demo.gd tests/validate_player_demo.sh \
   scripts/ui/player_touch_controls.gd scenes/ui/player_touch_controls.tscn \
   localization/ui_strings.json .github/workflows/android-debug.yml \
@@ -30,7 +34,7 @@ for file in \
   docs/architecture/data-contracts.md docs/architecture/ui-localization.md \
   docs/architecture/player-foundation.md tests/validate_data_contracts.sh \
   tests/validate_core_runtime.sh tests/validate_ui_localization.sh \
-  tests/validate_player_foundation.sh; do
+  tests/validate_player_foundation.sh tests/validate_combat_foundation.sh; do
   require_file "$file"
 done
 

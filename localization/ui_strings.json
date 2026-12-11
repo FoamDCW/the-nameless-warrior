@@ -21,7 +21,11 @@
     "player_state_idle": "STATE: IDLE",
     "player_state_run": "STATE: RUN",
     "player_state_jump": "STATE: JUMP",
-    "player_state_fall": "STATE: FALL"
+    "player_state_fall": "STATE: FALL",
+    "combat_phase_idle": "COMBAT: READY",
+    "combat_phase_startup": "COMBAT: PREPARING ATTACK",
+    "combat_phase_active": "COMBAT: ACTIVE PHASE",
+    "combat_phase_recovery": "COMBAT: RECOVERY"
   },
   "th": {
     "game_title": "นักรบนิรนาม",
@@ -45,6 +49,10 @@
     "player_state_idle": "สถานะ: ยืนนิ่ง",
     "player_state_run": "สถานะ: วิ่ง",
     "player_state_jump": "สถานะ: กระโดด",
-    "player_state_fall": "สถานะ: กำลังตก"
+    "player_state_fall": "สถานะ: กำลังตก",
+    "combat_phase_idle": "การต่อสู้: พร้อม",
+    "combat_phase_startup": "การต่อสู้: เตรียมโจมตี",
+    "combat_phase_active": "การต่อสู้: ช่วงโจมตี",
+    "combat_phase_recovery": "การต่อสู้: ช่วงพักหลังโจมตี"
   }
 }

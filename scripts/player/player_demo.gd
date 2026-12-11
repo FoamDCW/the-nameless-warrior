@@ -11,6 +11,8 @@ var _hint_label: Label
 var _action_label: Label
 var _attack_label: Label
 var _attack_feedback_timer: Timer
+var _combat_label: Label
+var _combat_controller: Node
 var _back_button: Button
 
 
@@ -20,6 +22,8 @@ func _ready() -> void:
 	_player.state_changed.connect(_on_player_state_changed)
 	_player.dodge_requested.connect(_on_dodge_requested)
 	_player.attack_requested.connect(_on_attack_requested)
+	_combat_controller = _player.get_node("CombatController")
+	_combat_controller.phase_changed.connect(_on_combat_phase_changed)
 	Localizer.locale_changed.connect(_refresh_text)
 	_refresh_text()
 	print("PLAYER_DEMO_READY")
@@ -156,6 +160,12 @@ func _build_hud() -> void:
 	_attack_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud.add_child(_attack_label)
 
+	_combat_label = _make_label("combat_phase_idle", 18, Color("#c5a4d8"))
+	_combat_label.name = "CombatStateLabel"
+	_combat_label.position = Vector2(24, 420)
+	_combat_label.size = Vector2(672, 48)
+	hud.add_child(_combat_label)
+
 	## Attack feedback is transient: show the classified input briefly, then
 	## return the HUD to its neutral instruction so it cannot look stuck.
 	_attack_feedback_timer = Timer.new()
@@ -185,6 +195,8 @@ func _refresh_text(_locale: String = "") -> void:
 	_back_button.text = Localizer.get_text("player_demo_back")
 	_hint_label.text = Localizer.get_text("player_demo_hint")
 	_action_label.text = Localizer.get_text("player_demo_dodge_note")
+	if _combat_controller != null:
+		_on_combat_phase_changed(_combat_controller.current_phase)
 	if _attack_feedback_timer != null and _attack_feedback_timer.is_stopped():
 		_attack_label.text = Localizer.get_text("player_demo_attack_hint")
 	_refresh_state()
@@ -214,6 +226,12 @@ func _on_attack_requested(attack_kind: StringName) -> void:
 	var key := "player_demo_attack_heavy" if attack_kind == &"heavy" else "player_demo_attack_quick"
 	_attack_label.text = Localizer.get_text(key)
 	_attack_feedback_timer.start()
+
+
+func _on_combat_phase_changed(phase: int) -> void:
+	var keys := ["combat_phase_idle", "combat_phase_startup", "combat_phase_active", "combat_phase_recovery"]
+	if phase >= 0 and phase < keys.size():
+		_combat_label.text = Localizer.get_text(keys[phase])
 
 
 func _on_attack_feedback_timeout() -> void:
