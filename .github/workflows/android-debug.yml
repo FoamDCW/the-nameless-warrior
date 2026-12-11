@@ -46,10 +46,9 @@ jobs:
           case "$(godot --version)" in 4.7.2.stable.official*) ;; *) echo "Unexpected Godot version"; exit 1 ;; esac
 
       - name: Import Godot project resources
-        run: |
-          godot --headless --editor --path . --quit
+        run: godot --headless --editor --path . --quit
 
-      - name: Run project structure tests
+      - name: Run project structure and design-alignment tests
         shell: bash
         run: bash tests/validate_project.sh
 
@@ -65,15 +64,7 @@ jobs:
         shell: bash
         run: bash tests/validate_ui_localization.sh
 
-      - name: Run player foundation tests
-        shell: bash
-        run: bash tests/validate_player_foundation.sh
-
-      - name: Run combat foundation tests
-        shell: bash
-        run: bash tests/validate_combat_foundation.sh
-
-      - name: Run spin engine tests
+      - name: Run Spin engine tests
         shell: bash
         run: bash tests/validate_spin_engine.sh
 
@@ -81,25 +72,19 @@ jobs:
         shell: bash
         run: bash tests/validate_cascade_resolver.sh
 
-      - name: Run spin combat resolver tests
+      - name: Run Spin combat resolver tests
         shell: bash
         run: bash tests/validate_spin_combat_resolver.sh
 
-      - name: Run spin board and stance tests
+      - name: Run Spin board and stance tests
         shell: bash
         run: bash tests/validate_spin_board_stance.sh
-
-      - name: Run player demo tests
-        shell: bash
-        run: bash tests/validate_player_demo.sh
 
       - name: Prepare Android export environment
         shell: bash
         run: |
           set -euo pipefail
-
           GODOT_TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/4.7.2.stable"
-
           mkdir -p "$GODOT_TEMPLATES_DIR"
           if [ ! -s "$GODOT_TEMPLATES_DIR/android_debug.apk" ] || [ ! -s "$GODOT_TEMPLATES_DIR/android_release.apk" ]; then
             wget -q "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz" -O /tmp/godot-export-templates.tpz
@@ -110,18 +95,15 @@ jobs:
             cp /tmp/godot-export-templates/templates/android_source.zip "$GODOT_TEMPLATES_DIR/"
             cp /tmp/godot-export-templates/templates/version.txt "$GODOT_TEMPLATES_DIR/"
           fi
-
           test -x "$JAVA_HOME/bin/java"
           test -x "$ANDROID_HOME/platform-tools/adb"
           test -d "$ANDROID_HOME/build-tools/33.0.2"
           java -version
           "$ANDROID_HOME/platform-tools/adb" version
-
           mkdir -p "$HOME/.android"
           if [ ! -s "$HOME/.android/debug.keystore" ]; then
             "$JAVA_HOME/bin/keytool" -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           fi
-
           test -s "$GODOT_TEMPLATES_DIR/android_debug.apk"
           test -s "$GODOT_TEMPLATES_DIR/android_release.apk"
           test -s "$GODOT_TEMPLATES_DIR/android_source.zip"

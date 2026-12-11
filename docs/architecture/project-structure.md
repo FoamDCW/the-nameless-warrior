@@ -1,96 +1,51 @@
 # Project Structure — The Nameless Warrior
 
-**Status:** Phase 0 / Round 0.3 baseline
+**Status:** Current structure aligned to approved GDD v1.2
 
-This is the target organization for the Godot project. Directories are introduced when the first real file for that area is needed; empty placeholder folders are not required in Git. Keep the existing Phase 0 startup scene until a later approved round replaces it.
+This document describes the current spin-based gem-combat project. GDD v1.2 remains the gameplay source of truth.
 
-## Target layout
+## Current and planned layout
 
 ```text
 .
-├── .github/
-│   └── workflows/
-│       └── android-debug.yml
-├── assets/
-│   ├── characters/
-│   ├── environments/
-│   ├── enemies/
-│   ├── bosses/
-│   ├── weapons/
-│   ├── effects/
-│   ├── audio/
-│   └── ui/
-├── data/
-│   ├── enemies/
-│   ├── attacks/
-│   ├── bosses/
-│   ├── equipment/
-│   ├── skills/
-│   ├── loot/
-│   └── encounters/
+├── .github/workflows/       # Android CI
+├── assets/fonts/            # Bundled fonts and licenses
 ├── docs/
-│   └── architecture/
-├── localization/
-├── resources/
+│   ├── game-design/         # Approved GDD
+│   └── architecture/        # Technical contracts
+├── localization/            # Thai and English strings
 ├── scenes/
-│   ├── core/
-│   ├── player/
-│   ├── enemies/
-│   ├── bosses/
-│   ├── world/
-│   ├── encounters/
-│   └── ui/
+│   ├── core/                # Bootstrap and application flow
+│   └── spin/                # Planned board and encounter presentation
 ├── scripts/
-│   ├── core/
-│   ├── player/
-│   ├── combat/
-│   ├── enemies/
-│   ├── progression/
-│   ├── inventory/
-│   ├── save/
-│   ├── world/
-│   ├── ui/
-│   └── services/
-├── tests/
+│   ├── core/                # Bootstrap and scene routing
+│   ├── services/            # Lifecycle and localization
+│   ├── spin/                # Board, match, cascade, effects and stance rules
+│   └── ui/                  # Planned spin-game UI
+├── tests/                   # Project and Spin rule tests
 ├── project.godot
 ├── export_presets.cfg
 └── README.md
 ```
 
-## Directory ownership
+## Ownership rules
 
-| Path | Contents and rules |
-|---|---|
-| `assets/` | Imported art, animation, audio and UI source assets. Keep source assets organized by subject; do not store scripts here. |
-| `data/` | Authoritative content definitions (Godot Resources or validated data files), separated by domain. |
-| `docs/architecture/` | Architecture decisions, system contracts and project conventions. |
-| `localization/` | Thai and English translation source files and localization notes. |
-| `resources/` | Shared reusable Godot Resources that are not specific to a single content domain. Avoid duplicating definitions already in `data/`. |
-| `scenes/` | Godot scene composition. Scene files should be thin and delegate rules to scripts. |
-| `scripts/` | GDScript implementation, grouped by responsibility. |
-| `tests/` | CI validation and focused automated tests. Tests must not require a physical device unless explicitly marked as device tests. |
-| `.github/workflows/` | CI workflow definitions only. |
+- `scripts/spin/` owns deterministic gameplay rules. Keep board generation, match detection, cascade resolution, gem effects and stance calculations independently testable.
+- `scenes/spin/` and `scripts/ui/` own presentation and player interaction only; they must call the rules layer rather than duplicate its logic.
+- `scripts/core/` owns startup and scene routing.
+- `scripts/services/` contains cross-scene application services such as lifecycle and localization. Add services only for concrete needs.
+- `data/` is introduced when authored enemy, equipment or progression definitions are implemented; do not create unused placeholder files.
+- `tests/` contains automated checks for current project behavior and approved Spin rules. Remove tests for superseded mechanics instead of keeping obsolete gameplay as a build requirement.
+- Keep generated `.godot/`, build outputs, APKs, credentials and local editor state out of Git.
 
-## Naming and dependency conventions
+## Naming and dependencies
 
-- Use `snake_case` for file and folder names; use descriptive, domain-specific names.
-- Use `PascalCase` for global class names and `snake_case` for functions and variables.
-- One primary responsibility per script. Avoid generic catch-all managers.
-- Keep scene scripts adjacent by domain under `scripts/`; do not scatter scripts among asset folders.
-- Use typed GDScript annotations for public interfaces and important domain values.
-- Prefer signals for notifications and explicit method calls for commands. Avoid hidden cross-system node-path lookups.
-- Use stable IDs for content definitions and save references; do not persist display names as identifiers.
-- Keep gameplay balance values in validated data definitions where practical, not duplicated literals.
-- Do not commit `.godot/`, build outputs, APKs, signing keys, keystores, credentials or local editor state.
+- Use `snake_case` for files, folders, functions and variables; use `PascalCase` for global class names.
+- Use typed GDScript for public interfaces and important domain values.
+- Prefer explicit method calls for commands and signals for notifications.
+- Gameplay rules must not depend on UI nodes. UI must not become a second source of truth.
+- Avoid hidden cross-system node-path lookups and unnecessary global autoloads.
 
-## Rules for introducing a new area
+## Implementation status
 
-1. Identify the owning system in the Technical Architecture.
-2. Put scenes, scripts and data in their respective directories; do not create a parallel folder for the same concept.
-3. Define the public interface and state owner before wiring dependencies.
-4. Add validation/tests for required files and critical data invariants.
-5. Update this document when a structural convention changes.
-
-## Current implementation status
-
-The repository currently contains a minimal Hello World scene and Android CI foundation. The target directories above describe the planned organization; they are not a claim that gameplay systems or assets already exist.
+The repository currently has the tested Spin rules foundation, Android project/build configuration, lifecycle handling, localization and a startup foundation screen. The visible interactive 6×6 board, SPIN button, stance UI, enemy encounter loop, progression, save/resume and full playable MVP are still pending.

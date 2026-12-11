@@ -1,0 +1,100 @@
+# The Nameless Warrior — Approved Game Design Summary v1.2
+
+**Status:** User-approved. This document is the current gameplay source of truth.
+**Supersedes:** Detailed Game Specification v1.1, Final Amendment v1.1-A, and earlier real-time action-game control/combat proposals.
+
+## 1. Game identity
+
+A dark-fantasy gem-combat game for Android. The player progresses through hostile lands by using a simple spin action to create gem matches that attack, defend, heal, and build momentum through cascades. The experience should be easy to understand, replayable, and strategically interesting without excessive system complexity.
+
+## 2. Core loop and controls
+
+**SPIN → MATCH → ATTACK/DEFEND → CASCADE → REWARD → PROGRESS → SPIN AGAIN**
+
+- The board is 6×6 and uses five gem colors.
+- The player chooses one Tactical Stance before a spin: **Assault**, **Guard**, or **Focus**.
+- The player presses one primary **SPIN** button. The board resolves automatically.
+- No manual gem dragging, manual rotation, real-time movement, jump, dodge, or quick/heavy attack controls.
+- All match groups from the same board state resolve together. Gravity and refill then continue cascades until no matches remain.
+
+## 3. Match rules
+
+- Only orthogonally adjacent gems connect; diagonal adjacency does not.
+- Connected L, T, and cross shapes count as one group. Disconnected groups resolve separately.
+- All groups on a board resolve together.
+- Match 3 removes the group and counts as a successful match, but causes no damage and activates no gem-color effect.
+- Match 4 or more activates the gem's color effect. Match 5 is stronger; match 6+ scales with group size.
+- Any match, including Match 3, prevents the enemy counterattack for that spin.
+- If the entire spin produces no match, the enemy counterattacks once.
+- If an enemy dies during a cascade, finish resolving the cascade. The defeated enemy receives no further damage; the next enemy enters after the cascade is complete.
+
+## 4. Gem effects
+
+| Gem | Match 4+ effect |
+|---|---|
+| Ruby | Physical damage |
+| Amethyst | Magic damage; useful against enemies resistant to physical damage |
+| Sapphire | Reduces the next enemy attack by 25%; applies once even if multiple groups form |
+| Emerald | Restores HP; healing beyond full HP becomes Shield |
+| Citrine | Adds 25% damage for the current SPIN, including later cascades; multiple groups do not stack |
+
+- Shield absorbs damage before HP and persists until consumed.
+- Sapphire's reduction lasts until the next enemy attack.
+- Citrine's bonus ends when the current SPIN and its cascades end; it does not retroactively increase damage already resolved.
+- Match 3 has no gem-color effect.
+- Current balance values are provisional and must be tested: base Ruby/Amethyst damage is 10 per gem; Emerald healing is 10 HP per gem.
+- Cascade damage falloff is provisional: cascade indices 1–5 = 100%, 6 = 75%, 7 = 50%, 8+ = 25%.
+
+## 5. Tactical Stances
+
+- **Assault:** +15% Ruby and Amethyst damage for the spin.
+- **Guard:** reduces the next enemy attack by 25%.
+- **Focus:** +25% Emerald healing.
+- Guard and Sapphire reductions stack, capped at 50%.
+- If no stance is selected, combat resolution is neutral; do not silently apply Assault.
+
+## 6. Enemies and bosses
+
+Enemy types should create different tactical choices, not just different health values:
+- Fast Attacker
+- Heavy Attacker
+- High Defense
+- Magic User
+- Feint Attacker
+
+Enemy attacks must communicate clear tells/warnings. The player should be able to learn patterns and respond through stance and gem outcomes. Avoid unavoidable attacks without readable warning.
+
+Bosses have three phases, changing at 70% and 30% HP. Phase transitions last approximately 1–2 seconds and must communicate the change clearly. Thresholds and timings are subject to playtesting.
+
+## 7. Progression and content
+
+- Progression includes XP, Level, and Gold.
+- MVP equipment has two slots: **Weapon** and **Armor**.
+- Rarity tiers: Common, Uncommon, Rare, Epic, Legendary.
+- Epic and Legendary items may have special abilities.
+- Include a simple shop and upgrade path.
+- Long-term content plan: seven regions, with three bosses per region, delivered incrementally.
+- Additional advanced systems and special realms are deferred until after Phase 2 and are optional; they must not block completion of the core game.
+
+## 8. MVP scope
+
+The first playable milestone must include:
+- Visible 6×6 board and one SPIN button.
+- Match detection and automatic cascade resolution.
+- All five gem colors and their approved effects.
+- Tactical Stance selection.
+- Two or three enemy types and one boss.
+- HP, XP, Level, Gold, Weapon and Armor.
+- Rewards and a basic progression loop.
+- Tutorial, local save/resume, Thai/English support.
+- Android APK that can be installed and played on the user's device.
+
+The rules engine and an exported debug APK alone do not constitute a playable MVP. The visible board, player interaction, enemy encounter loop, and on-device validation are required.
+
+## 9. Technical and workflow constraints
+
+- Android only; portrait orientation; Godot 4.7.2 Stable; GDScript; Compatibility renderer.
+- Offline-first with local save.
+- Work through GitHub branches and pull requests. Review diffs and require CI success before merge.
+- Keep balance values explicitly provisional until tested.
+- Older action-game documents and prototypes are historical/legacy only and must not be treated as gameplay requirements.
