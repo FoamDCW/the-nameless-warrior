@@ -72,16 +72,24 @@ If no stance is selected, resolution is neutral. Guard and Sapphire reductions s
 
 ## 6. Enemy and encounter data
 
-Enemy definitions may contain:
-- Stable enemy ID and localization keys.
-- HP and resistance values.
-- An enemy type/behavior identifier.
-- A readable attack tell and attack intent.
-- Encounter presentation references.
+Enemy definitions are validated by `EnemyEncounterResolver.create_encounter()` and contain:
+- A unique, stable `id`.
+- A positive integer `max_hp`.
+- A `behavior` identifier from `fast_attacker`, `heavy_attacker`, `high_defense`, `magic_user` or `feint_attacker`.
+- Non-empty `attack_tell` and `attack_intent` identifiers so presentation can communicate a readable warning.
+- Optional `physical_resistance` and `magic_resistance` values in the inclusive range 0.0–1.0.
+- Optional `is_boss` boolean. Localized display text and presentation references remain data/presentation concerns.
 
-The current planned behavior families are Fast Attacker, Heavy Attacker, High Defense, Magic User and Feint Attacker. They are not all implemented yet. Enemy behavior must support readable warnings and tactical choices; do not implement unavoidable, untelegraphed attacks.
+The resolver owns encounter order and active enemy HP, but does not invent enemy stats, attack damage, attack cadence or behavior-specific effects. Those values and behavior implementations must come from approved enemy definitions and later GDD-aligned work.
 
-Boss phase thresholds are 70% and 30% HP, with clear transitions. Exact timings and balance remain subject to playtesting.
+A cascade is an explicit transaction:
+1. Call `begin_cascade` before applying its damage.
+2. Apply each cascade damage result to the currently active enemy.
+3. Once an enemy reaches zero HP, further damage in that cascade is ignored; the next enemy is marked pending and cannot retaliate.
+4. Call `finish_cascade` after the entire cascade. Only then does the next enemy become active.
+5. An enemy may retaliate only outside cascade resolution, while alive, and while the encounter is not complete.
+
+For bosses, phase 1 is above 70% HP, phase 2 begins at or below 70%, and phase 3 begins at or below 30%. The resolver reports phase changes; presentation owns the clear transition signal and its approximately 1–2 second transition window.
 
 ## 7. Progression and equipment data
 
