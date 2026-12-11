@@ -48,4 +48,4 @@ This document describes the current spin-based gem-combat project. GDD v1.2 rema
 
 ## Implementation status
 
-The repository currently has the tested Spin rules foundation, Android project/build configuration, lifecycle handling, localization and a startup foundation screen. The visible interactive 6×6 board, SPIN button, stance UI, enemy encounter loop, progression, save/resume and full playable MVP are still pending.
+The repository currently has the tested Spin rules foundation and a playable 6×6 board screen with stance selection, SPIN interaction, match/cascade resolution, gem effects, HP display and Thai/English UI. Multiple enemy types/bosses, progression/rewards, save/resume, tutorial and full playable MVP validation are still pending.
