@@ -17,14 +17,14 @@ func _run() -> void:
 
 	var result := SpinStyleResolver.resolve_spin(
 		[_group(SpinEngine.GemColor.RUBY, 4), _group(SpinEngine.GemColor.SAPPHIRE, 5)],
-		SpinStyleResolver.DEFENSE,
+		SpinStyleResolver.RECOVERY,
 		state,
 		capacities
 	)
 	assert(result.ok, "A valid selected style and configured capacities resolve")
-	assert(result.style_units_consumed == 5, "Selected Defense combines current gems with its matching gauge")
+	assert(result.style_units_consumed == 0, "Recovery without a potion has no active recovery effect")
 	assert(result.state.stacks.attack == 4, "Unselected Attack gems accumulate for later")
-	assert(result.state.stacks.defense == 0, "The selected gauge resets after use")
+	assert(result.state.stacks.defense == 5, "Unselected Defense gems accumulate for later")
 	state = result.state
 
 	result = SpinStyleResolver.resolve_spin(
