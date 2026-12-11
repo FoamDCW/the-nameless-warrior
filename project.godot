@@ -1,5 +1,5 @@
-; The Nameless Warrior — Phase 0 Player Foundation & Input
-; Android portrait project
+; The Nameless Warrior — Spin Gem Combat foundation
+; Android portrait project, approved gameplay design GDD v1.2
 
 config_version=5
 
@@ -14,7 +14,6 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 SceneRouter="*res://scripts/core/scene_router.gd"
 AppLifecycle="*res://scripts/services/app_lifecycle.gd"
 Localizer="*res://scripts/services/localization_service.gd"
-PlayerInput="*res://scripts/services/player_input_service.gd"
 
 [display]
 
