@@ -6,6 +6,10 @@ const SAPPHIRE_DAMAGE_REDUCTION: float = 0.25
 const EMERALD_HEAL_PER_GEM: int = 10
 
 
+static func prepare_spin(player_state: Dictionary, stance: String) -> Dictionary:
+	return SpinStanceResolver.prepare_spin(player_state, stance)
+
+
 static func resolve_cascade_step(
 	groups: Array[Dictionary],
 	cascade_index: int,
@@ -82,6 +86,7 @@ static func apply_enemy_attack(player_state: Dictionary, incoming_damage: int) -
 		"player_state": next_player,
 		"incoming_damage": raw_damage,
 		"damage_after_sapphire_and_stance": reduced_damage,
+		"damage_after_sapphire": reduced_damage,
 		"damage_reduction": total_reduction,
 		"shield_absorbed": shield_absorbed,
 		"hp_damage": hp_damage,
