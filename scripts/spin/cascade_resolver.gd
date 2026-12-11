@@ -37,6 +37,8 @@ static func resolve(board: Array, refill_values: Array[int], max_cascades: int =
 			current[cell.y][cell.x] = SpinEngine.GemColor.EMPTY
 
 		var refill_count: int = _apply_gravity_and_refill(current, refill_values, refill_index)
+		if refill_count < 0:
+			return {"ok": false, "error": "insufficient_or_invalid_refill_values", "board": current, "steps": steps, "refill_used": refill_index}
 		refill_index += refill_count
 		steps.append({
 			"cascade_index": steps.size() + 1,
@@ -59,7 +61,7 @@ static func resolve(board: Array, refill_values: Array[int], max_cascades: int =
 	}
 
 
-static func _apply_gravity_and_refill(board: Array, refill_values: Array[int], refill_start: int) -> int:
+static func _apply_gravity_and_refill(board: Array, refill_values: Array, refill_start: int) -> int:
 	var refill_index: int = refill_start
 	for x in range(SpinEngine.BOARD_WIDTH):
 		var write_y: int = SpinEngine.BOARD_HEIGHT - 1
@@ -69,10 +71,11 @@ static func _apply_gravity_and_refill(board: Array, refill_values: Array[int], r
 				write_y -= 1
 		while write_y >= 0:
 			if refill_index >= refill_values.size():
-				# Keep the board structurally valid while reporting the missing input.
-				board[write_y][x] = SpinEngine.GemColor.EMPTY
-			else:
-				board[write_y][x] = refill_values[refill_index]
+				return -1
+			var color: int = int(refill_values[refill_index])
+			if color < SpinEngine.GemColor.RUBY or color > SpinEngine.GemColor.AMETHYST:
+				return -1
+			board[write_y][x] = color
 			refill_index += 1
 			write_y -= 1
 	return refill_index - refill_start
