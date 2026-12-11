@@ -13,7 +13,7 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 
 - The board is 6×6 and uses five gem colors. Each SPIN scrolls existing gems down one row, removes the bottom row, and adds a randomized row at the top before match resolution.
 - The player chooses one Tactical Stance before a spin: **Assault**, **Guard**, or **Focus**.
-- The player presses one primary **SPIN** button. The six-by-six board scrolls downward by one row: existing gems descend, the previous bottom row leaves, and a new row enters from the top. The board then resolves matches automatically.
+- The player presses one primary **SPIN** button. The six-by-six board scrolls downward by one row: existing gems descend, the previous bottom row leaves, and a new row enters from the top. Each entering row guarantees one horizontal Ruby or Amethyst Match 4+ so every SPIN can make offensive progress; the remaining cells are randomized. The board then resolves matches automatically.
 - No manual gem dragging, manual rotation, real-time movement, jump, dodge, or quick/heavy attack controls.
 - All match groups from the same board state resolve together. Gravity and refill then continue cascades until no matches remain.
 
