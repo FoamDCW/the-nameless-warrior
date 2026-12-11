@@ -4,50 +4,47 @@ A dark-fantasy, spin-based gem-combat game for Android.
 
 ## Current design authority
 
-**Approved design: GDD v1.2.** This supersedes the earlier action-game specifications v1.1 and v1.1-A. The current game is a 6×6 gem board with one primary SPIN action. Do not implement the previous real-time swordsman controls, manual movement, jump, dodge, quick/heavy attacks, or old action-combat loop.
+**Approved design: [GDD v1.2](docs/game-design/gdd-v1.2.md).** It is the single gameplay source of truth and supersedes the earlier real-time action-game specifications v1.1 and v1.1-A.
 
-- Authoritative gameplay summary: [docs/game-design/gdd-v1.2.md](docs/game-design/gdd-v1.2.md)
-- Engine: Godot 4.7.2 Stable
-- Language: GDScript
-- Renderer: Compatibility
-- Platform: Android ARM64, portrait orientation, offline-first
-- Localization: Thai and English
-- Build: GitHub Actions Android Debug APK
+- Board: 6×6, five gem colors, orthogonal connected matches.
+- Player action: choose one Tactical Stance, then press one primary SPIN action.
+- Resolution: matches, attacks/defense, gravity and cascades are automatic.
+- Platform: Android ARM64, portrait, offline-first.
+- Engine: Godot 4.7.2 Stable, GDScript, Compatibility renderer.
+- Localization: Thai and English.
+
+No manual gem dragging/rotation, character movement, jumping, dodging, or quick/heavy sword attack controls belong to the current game.
 
 ## Core gameplay loop
 
 **SPIN → MATCH → ATTACK/DEFEND → CASCADE → REWARD → PROGRESS → SPIN AGAIN**
 
-The player chooses a Tactical Stance (Assault, Guard, or Focus), then presses SPIN. The game resolves matches and cascades automatically. No manual gem dragging or rotation is part of the approved design.
+## Implementation status
 
-## Current implementation status
-
-- Implemented rules foundation: 6×6 match detection, cascade/gravity/refill, seeded board generation, five gem effects, combat resolution, and Tactical Stances.
-- Automated headless tests cover the current rules foundation.
-- **Not yet implemented:** the visible playable board UI, SPIN interaction, complete enemy encounter presentation, progression/reward screens, and a complete playable game.
-- Android Debug APK export is a build validation artifact; it must not be described as a finished or playable game until the actual game UI and loop are implemented and tested on device.
+- Implemented and tested rules foundation: 6×6 connected match detection, seeded board generation, gravity/refill, cascade resolution, five gem effects, combat resolution and Tactical Stances.
+- Implemented: Android portrait project setup, lifecycle foundation, Thai/English localization and a non-gameplay startup screen.
+- Not yet implemented: visible interactive 6×6 board, SPIN interaction, stance selection UI, enemy encounter presentation, progression/reward screens, save/resume and a complete playable loop.
+- An Android Debug APK is currently a build-validation artifact, not a finished or playable game. The MVP is complete only after the actual board and game loop can be installed and tested on the user's Android device.
 
 ## Development rules
 
-1. GDD v1.2 is the gameplay source of truth. If any older document or prototype conflicts with it, GDD v1.2 wins.
-2. Treat old movement/action-combat scaffolding as legacy technical material only. Do not extend it as the game's intended controls or gameplay.
+1. GDD v1.2 is the sole gameplay authority. If another document, prototype or test conflicts with it, update that material; do not change the approved design implicitly.
+2. Keep only systems that support the spin-based gem game. Do not retain superseded real-time action-game controls or combat scaffolding as active project code.
 3. Work on feature branches and pull requests; do not commit directly to `main`.
-4. Review each diff and require CI success before merging.
+4. Review each diff and require all CI checks to pass before merging.
 5. Keep gameplay rules deterministic and testable; label unverified balance values as provisional.
-6. Preserve offline-first operation, Android portrait layout, and Thai/English support.
+6. Preserve offline-first operation, Android portrait layout and Thai/English support.
 
 ## Build and validation
 
-Pushes and pull requests targeting `main` run the Android debug APK workflow. CI imports Godot resources, runs project and gameplay-rule tests, exports an Android Debug APK, verifies the APK archive, and uploads the artifact.
+Pushes and pull requests targeting `main` run the Android Debug APK workflow. CI imports Godot resources, validates the current project and Spin rules, exports an Android Debug APK, verifies the archive and uploads the artifact.
 
-Run project checks locally from the repository root:
+Run checks from the repository root:
 
     bash tests/validate_project.sh
     bash tests/validate_data_contracts.sh
     bash tests/validate_core_runtime.sh
     bash tests/validate_ui_localization.sh
-    bash tests/validate_player_foundation.sh
-    bash tests/validate_player_demo.sh
     bash tests/validate_spin_engine.sh
     bash tests/validate_cascade_resolver.sh
     bash tests/validate_spin_combat_resolver.sh
