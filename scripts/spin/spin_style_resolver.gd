@@ -69,8 +69,8 @@ static func resolve_spin(
 	var potion_armed := bool(state.get("potion_armed", false))
 	if potion_armed and selected_style != RECOVERY:
 		return {"ok": false, "error": "armed_potion_requires_recovery_style"}
-	var recovery_usable := selected_style != RECOVERY or potion_armed
-	var effect_usable := selected_has_effect and recovery_usable
+	# Recovery's potion is the base effect; Emerald Stack only enhances it.
+	var effect_usable := (selected_style == RECOVERY and potion_armed) or (selected_style != RECOVERY and selected_has_effect)
 	var consumed_style_units := 0
 	var consumed_citrine_units := 0
 
