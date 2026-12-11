@@ -19,12 +19,13 @@ func _run() -> void:
 
 	screen._on_stance_pressed(SpinStanceResolver.ASSAULT)
 	assert(not screen._spin_button.disabled, "Selecting a stance enables SPIN")
-	screen._on_spin_pressed()
+	await screen._on_spin_pressed()
 	assert(screen._spin_count == 1, "Pressing SPIN must resolve one spin")
 	assert(SpinEngine.is_valid_board(screen._board), "The board must remain valid after spin and cascades")
 	assert(screen._enemy_hp >= 0 and screen._enemy_hp <= screen.STARTING_ENEMY_HP, "Enemy HP must stay within bounds")
 	assert(screen._player_state.hp >= 0 and screen._player_state.hp <= screen.STARTING_HP, "Player HP must stay within bounds")
 	assert(not screen._result_label.text.is_empty(), "A spin must report its result")
+	assert(screen._player_state.hp < screen.STARTING_HP or screen._player_state.shield > 0, "Enemy retaliates after a successful match unless defeated")
 
 	screen.queue_free()
 	print("PLAYABLE_SPIN_SCREEN_TESTS_PASSED")
