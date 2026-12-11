@@ -9,7 +9,6 @@ const GEM_COLORS := [
 	Color("#c49a3d"),
 	Color("#8053a5"),
 ]
-const GEM_NAMES := ["gem_ruby", "gem_sapphire", "gem_emerald", "gem_citrine", "gem_amethyst"]
 const STARTING_HP := 100
 const STARTING_ENEMY_HP := 240
 const PROVISIONAL_ENEMY_DAMAGE := 12
@@ -364,7 +363,7 @@ func _update_hud() -> void:
 	_enemy_name_label.text = Localizer.get_text("enemy_name")
 	_enemy_tell_label.text = Localizer.get_text("enemy_tell")
 	_title_label.text = Localizer.get_text("game_title")
-	_subtitle_label.text = Localizer.get_text("spin_counter") % [_spin_count]
+	_subtitle_label.text = Localizer.get_text("game_subtitle") % [_spin_count]
 
 
 func _refresh_ui_state() -> void:
