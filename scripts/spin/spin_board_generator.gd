@@ -23,7 +23,7 @@ static func generate(seed_value: int) -> Array:
 			]
 			var chosen := SpinEngine.GemColor.RUBY
 			var placed := false
-			for attempt in range(30):
+			while not candidates.is_empty():
 				var index := rng.randi_range(0, candidates.size() - 1)
 				var candidate: int = candidates[index]
 				candidates.remove_at(index)
