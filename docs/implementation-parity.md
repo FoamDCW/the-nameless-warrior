@@ -28,7 +28,7 @@
 | Gem / style effects | Legacy damage, defense and direct Emerald healing run together | Replace with exclusive Attack / Defense / Recovery style routing |
 | Stack gauges | Not present in playable screen | Add four finite gauges (Attack, Defense, Recovery, Citrine), with approved consume/persist rules; numerical capacities remain blocked |
 | Potions | Not present | Add inventory/use flow with max 5 per encounter; recovery amount and enhancement formula remain blocked |
-| Enemy encounter | One hard-coded enemy; encounter resolver exists but is not integrated | Integrate resolver, then author the documented first enemy roster and boss without inventing stats or behavior values |
+| Enemy encounter | Encounter resolver is integrated with the existing single prototype enemy | Author the documented first enemy roster and boss without inventing stats or behavior values |
 | Bosses | No playable phase transitions | Integrate 70% / 30% phase state and readable transition presentation |
 | Progression | No XP / Level / Gold loop | Implement data/state and reward flow from approved definitions; do not invent reward amounts |
 | Equipment | No Weapon / Armor inventory, shop or upgrades | Implement the two approved slots, rarity data, special-ability hooks and upgrade/shop flow without unapproved stats |
@@ -40,7 +40,7 @@
 ## Implementation sequence
 
 1. Replace legacy stance/effect routing with the approved exclusive style model and Stack state boundaries. Keep unresolved numeric tuning external and explicitly unset.
-2. Integrate `EnemyEncounterResolver` into the playable screen; ensure a defeated enemy advances only after the full cascade.
+2. ~~Integrate `EnemyEncounterResolver` into the playable screen~~ (foundation integrated with the existing single prototype enemy); next author the approved enemy roster and boss.
 3. Add data-driven enemy definitions, readable tells and boss phase transitions using only approved behavior contracts.
 4. Add XP, Level, Gold, Weapon / Armor, rewards, shop and upgrades as data-driven systems.
 5. Add potion inventory and Recovery interactions once the unresolved recovery parameters are approved; preserve the approved max-5 inventory limit.
@@ -51,4 +51,4 @@
 
 - GDD v1.2b still describes Assault / Guard / Focus and direct Emerald HP recovery. These are superseded by the approved Attack / Defense / Recovery exception above; update the GDD text when the style implementation is landed so there is one unambiguous source of truth.
 - Runtime prototype starts at 100 player HP, 240 enemy HP and 18 retaliation damage, while the architecture data contract records a different 120 / 180 / 10 playtest baseline. Do not choose between them silently.
-- The enemy encounter resolver is implemented and CI-tested, but the playable screen still owns a single hard-coded enemy and does not call the resolver.
+- The playable screen now routes its existing single prototype enemy through `EnemyEncounterResolver`. The authored multi-enemy roster, behavior-specific attack execution and boss presentation remain follow-up work.
