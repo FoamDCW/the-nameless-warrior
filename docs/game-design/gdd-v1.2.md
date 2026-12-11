@@ -19,8 +19,9 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 
 ## 3. Match rules
 
-- Only orthogonally adjacent gems connect; diagonal adjacency does not.
-- Connected L, T, and cross shapes count as one group. Disconnected groups resolve separately.
+- A match requires at least three same-color gems in one continuous horizontal or vertical line.
+- Intersecting qualifying lines merge into one L, T, or cross group only when they share one or more cells.
+- Same-color gems merely adjacent to a qualifying line are excluded unless they belong to another qualifying line. Diagonal adjacency never counts.
 - All groups on a board resolve together.
 - Match 3 removes the group and counts as a successful match, but causes no damage and activates no gem-color effect.
 - Match 4 or more activates the gem's color effect. Match 5 is stronger; match 6+ scales with group size.
