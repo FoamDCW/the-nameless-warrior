@@ -16,6 +16,8 @@ const PROVISIONAL_ENEMY_DAMAGE := 18
 var _rng := RandomNumberGenerator.new()
 var _board: Array = []
 var _board_cells: Array[Button] = []
+var _slot_reel_cells: Array = []
+var _last_spin_result_board: Array = []
 var _stance_buttons: Dictionary = {}
 var _stance_group := ButtonGroup.new()
 var _selected_stance: String = ""
@@ -131,22 +133,35 @@ func _build_ui() -> void:
 	board_panel.add_child(board_content)
 	_legend_label = _make_label("board_legend", 13, Color("#c8bdcc"))
 	board_content.add_child(_legend_label)
-	var grid := GridContainer.new()
+	var grid := HBoxContainer.new()
 	grid.name = "GemBoard"
-	grid.columns = SpinEngine.BOARD_WIDTH
-	grid.clip_contents = true
-	grid.add_theme_constant_override("h_separation", 5)
-	grid.add_theme_constant_override("v_separation", 5)
+	grid.alignment = BoxContainer.ALIGNMENT_CENTER
+	grid.add_theme_constant_override("separation", 5)
 	board_content.add_child(grid)
-	for _index in range(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT):
-		var cell := Button.new()
-		cell.custom_minimum_size = Vector2(88, 76)
-		cell.focus_mode = Control.FOCUS_NONE
-		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_theme_font_size_override("font_size", 27)
-		cell.add_theme_color_override("font_color", Color.WHITE)
-		grid.add_child(cell)
-		_board_cells.append(cell)
+	_board_cells.resize(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT)
+	_slot_reel_cells.clear()
+	for x in range(SpinEngine.BOARD_WIDTH):
+		var reel := Control.new()
+		reel.name = "Reel_%d" % x
+		reel.custom_minimum_size = Vector2(88, 481)
+		reel.size = reel.custom_minimum_size
+		reel.clip_contents = true
+		grid.add_child(reel)
+		var reel_cells: Array[Button] = []
+		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+			var cell := Button.new()
+			cell.custom_minimum_size = Vector2(88, 76)
+			cell.size = Vector2(88, 76)
+			cell.position = Vector2(0, float(reel_row - 1) * 81.0)
+			cell.focus_mode = Control.FOCUS_NONE
+			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cell.add_theme_font_size_override("font_size", 27)
+			cell.add_theme_color_override("font_color", Color.WHITE)
+			reel.add_child(cell)
+			reel_cells.append(cell)
+			if reel_row > 0:
+				_board_cells[(reel_row - 1) * SpinEngine.BOARD_WIDTH + x] = cell
+		_slot_reel_cells.append(reel_cells)
 
 	_stance_title_label = _make_label("stance_title", 17, Color("#e8d8b5"))
 	content.add_child(_stance_title_label)
@@ -249,11 +264,11 @@ func _on_spin_pressed() -> void:
 		return
 	_is_spinning = true
 	_spin_count += 1
-	# SPIN rearranges the existing 36 gems; matches then resolve with gravity/refill.
-	_shuffle_board()
-	_render_board()
+	# Each SPIN produces a fresh random 6x6 reel result; all six reels spin together.
+	_board = _generate_spin_result_board()
+	_last_spin_result_board = _board.duplicate(true)
 	_refresh_ui_state()
-	await _animate_spin()
+	await _animate_slot_spin()
 
 	var initial_groups := SpinEngine.find_groups(_board)
 	var refill_values := _make_refill_values(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT * CascadeResolver.MAX_CASCADES)
@@ -337,16 +352,39 @@ func _on_spin_pressed() -> void:
 	_refresh_ui_state()
 
 
-func _animate_spin() -> void:
-	var tween := create_tween().set_parallel(true)
-	for index in range(_board_cells.size()):
-		var cell := _board_cells[index]
-		cell.scale = Vector2(0.72, 0.72)
-		cell.rotation = deg_to_rad(-90.0)
-		var delay := float(index % SpinEngine.BOARD_WIDTH) * 0.012
-		tween.tween_property(cell, "scale", Vector2.ONE, 0.28).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_property(cell, "rotation", 0.0, 0.28).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await tween.finished
+func _animate_slot_spin() -> void:
+	const CELL_PITCH := 81.0
+	var reel_length := CELL_PITCH * float(SpinEngine.BOARD_HEIGHT + 1)
+	var total_distance := reel_length * 3.0
+	const FRAME_COUNT := 30
+	for frame in range(1, FRAME_COUNT + 1):
+		var progress := float(frame) / float(FRAME_COUNT)
+		var eased_progress := 1.0 - pow(1.0 - progress, 3.0)
+		var offset := total_distance * eased_progress
+		for x in range(SpinEngine.BOARD_WIDTH):
+			var reel_cells: Array = _slot_reel_cells[x]
+			for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+				var cell: Button = reel_cells[reel_row]
+				cell.position.y = fposmod(float(reel_row - 1) * CELL_PITCH + offset + CELL_PITCH, reel_length) - CELL_PITCH
+				cell.text = GEM_SYMBOLS[_rng.randi_range(0, GEM_SYMBOLS.size() - 1)]
+		await get_tree().create_timer(0.03).timeout
+	# The reels stop together and reveal the single result generated for this SPIN.
+	for x in range(SpinEngine.BOARD_WIDTH):
+		var reel_cells: Array = _slot_reel_cells[x]
+		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
+			var cell: Button = reel_cells[reel_row]
+			cell.position.y = float(reel_row - 1) * CELL_PITCH
+	_render_board()
+
+
+func _generate_spin_result_board() -> Array:
+	var result: Array = []
+	for _y in range(SpinEngine.BOARD_HEIGHT):
+		var row: Array[int] = []
+		for _x in range(SpinEngine.BOARD_WIDTH):
+			row.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST))
+		result.append(row)
+	return result
 
 
 func _animate_match_groups(groups: Array[Dictionary]) -> void:
@@ -377,27 +415,6 @@ func _animate_cascade_drop() -> void:
 		cell.modulate = Color(1.0, 1.0, 1.0, 0.65)
 		tween.tween_property(cell, "modulate", Color.WHITE, 0.20)
 	await tween.finished
-
-
-func _shuffle_board() -> void:
-	var gems: Array[int] = []
-	for row in _board:
-		for gem in row:
-			gems.append(int(gem))
-	for index in range(gems.size() - 1, 0, -1):
-		var swap_index := _rng.randi_range(0, index)
-		var temp := gems[index]
-		gems[index] = gems[swap_index]
-		gems[swap_index] = temp
-	var cursor := 0
-	var shuffled: Array = []
-	for _y in range(SpinEngine.BOARD_HEIGHT):
-		var row: Array[int] = []
-		for _x in range(SpinEngine.BOARD_WIDTH):
-			row.append(gems[cursor])
-			cursor += 1
-		shuffled.append(row)
-	_board = shuffled
 
 
 func _make_refill_values(count: int) -> Array[int]:
