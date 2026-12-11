@@ -43,6 +43,13 @@ var _language_buttons: Dictionary = {}
 
 func _ready() -> void:
 	_rng.randomize()
+	var ui_theme := Theme.new()
+	var ui_font := load("res://assets/fonts/NotoSansThai.ttf") as Font
+	if ui_font == null:
+		push_error("Required UI font could not be loaded: Noto Sans Thai")
+		return
+	ui_theme.default_font = ui_font
+	theme = ui_theme
 	_player_state = {
 		"hp": STARTING_HP,
 		"max_hp": STARTING_HP,
@@ -411,7 +418,6 @@ func _restart_encounter() -> void:
 	_enemy_hp = STARTING_ENEMY_HP
 	_spin_count = 0
 	_selected_stance = ""
-	_stance_group.get_buttons().clear()
 	for button in _stance_buttons.values():
 		button.button_pressed = false
 	_rng.randomize()
