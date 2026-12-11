@@ -10,6 +10,7 @@ var _state_label: Label
 var _hint_label: Label
 var _action_label: Label
 var _attack_label: Label
+var _attack_feedback_timer: Timer
 var _back_button: Button
 
 
@@ -155,6 +156,15 @@ func _build_hud() -> void:
 	_attack_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud.add_child(_attack_label)
 
+	## Attack feedback is transient: show the classified input briefly, then
+	## return the HUD to its neutral instruction so it cannot look stuck.
+	_attack_feedback_timer = Timer.new()
+	_attack_feedback_timer.name = "AttackFeedbackTimer"
+	_attack_feedback_timer.one_shot = true
+	_attack_feedback_timer.wait_time = 0.8
+	_attack_feedback_timer.timeout.connect(_on_attack_feedback_timeout)
+	add_child(_attack_feedback_timer)
+
 	var touch_controls := TOUCH_CONTROLS_SCENE.instantiate() as Control
 	touch_controls.name = "TouchControls"
 	touch_controls.action_tapped.connect(_on_touch_action_tapped)
@@ -175,7 +185,8 @@ func _refresh_text(_locale: String = "") -> void:
 	_back_button.text = Localizer.get_text("player_demo_back")
 	_hint_label.text = Localizer.get_text("player_demo_hint")
 	_action_label.text = Localizer.get_text("player_demo_dodge_note")
-	_attack_label.text = Localizer.get_text("player_demo_attack_hint")
+	if _attack_feedback_timer != null and _attack_feedback_timer.is_stopped():
+		_attack_label.text = Localizer.get_text("player_demo_attack_hint")
 	_refresh_state()
 
 
@@ -202,6 +213,11 @@ func _on_dodge_requested() -> void:
 func _on_attack_requested(attack_kind: StringName) -> void:
 	var key := "player_demo_attack_heavy" if attack_kind == &"heavy" else "player_demo_attack_quick"
 	_attack_label.text = Localizer.get_text(key)
+	_attack_feedback_timer.start()
+
+
+func _on_attack_feedback_timeout() -> void:
+	_attack_label.text = Localizer.get_text("player_demo_attack_hint")
 
 
 func _return_to_bootstrap() -> void:
