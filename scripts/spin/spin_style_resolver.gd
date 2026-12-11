@@ -1,0 +1,128 @@
+class_name SpinStyleResolver
+extends RefCounted
+## State rules for the approved Attack / Defense / Recovery SPIN styles.
+## Effect magnitudes and live gauge capacities are injected configuration, never guessed here.
+
+const ATTACK := "attack"
+const DEFENSE := "defense"
+const RECOVERY := "recovery"
+const STYLE_IDS := [ATTACK, DEFENSE, RECOVERY]
+const STACK_IDS := [ATTACK, DEFENSE, RECOVERY, "citrine"]
+const POTION_LIMIT := 5
+
+
+static func create_state() -> Dictionary:
+	return {
+		"stacks": {
+			ATTACK: 0,
+			DEFENSE: 0,
+			RECOVERY: 0,
+			"citrine": 0,
+		},
+		"potions_remaining": POTION_LIMIT,
+		"potion_armed": false,
+	}
+
+
+static func validate_capacities(capacities: Dictionary) -> Dictionary:
+	for stack_id in STACK_IDS:
+		var capacity: Variant = capacities.get(stack_id, null)
+		if not (capacity is int) or int(capacity) <= 0:
+			return {"ok": false, "error": "stack_capacity_not_configured", "stack": stack_id}
+	return {"ok": true}
+
+
+static func arm_potion(state: Dictionary, selected_style: String) -> Dictionary:
+	if selected_style != RECOVERY:
+		return {"ok": false, "error": "potion_requires_recovery_style"}
+	if bool(state.get("potion_armed", false)):
+		return {"ok": false, "error": "potion_already_armed"}
+	var remaining := int(state.get("potions_remaining", POTION_LIMIT))
+	if remaining <= 0:
+		return {"ok": false, "error": "no_potions_remaining"}
+	var next_state := state.duplicate(true)
+	next_state["potions_remaining"] = remaining - 1
+	next_state["potion_armed"] = true
+	return {"ok": true, "state": next_state}
+
+
+static func resolve_spin(
+	groups: Array[Dictionary],
+	selected_style: String,
+	state: Dictionary,
+	capacities: Dictionary
+) -> Dictionary:
+	if not STYLE_IDS.has(selected_style):
+		return {"ok": false, "error": "invalid_selected_style"}
+	var capacity_check := validate_capacities(capacities)
+	if not capacity_check.ok:
+		return capacity_check
+
+	var stacks: Dictionary = state.get("stacks", {}).duplicate(true)
+	for stack_id in STACK_IDS:
+		if not (stacks.get(stack_id, null) is int) or int(stacks.get(stack_id, -1)) < 0:
+			return {"ok": false, "error": "invalid_stack_state", "stack": stack_id}
+
+	var current := _count_activated_gems(groups)
+	var next_stacks := stacks.duplicate(true)
+	var selected_has_effect := int(stacks[selected_style]) + int(current[selected_style]) > 0
+	var potion_armed := bool(state.get("potion_armed", false))
+	var recovery_usable := selected_style != RECOVERY or potion_armed
+	var effect_usable := selected_has_effect and recovery_usable
+	var consumed_style_units := 0
+	var consumed_citrine_units := 0
+
+	for stack_id in STACK_IDS:
+		var accumulated := int(stacks[stack_id]) + int(current[stack_id])
+		var cap := int(capacities[stack_id])
+		if stack_id == selected_style and effect_usable:
+			consumed_style_units = mini(accumulated, cap)
+			next_stacks[stack_id] = 0
+		elif stack_id == "citrine" and effect_usable:
+			consumed_citrine_units = mini(accumulated, cap)
+			next_stacks[stack_id] = 0
+		else:
+			# Non-selected gauges persist; overflow is discarded at their configured cap.
+			next_stacks[stack_id] = mini(accumulated, cap)
+
+	var next_state := state.duplicate(true)
+	next_state["stacks"] = next_stacks
+	next_state["potion_armed"] = false
+	if selected_style == RECOVERY and potion_armed:
+		next_state["potion_armed"] = false
+
+	return {
+		"ok": true,
+		"state": next_state,
+		"selected_style": selected_style,
+		"effect_usable": effect_usable,
+		"style_units_consumed": consumed_style_units,
+		"citrine_units_consumed": consumed_citrine_units,
+		"potion_used": potion_armed,
+		"potion_recovery_units": consumed_style_units if selected_style == RECOVERY and potion_armed else 0,
+		"current_gem_units": current,
+	}
+
+
+static func _count_activated_gems(groups: Array[Dictionary]) -> Dictionary:
+	var counts := {
+		ATTACK: 0,
+		DEFENSE: 0,
+		RECOVERY: 0,
+		"citrine": 0,
+	}
+	for group in groups:
+		var size := int(group.get("size", 0))
+		if size < SpinEngine.EFFECT_MATCH:
+			continue
+		var color := int(group.get("color", SpinEngine.GemColor.EMPTY))
+		match color:
+			SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST:
+				counts[ATTACK] += size
+			SpinEngine.GemColor.SAPPHIRE:
+				counts[DEFENSE] += size
+			SpinEngine.GemColor.EMERALD:
+				counts[RECOVERY] += size
+			SpinEngine.GemColor.CITRINE:
+				counts["citrine"] += size
+	return counts
