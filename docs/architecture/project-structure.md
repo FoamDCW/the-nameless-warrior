@@ -20,7 +20,7 @@ This document describes the current spin-based gem-combat project. GDD v1.2 rema
 ├── scripts/
 │   ├── core/                # Bootstrap and scene routing
 │   ├── services/            # Lifecycle and localization
-│   ├── spin/                # Board, match, cascade, effects and stance rules
+│   ├── spin/                # Board rules, screen interaction, match/cascade and effects
 │   └── ui/                  # Planned spin-game UI
 ├── tests/                   # Project and Spin rule tests
 ├── project.godot
