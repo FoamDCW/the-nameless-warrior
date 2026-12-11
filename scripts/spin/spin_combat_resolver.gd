@@ -3,7 +3,7 @@ extends RefCounted
 ## Applies gem effects to player/enemy combat state. All values are deterministic and testable.
 
 const SAPPHIRE_DAMAGE_REDUCTION: float = 0.25
-const EMERALD_HEAL_PER_GEM: int = 10
+const EMERALD_HEAL_PER_GEM: int = 3
 
 
 static func prepare_spin(player_state: Dictionary, stance: String) -> Dictionary:
