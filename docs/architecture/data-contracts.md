@@ -43,7 +43,7 @@ Rules represented by the result:
 - After removal, gems fall and new gems spawn at the top. Cascades continue until no matches remain.
 - If an enemy is defeated during a cascade, finish resolving the cascade; the defeated enemy receives no more damage and the next enemy enters after the cascade.
 
-Each SPIN generates a fresh random 6×6 result through six vertical slot reels. All reels scroll downward simultaneously, cycle gem symbols, and stop together. The resulting board is checked for matches. Matched gems are removed, gems above fall under gravity, and new gems refill from the top. Cascades continue until no matches remain. A SPIN with no qualifying match produces no gem effect. The reel result and animation sequence must be deterministic when the random-number generator is seeded.
+Each SPIN generates a fresh random 6×6 result through six vertical slot reels. All reels share one motion curve: accelerate, rotate at a steady speed with symbols changing only as cells pass the reel boundary, then decelerate and stop together with a synchronized landing. The resulting board is checked for matches. Matched gems are removed, gems above fall under gravity, and new gems refill from the top. Cascades continue until no matches remain. A SPIN with no qualifying match produces no gem effect. The reel result and animation sequence must be deterministic when the random-number generator is seeded.
 
 ## 4. Gem effect data
 
