@@ -28,7 +28,7 @@ Presentation sends player intent to the gameplay layer and displays returned sta
 | Cascade Resolver | Removal, gravity, refill and repeated cascade resolution | Profile persistence |
 | Gem/Combat Resolver | Ruby/Amethyst damage, Sapphire reduction, Emerald healing/Shield, Citrine bonus | Board rendering |
 | Stance Resolver | Assault, Guard, Focus and neutral handling | UI selection widgets |
-| Enemy Encounter | Enemy HP/resistance, readable intent, turn and boss phase state (future implementation) | Board generation |
+| Enemy Encounter | Validated enemy definitions, encounter order, active HP, cascade-safe enemy advancement, retaliation eligibility and boss phase state | Board generation |
 | Progression | XP, Level, Gold and approved Weapon/Armor slots (future implementation) | Board rules |
 | Save Service | Local versioned save/resume (future implementation) | Gameplay rule decisions |
 | Localization | Thai/English string lookup | Gameplay balance |
@@ -44,11 +44,12 @@ Implemented and covered by automated tests:
 - Automatic cascade/gravity/refill and cascade damage falloff.
 - Five gem effect calculations and enemy resistance handling.
 - Tactical Stance modifiers and neutral default behavior.
+- Data-driven enemy encounter state, cascade-safe enemy advancement and boss phase thresholds.
 - Interactive 6×6 board, stance selection, SPIN button and first enemy encounter screen.
 - Board shuffle, automatic match/cascade display, gem effects and HP updates.
 
 Not yet implemented:
-- Multiple enemy types and boss phase behavior.
+- Authoring the first balanced enemy roster and wiring its readable attack tells/behavior-specific effects into the playable encounter.
 - XP/Level/Gold rewards, Weapon/Armor inventory, shop and upgrades.
 - Local save/resume and tutorial.
 - Device-tested playable Android MVP.
