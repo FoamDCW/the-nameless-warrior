@@ -1,7 +1,7 @@
 # Data Contracts — The Nameless Warrior
 
-**Status:** Current implementation contract, aligned to approved GDD v1.2  
-**Authority:** [GDD v1.2](../game-design/gdd-v1.2.md)  
+**Status:** Current implementation contract, aligned to approved GDD v1.2bb  
+**Authority:** [GDD v1.2b](../game-design/gdd-v1.2.md)  
 **Scope:** Data shapes and validation boundaries for the spin-based gem-combat game. This document does not authorize new gameplay rules.
 
 ## 1. Authority and invariants
@@ -33,7 +33,7 @@ A match result must identify at least:
 - The resolution/cascade index used for provisional falloff.
 
 Rules represented by the result:
-- Match 3 removes gems and counts as a match, but deals no damage and activates no gem effect.
+- Match 3 removes a qualifying horizontal or vertical line and counts as a match, but deals no damage and activates no gem effect.\n- Adjacent same-color cells do not join a match unless they are part of another qualifying line.
 - Match 4+ activates the corresponding gem effect; match 5 is stronger and match 6+ scales by group size.
 - Playtest revision 1.2a: the enemy retaliates after every completed SPIN, including successful matches.
 - Guard and Sapphire each reduce the next enemy hit by 25%; they stack up to 50%.
