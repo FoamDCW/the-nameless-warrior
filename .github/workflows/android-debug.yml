@@ -74,6 +74,10 @@ jobs:
         shell: bash
         run: bash tests/validate_spin_engine.sh
 
+      - name: Run cascade resolver tests
+        shell: bash
+        run: bash tests/validate_cascade_resolver.sh
+
       - name: Run player demo tests
         shell: bash
         run: bash tests/validate_player_demo.sh
