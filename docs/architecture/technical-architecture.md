@@ -12,7 +12,7 @@ The current game is a 6×6 gem board controlled through a Tactical Stance choice
 
 ## 2. Runtime layers
 
-1. **Presentation:** startup, board, enemy, HUD, reward and settings scenes.
+1. **Presentation:** playable Spin board, enemy HUD, reward and settings scenes.
 2. **Gameplay rules:** board generation, match groups, gem effects, combat resolution, stance and cascade rules.
 3. **Application services:** scene routing, localization, lifecycle, and future save/settings services.
 4. **Platform:** Godot runtime, Android lifecycle, local filesystem and export pipeline.
