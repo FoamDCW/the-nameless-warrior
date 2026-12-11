@@ -12,10 +12,12 @@ func _make_board() -> Array:
 		for x in range(SpinEngine.BOARD_WIDTH):
 			row.append((x * 2 + y * 2 + 4) % 5)
 		board.append(row)
-	# A deliberate vertical Ruby match at the bottom of the first column.
-	board[3][0] = SpinEngine.GemColor.RUBY
-	board[4][0] = SpinEngine.GemColor.RUBY
-	board[5][0] = SpinEngine.GemColor.RUBY
+	# Keep the first two columns controlled so only the intended Ruby group matches.
+	var first_column: Array[int] = [4, 1, 3, 0, 0, 0]
+	var second_column: Array[int] = [1, 2, 4, 3, 1, 2]
+	for y in range(SpinEngine.BOARD_HEIGHT):
+		board[y][0] = first_column[y]
+		board[y][1] = second_column[y]
 	return board
 
 
