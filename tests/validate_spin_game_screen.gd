@@ -17,6 +17,12 @@ func _run() -> void:
 	screen._scroll_board_down()
 	for y in range(1, SpinEngine.BOARD_HEIGHT):
 		assert(screen._board[y] == board_before_scroll[y - 1], "Each existing gem row must descend exactly one row")
+	var opening_groups := SpinEngine.find_groups(screen._board)
+	var guaranteed_attack := false
+	for group in opening_groups:
+		if int(group.color) in [SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST] and int(group.size) >= 4:
+			guaranteed_attack = true
+	assert(guaranteed_attack, "Every SPIN must create at least one offensive Match 4+ so the player is not trapped in dead turns")
 	screen._board = board_before_scroll
 	assert(SpinEngine.is_valid_board(screen._board), "The initial board must be a valid 6x6 board")
 	assert(SpinEngine.find_groups(screen._board).is_empty(), "The initial board must not contain automatic matches")
