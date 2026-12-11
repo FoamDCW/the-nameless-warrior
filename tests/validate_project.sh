@@ -19,8 +19,9 @@ for file in \
   docs/architecture/data-contracts.md docs/architecture/ui-localization.md \
   scripts/spin/spin_engine.gd scripts/spin/cascade_resolver.gd \
   scripts/spin/spin_board_generator.gd scripts/spin/spin_combat_resolver.gd \
-  scripts/spin/spin_stance_resolver.gd tests/validate_spin_game_screen.gd \
-  tests/validate_spin_game_screen.sh; do
+  scripts/spin/spin_stance_resolver.gd scripts/spin/enemy_encounter_resolver.gd \
+  tests/validate_enemy_encounter_resolver.gd tests/validate_enemy_encounter_resolver.sh \
+  tests/validate_spin_game_screen.gd tests/validate_spin_game_screen.sh; do
   require_file "$file"
 done
 
@@ -43,6 +44,9 @@ require_text docs/game-design/gdd-v1.2.md "Visible 6×6 board and one SPIN butto
 require_text docs/architecture/data-contracts.md "approved GDD v1.2"
 require_text docs/architecture/technical-architecture.md "sole gameplay authority"
 require_text README.md "simultaneous downward slot-reel SPIN animation"
+require_text scripts/spin/enemy_encounter_resolver.gd "class_name EnemyEncounterResolver"
+require_text scripts/spin/enemy_encounter_resolver.gd "BOSS_PHASE_TWO_THRESHOLD"
+require_text scripts/spin/enemy_encounter_resolver.gd "BOSS_PHASE_THREE_THRESHOLD"
 
 echo "Checking obsolete action-game scaffolding is absent..."
 legacy_paths=(
