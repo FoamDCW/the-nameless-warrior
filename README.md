@@ -25,7 +25,7 @@ No manual gem dragging/rotation, character movement, jumping, dodging, or quick/
 - Implemented: interactive 6×6 board, Tactical Stance selection, SPIN button, random board shuffle, automatic match/cascade resolution, gem effects, enemy/player HP and Thai/English UI.
 - Prototype detail for playtesting: SPIN currently shuffles the existing 36 gems before automatic resolution. This is an implementation choice for the first playable build, not a change to the approved GDD; its feel will be reviewed through user testing.
 - Still pending: multiple enemy types/boss, XP/Level/Gold rewards, Weapon/Armor progression, tutorial, local save/resume and full MVP balance/device validation.
-- Not yet implemented: visible interactive 6×6 board, SPIN interaction, stance selection UI, enemy encounter presentation, progression/reward screens, save/resume and a complete playable loop.
+
 - An Android Debug APK is currently a build-validation artifact, not a finished or playable game. The MVP is complete only after the actual board and game loop can be installed and tested on the user's Android device.
 
 ## Development rules
