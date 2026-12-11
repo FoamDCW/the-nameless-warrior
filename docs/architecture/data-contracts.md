@@ -35,8 +35,9 @@ A match result must identify at least:
 Rules represented by the result:
 - Match 3 removes gems and counts as a match, but deals no damage and activates no gem effect.
 - Match 4+ activates the corresponding gem effect; match 5 is stronger and match 6+ scales by group size.
-- Any match, including Match 3, prevents the enemy counterattack for that SPIN.
-- A SPIN with no matches causes one enemy counterattack.
+- Playtest revision 1.2a: the enemy retaliates after every completed SPIN, including successful matches.
+- Guard and Sapphire each reduce the next enemy hit by 25%; they stack up to 50%.
+- A defeated enemy does not retaliate.
 - After removal, gems fall and new gems spawn at the top. Cascades continue until no matches remain.
 - If an enemy is defeated during a cascade, finish resolving the cascade; the defeated enemy receives no more damage and the next enemy enters after the cascade.
 
@@ -56,7 +57,7 @@ The first playable prototype currently shuffles the existing 36 gem positions wh
 - Sapphire reduction lasts until the next enemy attack.
 - Citrine expires after the current SPIN and its cascades; it does not change damage already resolved.
 - Match 3 has no gem-color effect.
-- Base damage, healing and cascade falloff values are provisional as identified in GDD v1.2 and must remain easy to tune.
+- Base damage, healing and cascade falloff values are provisional as identified in GDD v1.2 and must remain easy to tune. Emerald heals 3 HP per gem in the current playtest balance.
 
 ## 5. Tactical Stance data
 
