@@ -448,7 +448,7 @@ func _animate_match_groups(groups: Array[Dictionary]) -> void:
 	var match_strengths: Dictionary = {}
 	var flash_tween := create_tween().set_parallel(true)
 	for group in groups:
-		var group_size := group.cells.size()
+		var group_size: int = group.get("cells", []).size()
 		for position in group.cells:
 			var cell: Button = _board_cells[position.y * SpinEngine.BOARD_WIDTH + position.x]
 			if not matched_cells.has(cell):
@@ -488,51 +488,96 @@ func _animate_match_groups(groups: Array[Dictionary]) -> void:
 func _spawn_gem_burst(cell: Control, gem_id: int, match_size: int) -> void:
 	if not is_instance_valid(_effects_layer):
 		return
-	var gem_color: Color = GEM_COLORS[gem_id].lightened(0.38)
+	# Dark-fantasy impact: a shadowed core, restrained gem light, fractured crystal shards,
+	# and broken rune marks. This is presentation only; it never changes combat values.
+	var base_color: Color = GEM_COLORS[gem_id]
+	var glow_color: Color = base_color.lightened(0.18)
+	var shadow_color: Color = base_color.darkened(0.58)
 	var global_center := cell.get_global_rect().get_center()
 	var local_center: Vector2 = _effects_layer.get_global_transform_with_canvas().affine_inverse() * global_center
-	var particle_count := 4 if match_size <= 3 else (6 if match_size == 4 else 8)
-	var burst_scale := 1.0 if match_size <= 3 else (1.25 if match_size == 4 else 1.55)
-	var duration := 0.24 if match_size <= 3 else (0.29 if match_size == 4 else 0.34)
+	var shard_count := 4 if match_size <= 3 else (6 if match_size == 4 else 8)
+	var burst_scale := 1.0 if match_size <= 3 else (1.22 if match_size == 4 else 1.48)
+	var duration := 0.28 if match_size <= 3 else (0.34 if match_size == 4 else 0.40)
 
-	# Expanding ring gives the clear a readable impact without obscuring neighboring gems.
-	var ring := Panel.new()
-	ring.name = "GemBurstRing"
-	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ring.size = Vector2(14, 14)
-	ring.pivot_offset = ring.size * 0.5
-	ring.position = local_center - ring.pivot_offset
-	var ring_style := StyleBoxFlat.new()
-	ring_style.bg_color = Color(0, 0, 0, 0)
-	ring_style.border_color = gem_color
-	ring_style.set_border_width_all(2)
-	ring_style.set_corner_radius_all(20)
-	ring.add_theme_stylebox_override("panel", ring_style)
-	_effects_layer.add_child(ring)
-	var ring_tween := create_tween().set_parallel(true)
-	ring_tween.tween_property(ring, "scale", Vector2(2.8, 2.8) * burst_scale, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	ring_tween.tween_property(ring, "modulate", Color(1, 1, 1, 0), duration)
-	ring_tween.chain().tween_callback(ring.queue_free)
+	# A dark seal sits behind the flash so the effect belongs to the game's occult world.
+	var core := Panel.new()
+	core.name = "GemShadowCore"
+	core.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	core.size = Vector2(18, 18)
+	core.pivot_offset = core.size * 0.5
+	core.position = local_center - core.pivot_offset
+	var core_style := StyleBoxFlat.new()
+	core_style.bg_color = Color(0.035, 0.025, 0.055, 0.88)
+	core_style.border_color = shadow_color
+	core_style.set_border_width_all(2)
+	core_style.set_corner_radius_all(9)
+	core.add_theme_stylebox_override("panel", core_style)
+	_effects_layer.add_child(core)
+	var core_tween := create_tween().set_parallel(true)
+	core_tween.tween_property(core, "scale", Vector2(2.0, 2.0) * burst_scale, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	core_tween.tween_property(core, "modulate", Color(1, 1, 1, 0), duration)
+	core_tween.chain().tween_callback(core.queue_free)
 
-	for particle_index in range(particle_count):
-		var particle := ColorRect.new()
-		particle.name = "GemBurstParticle"
-		particle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var particle_size := 4.0 if match_size <= 3 else 5.0
-		particle.size = Vector2(particle_size, particle_size)
-		particle.pivot_offset = particle.size * 0.5
-		particle.position = local_center - particle.pivot_offset
-		particle.color = gem_color
-		particle.rotation = _rng.randf_range(-PI, PI)
-		_effects_layer.add_child(particle)
-		var angle := TAU * float(particle_index) / float(particle_count) + _rng.randf_range(-0.22, 0.22)
-		var travel := _rng.randf_range(17.0, 30.0) * burst_scale
-		var destination := local_center + Vector2.RIGHT.rotated(angle) * travel - particle.pivot_offset
-		var particle_tween := create_tween().set_parallel(true)
-		particle_tween.tween_property(particle, "position", destination, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		particle_tween.tween_property(particle, "scale", Vector2(0.15, 0.15), duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		particle_tween.tween_property(particle, "modulate", Color(1, 1, 1, 0), duration)
-		particle_tween.chain().tween_callback(particle.queue_free)
+	# Broken concentric rune rings replace the generic bright arcade explosion.
+	for ring_index in range(2):
+		var ring := Panel.new()
+		ring.name = "GemRuneRing"
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ring_size := 12.0 + float(ring_index) * 8.0
+		ring.size = Vector2(ring_size, ring_size)
+		ring.pivot_offset = ring.size * 0.5
+		ring.position = local_center - ring.pivot_offset
+		var ring_style := StyleBoxFlat.new()
+		ring_style.bg_color = Color(0, 0, 0, 0)
+		ring_style.border_color = glow_color if ring_index == 0 else shadow_color.lightened(0.12)
+		ring_style.set_border_width_all(1 if ring_index == 0 else 2)
+		ring_style.set_corner_radius_all(20)
+		ring.add_theme_stylebox_override("panel", ring_style)
+		_effects_layer.add_child(ring)
+		var ring_tween := create_tween().set_parallel(true)
+		var ring_factor := 2.2 if ring_index == 0 else 1.65
+		ring_tween.tween_property(ring, "scale", Vector2.ONE * ring_factor * burst_scale, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		ring_tween.tween_property(ring, "rotation", 0.35 if ring_index == 0 else -0.28, duration)
+		ring_tween.tween_property(ring, "modulate", Color(1, 1, 1, 0), duration)
+		ring_tween.chain().tween_callback(ring.queue_free)
+
+	# Angular fragments read as fractured gemstone rather than square confetti.
+	for shard_index in range(shard_count):
+		var shard := Polygon2D.new()
+		shard.name = "GemCrystalShard"
+		shard.polygon = PackedVector2Array([
+			Vector2(0, -5), Vector2(2.2, -1), Vector2(0.8, 5), Vector2(-1.8, 1)
+		])
+		shard.color = glow_color if shard_index % 2 == 0 else base_color.darkened(0.12)
+		shard.position = local_center
+		shard.rotation = _rng.randf_range(-PI, PI)
+		_effects_layer.add_child(shard)
+		var angle := TAU * float(shard_index) / float(shard_count) + _rng.randf_range(-0.18, 0.18)
+		var travel := _rng.randf_range(15.0, 26.0) * burst_scale
+		var destination := local_center + Vector2.RIGHT.rotated(angle) * travel
+		var shard_tween := create_tween().set_parallel(true)
+		shard_tween.tween_property(shard, "position", destination, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		shard_tween.tween_property(shard, "rotation", shard.rotation + _rng.randf_range(-1.2, 1.2), duration)
+		shard_tween.tween_property(shard, "scale", Vector2(0.15, 0.15), duration)
+		shard_tween.tween_property(shard, "modulate", Color(1, 1, 1, 0), duration)
+		shard_tween.chain().tween_callback(shard.queue_free)
+
+	# Small radial rune cuts give the burst an ancient, deliberate visual language.
+	for mark_index in range(4):
+		var mark := ColorRect.new()
+		mark.name = "GemRuneMark"
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.size = Vector2(2, 7)
+		mark.pivot_offset = mark.size * 0.5
+		mark.position = local_center - mark.pivot_offset
+		mark.color = glow_color.darkened(0.08)
+		var angle := TAU * float(mark_index) / 4.0 + 0.22
+		mark.rotation = angle
+		_effects_layer.add_child(mark)
+		var mark_tween := create_tween().set_parallel(true)
+		mark_tween.tween_property(mark, "position", local_center + Vector2.RIGHT.rotated(angle) * 23.0 * burst_scale - mark.pivot_offset, duration * 0.82)
+		mark_tween.tween_property(mark, "modulate", Color(1, 1, 1, 0), duration * 0.82)
+		mark_tween.chain().tween_callback(mark.queue_free)
 
 
 func _animate_cascade_drop() -> void:
