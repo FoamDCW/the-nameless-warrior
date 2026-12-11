@@ -464,17 +464,20 @@ func _animate_match_groups(groups: Array[Dictionary]) -> void:
 
 func _animate_cascade_drop() -> void:
 	# A staggered row rhythm gives the refill a falling, settling feel without moving the board as one block.
-	var tween := create_tween().set_parallel(true)
+	var drop_tween := create_tween().set_parallel(true)
 	for y in range(SpinEngine.BOARD_HEIGHT):
 		for x in range(SpinEngine.BOARD_WIDTH):
 			var cell: Button = _board_cells[y * SpinEngine.BOARD_WIDTH + x]
-			cell.scale = Vector2(0.92, 0.72)
+			cell.scale = Vector2(0.94, 0.72)
 			cell.modulate = Color(1.35, 1.45, 1.7, 0.85)
 			var delay := float(SpinEngine.BOARD_HEIGHT - 1 - y) * 0.018
-			tween.tween_property(cell, "scale", Vector2(1.0, 1.06), 0.15).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			tween.parallel().tween_property(cell, "modulate", Color.WHITE, 0.18).set_delay(delay)
-			tween.chain().tween_property(cell, "scale", Vector2.ONE, 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await tween.finished
+			drop_tween.tween_property(cell, "scale", Vector2(1.0, 1.06), 0.15).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			drop_tween.parallel().tween_property(cell, "modulate", Color.WHITE, 0.18).set_delay(delay)
+	await drop_tween.finished
+	var settle_tween := create_tween().set_parallel(true)
+	for cell in _board_cells:
+		settle_tween.tween_property(cell, "scale", Vector2.ONE, 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await settle_tween.finished
 
 
 func _make_refill_values(count: int) -> Array[int]:
