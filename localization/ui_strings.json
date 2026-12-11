@@ -21,7 +21,8 @@
     "result_player_defeated": "You have fallen. Try the encounter again.",
     "spin_error": "The board could not finish resolving. Press SPIN to try again.",
     "language_english": "EN",
-    "language_thai": "ไทย"
+    "language_thai": "ไทย",
+    "result_match_preview": "MATCH %d · Groups %d · %d gems cleared"
   },
   "th": {
     "game_title": "นักรบนิรนาม",
@@ -45,6 +46,7 @@
     "result_player_defeated": "คุณพ่ายแพ้ ลองเริ่มการต่อสู้อีกครั้ง",
     "spin_error": "กระดานไม่สามารถประมวลผลจนจบได้ กด SPIN เพื่อลองอีกครั้ง",
     "language_english": "EN",
-    "language_thai": "ไทย"
+    "language_thai": "ไทย",
+    "result_match_preview": "จับคู่ครั้งที่ %d · จำนวนกลุ่ม %d · อัญมณีที่จับคู่ %d เม็ด"
   }
 }
