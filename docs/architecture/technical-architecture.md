@@ -45,6 +45,7 @@ Implemented and covered by automated tests:
 - Five gem effect calculations and enemy resistance handling.
 - Tactical Stance modifiers and neutral default behavior.
 - Data-driven enemy encounter state, cascade-safe enemy advancement and boss phase thresholds.
+- Playable SPIN flow opens and closes encounter cascade transactions and applies damage through the encounter resolver.
 - Interactive 6×6 board, stance selection, SPIN button and first enemy encounter screen.
 - Board shuffle, automatic match/cascade display, gem effects and HP updates.
 
