@@ -10,8 +10,8 @@ require_text() {
 
 echo "Checking current project files..."
 for file in \
-  project.godot export_presets.cfg scenes/core/bootstrap.tscn \
-  scripts/core/bootstrap.gd scripts/core/scene_router.gd \
+  project.godot export_presets.cfg scenes/core/bootstrap.tscn scenes/spin/spin_game_screen.tscn \
+  scripts/core/bootstrap.gd scripts/core/scene_router.gd scripts/spin/spin_game_screen.gd \
   scripts/services/app_lifecycle.gd scripts/services/localization_service.gd \
   localization/ui_strings.json .github/workflows/android-debug.yml \
   README.md docs/game-design/gdd-v1.2.md \
@@ -19,7 +19,8 @@ for file in \
   docs/architecture/data-contracts.md docs/architecture/ui-localization.md \
   scripts/spin/spin_engine.gd scripts/spin/cascade_resolver.gd \
   scripts/spin/spin_board_generator.gd scripts/spin/spin_combat_resolver.gd \
-  scripts/spin/spin_stance_resolver.gd; do
+  scripts/spin/spin_stance_resolver.gd tests/validate_spin_game_screen.gd \
+  tests/validate_spin_game_screen.sh; do
   require_file "$file"
 done
 
@@ -41,6 +42,7 @@ require_text docs/game-design/gdd-v1.2.md "SPIN → MATCH → ATTACK/DEFEND → 
 require_text docs/game-design/gdd-v1.2.md "Visible 6×6 board and one SPIN button."
 require_text docs/architecture/data-contracts.md "approved GDD v1.2"
 require_text docs/architecture/technical-architecture.md "sole gameplay authority"
+require_text README.md "random board shuffle"
 
 echo "Checking obsolete action-game scaffolding is absent..."
 legacy_paths=(
