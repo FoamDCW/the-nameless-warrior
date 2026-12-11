@@ -16,7 +16,7 @@ static func resolve_cascade_step(
 	player_state: Dictionary,
 	enemy_resistances: Dictionary = {},
 	citrine_was_active: bool = false,
-	stance: String = SpinStanceResolver.ASSAULT
+	stance: String = SpinStanceResolver.NEUTRAL
 ) -> Dictionary:
 	var next_player: Dictionary = player_state.duplicate(true)
 	var max_hp: int = maxi(1, int(next_player.get("max_hp", 100)))
@@ -78,7 +78,7 @@ static func apply_enemy_attack(player_state: Dictionary, incoming_damage: int) -
 
 	next_player["shield"] = shield - shield_absorbed
 	next_player["hp"] = hp - hp_damage
-	# Sapphire protects against exactly one enemy attack, then expires.
+	# Both one-hit defensive effects expire after the next enemy attack.
 	next_player["sapphire_guard"] = false
 	next_player["stance_guard"] = false
 
