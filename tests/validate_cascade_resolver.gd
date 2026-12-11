@@ -36,6 +36,8 @@ func _run() -> void:
 	assert(result.ok, "A fully supplied deterministic cascade should resolve")
 	assert(result.steps.size() == 2, "The refill should create exactly one follow-up cascade")
 	assert(result.steps[0].cascade_index == 1, "First clear index is one")
+	assert(result.steps[0].board_before == board, "Each cascade step preserves the board before clearing for animation")
+	assert(SpinEngine.is_valid_board(result.steps[0].board_after), "Each cascade step exposes a valid post-gravity board")
 	assert(result.steps[0].cleared_count == 3, "First match clears three gems")
 	assert(result.steps[1].cascade_index == 2, "Follow-up clear increments cascade index")
 	assert(result.steps[1].cleared_count == 3, "Refilled Ruby group clears three gems")
