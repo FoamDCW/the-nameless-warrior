@@ -10,7 +10,7 @@ func _make_board() -> Array:
 	for y in range(SpinEngine.BOARD_HEIGHT):
 		var row: Array[int] = []
 		for x in range(SpinEngine.BOARD_WIDTH):
-			row.append((x * 2 + y * 2 + 4) % 5)
+			row.append((x * 2 + y * 2 + 1) % 5)
 		board.append(row)
 	# Keep the first two columns controlled so only the intended Ruby group matches.
 	var first_column: Array[int] = [4, 1, 3, 0, 0, 0]
