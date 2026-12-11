@@ -360,8 +360,8 @@ func _on_spin_pressed() -> void:
 func _animate_slot_spin() -> void:
 	# All six reels share one motion curve and one stop time, like a physical slot machine.
 	const CELL_PITCH := 81.0
-	const SPIN_DURATION := 0.9
-	const FRAME_COUNT := 54
+	const SPIN_DURATION := 0.6
+	const FRAME_COUNT := 36
 	var reel_length := CELL_PITCH * float(SpinEngine.BOARD_HEIGHT + 1)
 	# Whole-number rotations guarantee that every symbol lands on a cell boundary.
 	var total_distance := reel_length * 5.0
@@ -381,15 +381,15 @@ func _animate_slot_spin() -> void:
 	for frame in range(1, FRAME_COUNT + 1):
 		var time_ratio := float(frame) / float(FRAME_COUNT)
 		var travelled_ratio: float
-		# 15% acceleration, 60% fast rotation, 25% decisive deceleration.
-		if time_ratio < 0.15:
-			var acceleration_phase := time_ratio / 0.15
-			travelled_ratio = 0.075 * acceleration_phase * acceleration_phase
-		elif time_ratio < 0.75:
-			travelled_ratio = 0.075 + 0.60 * ((time_ratio - 0.15) / 0.60)
+		# 10% snap acceleration, 75% sustained high-speed rotation, 15% decisive stop.
+		if time_ratio < 0.10:
+			var acceleration_phase := time_ratio / 0.10
+			travelled_ratio = 0.05 * acceleration_phase * acceleration_phase
+		elif time_ratio < 0.85:
+			travelled_ratio = 0.05 + 0.75 * ((time_ratio - 0.10) / 0.75)
 		else:
-			var deceleration_phase := (time_ratio - 0.75) / 0.25
-			travelled_ratio = 0.675 + 0.325 * (1.0 - pow(1.0 - deceleration_phase, 2.0))
+			var deceleration_phase := (time_ratio - 0.85) / 0.15
+			travelled_ratio = 0.80 + 0.20 * (1.0 - pow(1.0 - deceleration_phase, 2.0))
 		var offset := total_distance * travelled_ratio
 		for x in range(SpinEngine.BOARD_WIDTH):
 			var reel_cells: Array = _slot_reel_cells[x]
