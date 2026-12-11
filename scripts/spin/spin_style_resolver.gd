@@ -67,6 +67,8 @@ static func resolve_spin(
 	var next_stacks := stacks.duplicate(true)
 	var selected_has_effect := int(stacks[selected_style]) + int(current[selected_style]) > 0
 	var potion_armed := bool(state.get("potion_armed", false))
+	if potion_armed and selected_style != RECOVERY:
+		return {"ok": false, "error": "armed_potion_requires_recovery_style"}
 	var recovery_usable := selected_style != RECOVERY or potion_armed
 	var effect_usable := selected_has_effect and recovery_usable
 	var consumed_style_units := 0
