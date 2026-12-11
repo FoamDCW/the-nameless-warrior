@@ -11,9 +11,9 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 
 **SPIN → MATCH → ATTACK/DEFEND → CASCADE → REWARD → PROGRESS → SPIN AGAIN**
 
-- The board is 6×6 and uses five gem colors.
+- The board is 6×6 and uses five gem colors. Each SPIN scrolls existing gems down one row, removes the bottom row, and adds a randomized row at the top before match resolution.
 - The player chooses one Tactical Stance before a spin: **Assault**, **Guard**, or **Focus**.
-- The player presses one primary **SPIN** button. The board resolves automatically.
+- The player presses one primary **SPIN** button. The six-by-six board scrolls downward by one row: existing gems descend, the previous bottom row leaves, and a new row enters from the top. The board then resolves matches automatically.
 - No manual gem dragging, manual rotation, real-time movement, jump, dodge, or quick/heavy attack controls.
 - All match groups from the same board state resolve together. Gravity and refill then continue cascades until no matches remain.
 
@@ -45,7 +45,7 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 - Sapphire's reduction lasts until the next enemy attack.
 - Citrine's bonus ends when the current SPIN and its cascades end; it does not retroactively increase damage already resolved.
 - Match 3 has no gem-color effect.
-- Current balance values are provisional and must be tested: base Ruby/Amethyst damage is 10 per gem; Emerald healing is 3 HP per gem.
+- Current balance values are provisional and must be tested: player starts at 120 HP, the first test enemy has 180 HP and deals 10 damage per retaliation; base Ruby/Amethyst damage is 10 per gem; Emerald healing is 3 HP per gem.
 - Cascade damage falloff is provisional: cascade indices 1–5 = 100%, 6 = 75%, 7 = 50%, 8+ = 25%.
 
 ## 5. Tactical Stances
