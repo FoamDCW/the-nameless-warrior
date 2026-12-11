@@ -1,4 +1,5 @@
 extends Node
+class_name LocalSaveService
 ## Versioned offline save storage. Gameplay systems own the payload schema.
 
 const SCHEMA_VERSION: int = 1
