@@ -452,7 +452,7 @@ func _refresh_text(_locale: String = "") -> void:
 	if not is_instance_valid(_title_label):
 		return
 	_title_label.text = Localizer.get_text("game_title")
-	_subtitle_label.text = Localizer.get_text("spin_counter") % [_spin_count]
+	_subtitle_label.text = Localizer.get_text("game_subtitle") % [_spin_count]
 	_enemy_name_label.text = Localizer.get_text("enemy_name")
 	_enemy_tell_label.text = Localizer.get_text("enemy_tell")
 	_stance_title_label.text = Localizer.get_text("stance_title")
