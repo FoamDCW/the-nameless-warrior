@@ -67,7 +67,7 @@ require_text README.md "one primary SPIN action"
 require_text docs/game-design/gdd-v1.2.md "Status:** User-approved"
 require_text docs/game-design/gdd-v1.2.md "SPIN → MATCH → ATTACK/DEFEND → CASCADE"
 require_text docs/game-design/gdd-v1.2.md "No manual gem dragging"
-require_text docs/game-design/gdd-v1.2.md "visible 6×6 board and one SPIN button"
+require_text docs/game-design/gdd-v1.2.md "Visible 6×6 board and one SPIN button."
 
 echo "Checking retained technical foundations..."
 require_text docs/architecture/technical-architecture.md "offline-first"
