@@ -134,6 +134,7 @@ func _build_ui() -> void:
 	var grid := GridContainer.new()
 	grid.name = "GemBoard"
 	grid.columns = SpinEngine.BOARD_WIDTH
+	grid.clip_contents = true
 	grid.add_theme_constant_override("h_separation", 5)
 	grid.add_theme_constant_override("v_separation", 5)
 	board_content.add_child(grid)
@@ -336,16 +337,17 @@ func _on_spin_pressed() -> void:
 
 
 func _animate_spin() -> void:
-	# A row-by-row downward pulse makes the board movement readable on a phone.
+	# Move every displayed row down by one cell-height; clipping hides the entering/exiting edges.
 	var tween := create_tween().set_parallel(true)
 	for index in range(_board_cells.size()):
 		var cell := _board_cells[index]
+		var target_position := cell.position
 		var row := int(index / SpinEngine.BOARD_WIDTH)
-		cell.scale = Vector2(1.0, 0.52)
+		cell.position = target_position - Vector2(0.0, cell.size.y + 5.0)
 		cell.modulate = Color(1.0, 1.0, 1.0, 0.55)
-		var delay := float(row) * 0.035
-		tween.tween_property(cell, "scale", Vector2.ONE, 0.24).set_delay(delay).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		tween.tween_property(cell, "modulate", Color.WHITE, 0.24).set_delay(delay)
+		var delay := float(row) * 0.025
+		tween.tween_property(cell, "position", target_position, 0.30).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(cell, "modulate", Color.WHITE, 0.30).set_delay(delay)
 	await tween.finished
 
 
@@ -385,6 +387,11 @@ func _scroll_board_down() -> void:
 	var top_row: Array[int] = []
 	for _x in range(SpinEngine.BOARD_WIDTH):
 		top_row.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST))
+	# Keep each SPIN rewarding: a guaranteed offensive Match 4+ prevents repeated dead turns.
+	var attack_color := SpinEngine.GemColor.RUBY if _rng.randi_range(0, 1) == 0 else SpinEngine.GemColor.AMETHYST
+	var match_start := _rng.randi_range(0, SpinEngine.BOARD_WIDTH - 4)
+	for x in range(match_start, match_start + 4):
+		top_row[x] = attack_color
 	next_board.append(top_row)
 	for y in range(1, SpinEngine.BOARD_HEIGHT):
 		next_board.append(_board[y - 1].duplicate())
