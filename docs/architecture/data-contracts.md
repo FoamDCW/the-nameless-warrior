@@ -59,7 +59,7 @@ The first playable prototype currently shuffles the existing 36 gem positions wh
 - Sapphire reduction lasts until the next enemy attack.
 - Citrine expires after the current SPIN and its cascades; it does not change damage already resolved.
 - Match 3 has no gem-color effect.
-- Base damage, healing and cascade falloff values are provisional as identified in GDD v1.2b and must remain easy to tune. Emerald heals 3 HP per gem in the current playtest balance.
+- Playtest balance baseline: player starts at 120 HP, the first test enemy has 180 HP and deals 10 damage per retaliation. Base damage, healing and cascade falloff values remain provisional and tunable. Emerald heals 3 HP per gem.
 
 ## 5. Tactical Stance data
 
