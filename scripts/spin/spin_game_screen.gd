@@ -9,9 +9,9 @@ const GEM_COLORS := [
 	Color("#c49a3d"),
 	Color("#8053a5"),
 ]
-const STARTING_HP := 120
-const STARTING_ENEMY_HP := 180
-const PROVISIONAL_ENEMY_DAMAGE := 10
+const STARTING_HP := 100
+const STARTING_ENEMY_HP := 240
+const PROVISIONAL_ENEMY_DAMAGE := 18
 
 var _rng := RandomNumberGenerator.new()
 var _board: Array = []
