@@ -237,23 +237,34 @@ func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
 
 
 func _on_stance_pressed(stance: String) -> void:
+	if _is_resolving:
+		return
 	_selected_stance = stance
 	_refresh_ui_state()
 
 
 func _on_spin_pressed() -> void:
-	if _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0:
+	if _is_resolving or _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0:
 		return
+	_is_resolving = true
 	_spin_count += 1
-	_shuffle_board()
+	_refresh_ui_state()
+
+	# Animate several shuffle frames so the SPIN action has a visible, continuous phase.
+	for _frame in range(4):
+		_shuffle_board()
+		_render_board()
+		await get_tree().create_timer(0.075).timeout
+
 	var initial_groups := SpinEngine.find_groups(_board)
 	var refill_values := _make_refill_values(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT * CascadeResolver.MAX_CASCADES)
 	var cascade_result := CascadeResolver.resolve(_board, refill_values)
 	if not bool(cascade_result.get("ok", false)) and str(cascade_result.get("error", "")) != "max_cascades_reached":
 		_result_label.text = Localizer.get_text("spin_error")
+		_is_resolving = false
+		_refresh_ui_state()
 		return
 
-	_board = cascade_result.board
 	var player_state := SpinCombatResolver.prepare_spin(_player_state, _selected_stance)
 	var citrine_active := false
 	var total_damage := 0
@@ -266,6 +277,23 @@ func _on_spin_pressed() -> void:
 		var groups: Array[Dictionary] = step.groups
 		total_groups += groups.size()
 		total_cleared += int(step.cleared_count)
+
+		# Show the board and highlight exactly which gems form each match.
+		_board = step.board_before
+		_render_board()
+		_highlight_groups(groups)
+		_result_label.text = Localizer.get_text("result_match_preview") % [
+			int(step.cascade_index),
+			groups.size(),
+			int(step.cleared_count)
+		]
+		await get_tree().create_timer(0.48).timeout
+
+		# Replace the cleared gems with the gravity/refill result, then show the next cascade.
+		_board = step.board_after
+		_render_board()
+		await get_tree().create_timer(0.16).timeout
+
 		var effect := SpinCombatResolver.resolve_cascade_step(
 			groups,
 			int(step.cascade_index),
@@ -282,9 +310,12 @@ func _on_spin_pressed() -> void:
 			var damage := int(effect.total_damage)
 			_enemy_hp = maxi(0, _enemy_hp - damage)
 			total_damage += damage
+		_update_hud()
 
 	_player_state = player_state
 	_player_state["citrine_active"] = false
+	_board = cascade_result.board
+	_render_board()
 
 	if initial_groups.is_empty():
 		var attack := SpinCombatResolver.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
@@ -305,11 +336,11 @@ func _on_spin_pressed() -> void:
 		]
 
 	if _enemy_hp <= 0:
-		_result_label.text += "\n" + Localizer.get_text("result_enemy_defeated")
+		_result_label.text += "\\n" + Localizer.get_text("result_enemy_defeated")
 	if int(_player_state.hp) <= 0:
-		_result_label.text += "\n" + Localizer.get_text("result_player_defeated")
-	_render_board()
+		_result_label.text += "\\n" + Localizer.get_text("result_player_defeated")
 	_update_hud()
+	_is_resolving = false
 	_refresh_ui_state()
 
 
