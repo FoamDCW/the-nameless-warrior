@@ -78,6 +78,10 @@ jobs:
         shell: bash
         run: bash tests/validate_cascade_resolver.sh
 
+      - name: Run spin combat resolver tests
+        shell: bash
+        run: bash tests/validate_spin_combat_resolver.sh
+
       - name: Run player demo tests
         shell: bash
         run: bash tests/validate_player_demo.sh
