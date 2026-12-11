@@ -14,8 +14,10 @@ func _run() -> void:
 
 	assert(screen._board_cells.size() == 36, "The UI must display exactly 36 visible gem cells")
 	assert(screen._slot_reel_cells.size() == 6, "The board must contain six simultaneous slot reels")
-	for reel_cells in screen._slot_reel_cells:
-		assert(reel_cells.size() == 7, "Each reel must include one hidden buffer gem for continuous vertical scrolling")
+	assert(screen._slot_reel_symbol_ids.size() == 6, "Each reel must keep a stable symbol strip while spinning")
+	for reel_index in range(screen._slot_reel_cells.size()):
+		assert(screen._slot_reel_cells[reel_index].size() == 7, "Each reel must include one hidden buffer gem for continuous vertical scrolling")
+		assert(screen._slot_reel_symbol_ids[reel_index].size() == 7, "Each reel symbol strip must match its seven scrolling cells")
 	var board_before_spin: Array = screen._board.duplicate(true)
 	assert(SpinEngine.find_groups(board_before_spin).is_empty(), "The generated opening board must not contain automatic matches")
 	assert(SpinEngine.is_valid_board(screen._board), "The initial board must be a valid 6x6 board")
@@ -30,6 +32,9 @@ func _run() -> void:
 	assert(SpinEngine.is_valid_board(screen._board), "The board must remain valid after spin and cascades")
 	assert(SpinEngine.is_valid_board(screen._last_spin_result_board), "The slot reels must produce a valid 6x6 random result")
 	assert(screen._last_spin_result_board != board_before_spin, "SPIN must generate a fresh reel result rather than rearrange the old gems")
+	for reel_cells in screen._slot_reel_cells:
+		for reel_row in range(reel_cells.size()):
+			assert(is_equal_approx(reel_cells[reel_row].position.y, float(reel_row - 1) * 81.0), "All reels must finish aligned on the same cell pitch")
 	assert(SpinEngine.find_groups(screen._board).is_empty(), "All matches and cascades must resolve before SPIN completes")
 	assert(screen._enemy_hp >= 0 and screen._enemy_hp <= screen.STARTING_ENEMY_HP, "Enemy HP must stay within bounds")
 	assert(screen._player_state.hp >= 0 and screen._player_state.hp <= screen.STARTING_HP, "Player HP must stay within bounds")
