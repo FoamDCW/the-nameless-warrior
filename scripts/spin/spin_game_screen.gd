@@ -249,8 +249,11 @@ func _on_spin_pressed() -> void:
 		return
 	_is_spinning = true
 	_spin_count += 1
-	# The board stays in place; only matched gems clear and gravity/refill move gems.
+	# SPIN rearranges the existing 36 gems; matches then resolve with gravity/refill.
+	_shuffle_board()
+	_render_board()
 	_refresh_ui_state()
+	await _animate_spin()
 
 	var initial_groups := SpinEngine.find_groups(_board)
 	var refill_values := _make_refill_values(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT * CascadeResolver.MAX_CASCADES)
@@ -334,6 +337,18 @@ func _on_spin_pressed() -> void:
 	_refresh_ui_state()
 
 
+func _animate_spin() -> void:
+	var tween := create_tween().set_parallel(true)
+	for index in range(_board_cells.size()):
+		var cell := _board_cells[index]
+		cell.scale = Vector2(0.72, 0.72)
+		cell.rotation = deg_to_rad(-90.0)
+		var delay := float(index % SpinEngine.BOARD_WIDTH) * 0.012
+		tween.tween_property(cell, "scale", Vector2.ONE, 0.28).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(cell, "rotation", 0.0, 0.28).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await tween.finished
+
+
 func _animate_match_groups(groups: Array[Dictionary]) -> void:
 	var tween := create_tween().set_parallel(true)
 	var matched_cells: Array[Button] = []
@@ -362,6 +377,27 @@ func _animate_cascade_drop() -> void:
 		cell.modulate = Color(1.0, 1.0, 1.0, 0.65)
 		tween.tween_property(cell, "modulate", Color.WHITE, 0.20)
 	await tween.finished
+
+
+func _shuffle_board() -> void:
+	var gems: Array[int] = []
+	for row in _board:
+		for gem in row:
+			gems.append(int(gem))
+	for index in range(gems.size() - 1, 0, -1):
+		var swap_index := _rng.randi_range(0, index)
+		var temp := gems[index]
+		gems[index] = gems[swap_index]
+		gems[swap_index] = temp
+	var cursor := 0
+	var shuffled: Array = []
+	for _y in range(SpinEngine.BOARD_HEIGHT):
+		var row: Array[int] = []
+		for _x in range(SpinEngine.BOARD_WIDTH):
+			row.append(gems[cursor])
+			cursor += 1
+		shuffled.append(row)
+	_board = shuffled
 
 
 func _make_refill_values(count: int) -> Array[int]:
