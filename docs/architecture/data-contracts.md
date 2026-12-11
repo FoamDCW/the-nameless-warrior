@@ -43,7 +43,7 @@ Rules represented by the result:
 - After removal, gems fall and new gems spawn at the top. Cascades continue until no matches remain.
 - If an enemy is defeated during a cascade, finish resolving the cascade; the defeated enemy receives no more damage and the next enemy enters after the cascade.
 
-The first playable prototype currently shuffles the existing 36 gem positions when the player presses SPIN, then resolves the resulting matches and cascades. This is a provisional presentation/input implementation detail for playtesting, not a new approved gameplay rule; the user must confirm the interaction before it is treated as final.
+Each SPIN scrolls the board downward by one row: existing rows descend, the previous bottom row exits, and a new row enters at the top with one guaranteed horizontal Ruby or Amethyst Match 4+ plus randomized remaining cells. Match resolution then applies gravity and top refill for cascades.
 
 ## 4. Gem effect data
 
