@@ -41,7 +41,7 @@ func _run() -> void:
 		state
 	)
 	assert(result.player_state.hp == 100, "Emerald healing cannot exceed maximum HP")
-	assert(result.shield_gained == 35, "Emerald overflow converts to Shield")
+	assert(result.shield_gained == 12, "Three HP per gem overflow converts to Shield")
 
 	result = SpinCombatResolver.resolve_cascade_step(
 		[_group(SpinEngine.GemColor.SAPPHIRE, 4)],
@@ -71,7 +71,7 @@ func _run() -> void:
 		false,
 		SpinStanceResolver.FOCUS
 	)
-	assert(focus.healing == 50, "Focus adds 25 percent to 40 base healing")
+	assert(focus.healing == 15, "Focus adds 25 percent to 12 base healing")
 
 	var guard_state := SpinCombatResolver.prepare_spin(state, SpinStanceResolver.GUARD)
 	assert(guard_state.stance_guard, "Guard is armed at spin start even before match resolution")
