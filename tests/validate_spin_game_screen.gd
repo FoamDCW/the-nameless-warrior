@@ -1,0 +1,31 @@
+extends SceneTree
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var packed := load("res://scenes/spin/spin_game_screen.tscn") as PackedScene
+	assert(packed != null, "Playable Spin screen scene must load")
+	var screen := packed.instantiate()
+	root.add_child(screen)
+	await process_frame
+
+	assert(screen._board_cells.size() == 36, "The UI must display exactly 36 gem cells")
+	assert(SpinEngine.is_valid_board(screen._board), "The initial board must be a valid 6x6 board")
+	assert(SpinEngine.find_groups(screen._board).is_empty(), "The initial board must not contain automatic matches")
+	assert(screen._spin_button.disabled, "SPIN must remain disabled until a stance is selected")
+
+	screen._on_stance_pressed(SpinStanceResolver.ASSAULT)
+	assert(not screen._spin_button.disabled, "Selecting a stance enables SPIN")
+	screen._on_spin_pressed()
+	assert(screen._spin_count == 1, "Pressing SPIN must resolve one spin")
+	assert(SpinEngine.is_valid_board(screen._board), "The board must remain valid after spin and cascades")
+	assert(screen._enemy_hp >= 0 and screen._enemy_hp <= screen.STARTING_ENEMY_HP, "Enemy HP must stay within bounds")
+	assert(screen._player_state.hp >= 0 and screen._player_state.hp <= screen.STARTING_HP, "Player HP must stay within bounds")
+	assert(not screen._result_label.text.is_empty(), "A spin must report its result")
+
+	screen.queue_free()
+	print("PLAYABLE_SPIN_SCREEN_TESTS_PASSED")
+	quit(0)

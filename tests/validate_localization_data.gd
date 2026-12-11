@@ -1,15 +1,12 @@
 extends SceneTree
 
 const REQUIRED_KEYS: Array[String] = [
-	"game_title",
-	"tagline",
-	"foundation_label",
-	"gameplay_notice",
-	"board_status",
-	"language_label",
-	"language_english",
-	"language_thai",
-	"footer_label",
+	"game_title", "game_subtitle", "enemy_name", "enemy_tell", "enemy_hp",
+	"player_hp", "shield_value", "board_legend", "stance_title",
+	"stance_assault", "stance_guard", "stance_focus", "spin_button",
+	"restart_button", "result_ready", "result_no_match", "result_match",
+	"result_enemy_defeated", "result_player_defeated", "spin_error",
+	"language_english", "language_thai",
 ]
 
 
@@ -20,18 +17,12 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if not parsed is Dictionary:
-		push_error("Localization JSON root must be an object.")
+	if not parsed is Dictionary or parsed.size() != 2:
+		push_error("Localization JSON must contain exactly English and Thai dictionaries.")
 		quit(1)
 		return
-	var data: Dictionary = parsed
-	var expected_locales: Array[String] = ["en", "th"]
-	if data.size() != expected_locales.size():
-		push_error("Expected exactly English and Thai locales.")
-		quit(1)
-		return
-	var english: Dictionary = data.get("en", {})
-	var thai: Dictionary = data.get("th", {})
+	var english: Dictionary = parsed.get("en", {})
+	var thai: Dictionary = parsed.get("th", {})
 	if english.is_empty() or thai.is_empty() or english.size() != thai.size():
 		push_error("English and Thai dictionaries must have matching non-empty key sets.")
 		quit(1)
@@ -65,5 +56,5 @@ func _initialize() -> void:
 			push_error("Bundled font is missing Thai codepoint: " + str(codepoint))
 			quit(1)
 			return
-	print("PASS: English/Thai Spin UI strings and Thai font coverage are valid.")
+	print("PASS: English/Thai playable Spin screen strings and Thai font coverage are valid.")
 	quit(0)

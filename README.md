@@ -22,9 +22,11 @@ No manual gem dragging/rotation, character movement, jumping, dodging, or quick/
 ## Implementation status
 
 - Implemented and tested rules foundation: 6×6 connected match detection, seeded board generation, gravity/refill, cascade resolution, five gem effects, combat resolution and Tactical Stances.
-- Implemented: Android portrait project setup, lifecycle foundation, Thai/English localization and a non-gameplay startup screen.
-- Not yet implemented: visible interactive 6×6 board, SPIN interaction, stance selection UI, enemy encounter presentation, progression/reward screens, save/resume and a complete playable loop.
-- An Android Debug APK is currently a build-validation artifact, not a finished or playable game. The MVP is complete only after the actual board and game loop can be installed and tested on the user's Android device.
+- Implemented: interactive 6×6 board, Tactical Stance selection, SPIN button, random board shuffle, automatic match/cascade resolution, gem effects, enemy/player HP and Thai/English UI.
+- Prototype detail for playtesting: SPIN currently shuffles the existing 36 gems before automatic resolution. This is an implementation choice for the first playable build, not a change to the approved GDD; its feel will be reviewed through user testing.
+- Still pending: multiple enemy types/boss, XP/Level/Gold rewards, Weapon/Armor progression, tutorial, local save/resume and full MVP balance/device validation.
+
+- The current Android Debug APK is an early playable board prototype, not the completed MVP. The full game still needs additional enemy content, progression, save/resume, tutorial, balance work and on-device testing.
 
 ## Development rules
 
@@ -49,6 +51,7 @@ Run checks from the repository root:
     bash tests/validate_cascade_resolver.sh
     bash tests/validate_spin_combat_resolver.sh
     bash tests/validate_spin_board_stance.sh
+    bash tests/validate_spin_game_screen.sh
 
 See [.github/workflows/android-debug.yml](.github/workflows/android-debug.yml).
 

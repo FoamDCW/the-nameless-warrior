@@ -1,0 +1,430 @@
+extends Control
+## First playable Spin screen. UI relays intent to the deterministic rules layer.
+
+const GEM_SYMBOLS := ["R", "S", "E", "C", "A"]
+const GEM_COLORS := [
+	Color("#a93643"),
+	Color("#347eae"),
+	Color("#3b9567"),
+	Color("#c49a3d"),
+	Color("#8053a5"),
+]
+const STARTING_HP := 100
+const STARTING_ENEMY_HP := 240
+const PROVISIONAL_ENEMY_DAMAGE := 12
+
+var _rng := RandomNumberGenerator.new()
+var _board: Array = []
+var _board_cells: Array[Button] = []
+var _stance_buttons: Dictionary = {}
+var _stance_group := ButtonGroup.new()
+var _selected_stance: String = ""
+var _player_state: Dictionary = {}
+var _enemy_hp: int = STARTING_ENEMY_HP
+var _spin_count: int = 0
+
+var _title_label: Label
+var _subtitle_label: Label
+var _enemy_name_label: Label
+var _enemy_tell_label: Label
+var _enemy_hp_label: Label
+var _enemy_hp_bar: ProgressBar
+var _player_hp_label: Label
+var _player_hp_bar: ProgressBar
+var _shield_label: Label
+var _stance_title_label: Label
+var _spin_button: Button
+var _restart_button: Button
+var _result_label: Label
+var _legend_label: Label
+var _language_buttons: Dictionary = {}
+
+
+func _ready() -> void:
+	_rng.randomize()
+	var ui_theme := Theme.new()
+	var ui_font := load("res://assets/fonts/NotoSansThai.ttf") as Font
+	if ui_font == null:
+		push_error("Required UI font could not be loaded: Noto Sans Thai")
+		return
+	ui_theme.default_font = ui_font
+	theme = ui_theme
+	_player_state = {
+		"hp": STARTING_HP,
+		"max_hp": STARTING_HP,
+		"shield": 0,
+		"sapphire_guard": false,
+		"stance_guard": false,
+		"citrine_active": false,
+	}
+	_board = SpinBoardGenerator.generate(_rng.randi())
+	_build_ui()
+	Localizer.locale_changed.connect(_refresh_text)
+	_refresh_text()
+	_render_board()
+	_update_hud()
+	print("SPIN_GAME_SCREEN_READY")
+
+
+func _build_ui() -> void:
+	var background := ColorRect.new()
+	background.color = Color("#100d18")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	var scroll := ScrollContainer.new()
+	scroll.name = "GameScroll"
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_left = 12.0
+	scroll.offset_right = -12.0
+	scroll.offset_top = 8.0
+	scroll.offset_bottom = -8.0
+	add_child(scroll)
+
+	var content := VBoxContainer.new()
+	content.name = "GameContent"
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 12)
+	scroll.add_child(content)
+
+	_title_label = _make_label("game_title", 28, Color("#ead9b8"))
+	content.add_child(_title_label)
+	_subtitle_label = _make_label("game_subtitle", 14, Color("#b8adbd"))
+	content.add_child(_subtitle_label)
+
+	var enemy_panel := _make_panel()
+	content.add_child(enemy_panel)
+	var enemy_content := VBoxContainer.new()
+	enemy_content.add_theme_constant_override("separation", 4)
+	enemy_panel.add_child(enemy_content)
+	_enemy_name_label = _make_label("enemy_name", 19, Color("#e4b5ad"))
+	enemy_content.add_child(_enemy_name_label)
+	_enemy_tell_label = _make_label("enemy_tell", 13, Color("#c4b6c8"))
+	_enemy_tell_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	enemy_content.add_child(_enemy_tell_label)
+	_enemy_hp_bar = ProgressBar.new()
+	_enemy_hp_bar.custom_minimum_size = Vector2(0, 18)
+	_enemy_hp_bar.show_percentage = false
+	enemy_content.add_child(_enemy_hp_bar)
+	_enemy_hp_label = _make_label("enemy_hp", 13, Color("#e8d8b5"))
+	enemy_content.add_child(_enemy_hp_label)
+
+	var player_panel := _make_panel()
+	content.add_child(player_panel)
+	var player_content := VBoxContainer.new()
+	player_content.add_theme_constant_override("separation", 4)
+	player_panel.add_child(player_content)
+	_player_hp_label = _make_label("player_hp", 15, Color("#d4e4d1"))
+	player_content.add_child(_player_hp_label)
+	_player_hp_bar = ProgressBar.new()
+	_player_hp_bar.custom_minimum_size = Vector2(0, 16)
+	_player_hp_bar.show_percentage = false
+	player_content.add_child(_player_hp_bar)
+	_shield_label = _make_label("shield_value", 13, Color("#9bc9e8"))
+	player_content.add_child(_shield_label)
+
+	var board_panel := _make_panel()
+	content.add_child(board_panel)
+	var board_content := VBoxContainer.new()
+	board_content.add_theme_constant_override("separation", 8)
+	board_panel.add_child(board_content)
+	_legend_label = _make_label("board_legend", 13, Color("#c8bdcc"))
+	board_content.add_child(_legend_label)
+	var grid := GridContainer.new()
+	grid.name = "GemBoard"
+	grid.columns = SpinEngine.BOARD_WIDTH
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
+	board_content.add_child(grid)
+	for _index in range(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT):
+		var cell := Button.new()
+		cell.custom_minimum_size = Vector2(88, 76)
+		cell.focus_mode = Control.FOCUS_NONE
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_theme_font_size_override("font_size", 27)
+		cell.add_theme_color_override("font_color", Color.WHITE)
+		grid.add_child(cell)
+		_board_cells.append(cell)
+
+	_stance_title_label = _make_label("stance_title", 17, Color("#e8d8b5"))
+	content.add_child(_stance_title_label)
+	var stance_row := HBoxContainer.new()
+	stance_row.add_theme_constant_override("separation", 6)
+	content.add_child(stance_row)
+	for stance in ["assault", "guard", "focus"]:
+		var stance_button := Button.new()
+		stance_button.name = "Stance_" + stance
+		stance_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stance_button.custom_minimum_size = Vector2(0, 54)
+		stance_button.toggle_mode = true
+		stance_button.button_group = _stance_group
+		stance_button.add_theme_font_size_override("font_size", 15)
+		stance_button.pressed.connect(_on_stance_pressed.bind(stance))
+		stance_row.add_child(stance_button)
+		_stance_buttons[stance] = stance_button
+
+	_spin_button = Button.new()
+	_spin_button.name = "SpinButton"
+	_spin_button.custom_minimum_size = Vector2(0, 76)
+	_spin_button.add_theme_font_size_override("font_size", 28)
+	_spin_button.add_theme_color_override("font_color", Color("#fff3d7"))
+	_spin_button.add_theme_stylebox_override("normal", _button_style(Color("#78572f"), Color("#d4b77b")))
+	_spin_button.add_theme_stylebox_override("hover", _button_style(Color("#98713c"), Color("#f0d69c")))
+	_spin_button.pressed.connect(_on_spin_pressed)
+	content.add_child(_spin_button)
+
+	_result_label = _make_label("result_ready", 14, Color("#e3d6bf"))
+	_result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_result_label.custom_minimum_size = Vector2(0, 44)
+	content.add_child(_result_label)
+
+	_restart_button = Button.new()
+	_restart_button.custom_minimum_size = Vector2(0, 54)
+	_restart_button.add_theme_font_size_override("font_size", 17)
+	_restart_button.pressed.connect(_restart_encounter)
+	_restart_button.hide()
+	content.add_child(_restart_button)
+
+	var language_row := HBoxContainer.new()
+	language_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	language_row.add_theme_constant_override("separation", 10)
+	content.add_child(language_row)
+	for locale in ["en", "th"]:
+		var language_button := Button.new()
+		language_button.custom_minimum_size = Vector2(110, 42)
+		language_button.pressed.connect(_set_locale.bind(locale))
+		language_row.add_child(language_button)
+		_language_buttons[locale] = language_button
+
+
+func _make_panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#211b2a")
+	style.border_color = Color("#594a3d")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
+func _make_label(key: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.name = key
+	label.text = Localizer.get_text(key)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+
+func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(9)
+	style.content_margin_left = 6
+	style.content_margin_right = 6
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	return style
+
+
+func _on_stance_pressed(stance: String) -> void:
+	_selected_stance = stance
+	_refresh_ui_state()
+
+
+func _on_spin_pressed() -> void:
+	if _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0:
+		return
+	_spin_count += 1
+	_shuffle_board()
+	var initial_groups := SpinEngine.find_groups(_board)
+	var refill_values := _make_refill_values(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT * CascadeResolver.MAX_CASCADES)
+	var cascade_result := CascadeResolver.resolve(_board, refill_values)
+	if not bool(cascade_result.get("ok", false)) and str(cascade_result.get("error", "")) != "max_cascades_reached":
+		_result_label.text = Localizer.get_text("spin_error")
+		return
+
+	_board = cascade_result.board
+	var player_state := SpinCombatResolver.prepare_spin(_player_state, _selected_stance)
+	var citrine_active := false
+	var total_damage := 0
+	var total_healing := 0
+	var total_shield := 0
+	var total_groups := 0
+	var total_cleared := 0
+
+	for step in cascade_result.steps:
+		var groups: Array[Dictionary] = step.groups
+		total_groups += groups.size()
+		total_cleared += int(step.cleared_count)
+		var effect := SpinCombatResolver.resolve_cascade_step(
+			groups,
+			int(step.cascade_index),
+			player_state,
+			{},
+			citrine_active,
+			_selected_stance
+		)
+		player_state = effect.player_state
+		citrine_active = bool(effect.citrine_active)
+		total_healing += int(effect.healing)
+		total_shield += int(effect.shield_gained)
+		if _enemy_hp > 0:
+			var damage := int(effect.total_damage)
+			_enemy_hp = maxi(0, _enemy_hp - damage)
+			total_damage += damage
+
+	_player_state = player_state
+	_player_state["citrine_active"] = false
+
+	if initial_groups.is_empty():
+		var attack := SpinCombatResolver.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
+		_player_state = attack.player_state
+		_result_label.text = Localizer.get_text("result_no_match") % [
+			int(attack.incoming_damage),
+			int(attack.shield_absorbed),
+			int(attack.hp_damage)
+		]
+	else:
+		_result_label.text = Localizer.get_text("result_match") % [
+			total_groups,
+			cascade_result.steps.size(),
+			total_cleared,
+			total_damage,
+			total_healing,
+			total_shield
+		]
+
+	if _enemy_hp <= 0:
+		_result_label.text += "\n" + Localizer.get_text("result_enemy_defeated")
+	if int(_player_state.hp) <= 0:
+		_result_label.text += "\n" + Localizer.get_text("result_player_defeated")
+	_render_board()
+	_update_hud()
+	_refresh_ui_state()
+
+
+func _shuffle_board() -> void:
+	var gems: Array[int] = []
+	for row in _board:
+		for gem in row:
+			gems.append(int(gem))
+	for index in range(gems.size() - 1, 0, -1):
+		var swap_index := _rng.randi_range(0, index)
+		var temp := gems[index]
+		gems[index] = gems[swap_index]
+		gems[swap_index] = temp
+	var cursor := 0
+	var shuffled: Array = []
+	for _y in range(SpinEngine.BOARD_HEIGHT):
+		var row: Array[int] = []
+		for _x in range(SpinEngine.BOARD_WIDTH):
+			row.append(gems[cursor])
+			cursor += 1
+		shuffled.append(row)
+	_board = shuffled
+
+
+func _make_refill_values(count: int) -> Array[int]:
+	var values: Array[int] = []
+	for _index in range(count):
+		values.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST))
+	return values
+
+
+func _render_board() -> void:
+	for y in range(SpinEngine.BOARD_HEIGHT):
+		for x in range(SpinEngine.BOARD_WIDTH):
+			var gem := int(_board[y][x])
+			var cell := _board_cells[y * SpinEngine.BOARD_WIDTH + x]
+			cell.text = GEM_SYMBOLS[gem]
+			var base := _button_style(GEM_COLORS[gem], GEM_COLORS[gem].lightened(0.32))
+			cell.add_theme_stylebox_override("normal", base)
+			cell.add_theme_stylebox_override("hover", base)
+			cell.add_theme_stylebox_override("pressed", base)
+
+
+func _update_hud() -> void:
+	_enemy_hp_bar.max_value = STARTING_ENEMY_HP
+	_enemy_hp_bar.value = _enemy_hp
+	_enemy_hp_label.text = Localizer.get_text("enemy_hp") % [_enemy_hp, STARTING_ENEMY_HP]
+	_player_hp_bar.max_value = STARTING_HP
+	_player_hp_bar.value = int(_player_state.hp)
+	_player_hp_label.text = Localizer.get_text("player_hp") % [int(_player_state.hp), STARTING_HP]
+	_shield_label.text = Localizer.get_text("shield_value") % [int(_player_state.shield)]
+	_enemy_name_label.text = Localizer.get_text("enemy_name")
+	_enemy_tell_label.text = Localizer.get_text("enemy_tell")
+	_title_label.text = Localizer.get_text("game_title")
+	_subtitle_label.text = Localizer.get_text("game_subtitle") % [_spin_count]
+
+
+func _refresh_ui_state() -> void:
+	_spin_button.disabled = _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0
+	for stance in _stance_buttons:
+		var button: Button = _stance_buttons[stance]
+		var stance_fill := Color("#6d512f") if stance == _selected_stance else Color("#332b3b")
+		var stance_border := Color("#e3c58d") if stance == _selected_stance else Color("#66566c")
+		var stance_style := _button_style(stance_fill, stance_border)
+		button.add_theme_stylebox_override("normal", stance_style)
+		button.add_theme_stylebox_override("pressed", stance_style)
+		button.add_theme_stylebox_override("hover", stance_style)
+	_spin_button.text = Localizer.get_text("spin_button")
+	if _enemy_hp <= 0 or int(_player_state.hp) <= 0:
+		_restart_button.show()
+	else:
+		_restart_button.hide()
+
+
+func _refresh_text(_locale: String = "") -> void:
+	if not is_instance_valid(_title_label):
+		return
+	_title_label.text = Localizer.get_text("game_title")
+	_subtitle_label.text = Localizer.get_text("spin_counter") % [_spin_count]
+	_enemy_name_label.text = Localizer.get_text("enemy_name")
+	_enemy_tell_label.text = Localizer.get_text("enemy_tell")
+	_stance_title_label.text = Localizer.get_text("stance_title")
+	_legend_label.text = Localizer.get_text("board_legend")
+	_spin_button.text = Localizer.get_text("spin_button")
+	_restart_button.text = Localizer.get_text("restart_button")
+	_stance_buttons["assault"].text = Localizer.get_text("stance_assault")
+	_stance_buttons["guard"].text = Localizer.get_text("stance_guard")
+	_stance_buttons["focus"].text = Localizer.get_text("stance_focus")
+	_language_buttons["en"].text = Localizer.get_text("language_english")
+	_language_buttons["th"].text = Localizer.get_text("language_thai")
+	_update_hud()
+	_refresh_ui_state()
+
+
+func _set_locale(locale: String) -> void:
+	Localizer.set_locale(locale)
+
+
+func _restart_encounter() -> void:
+	_player_state = {
+		"hp": STARTING_HP,
+		"max_hp": STARTING_HP,
+		"shield": 0,
+		"sapphire_guard": false,
+		"stance_guard": false,
+		"citrine_active": false,
+	}
+	_enemy_hp = STARTING_ENEMY_HP
+	_spin_count = 0
+	_selected_stance = ""
+	for button in _stance_buttons.values():
+		button.button_pressed = false
+	_rng.randomize()
+	_board = SpinBoardGenerator.generate(_rng.randi())
+	_result_label.text = Localizer.get_text("result_ready")
+	_render_board()
+	_update_hud()
+	_refresh_ui_state()
+	print("SPIN_ENCOUNTER_RESTARTED")

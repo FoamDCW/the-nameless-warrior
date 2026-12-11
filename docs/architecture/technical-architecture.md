@@ -12,7 +12,7 @@ The current game is a 6×6 gem board controlled through a Tactical Stance choice
 
 ## 2. Runtime layers
 
-1. **Presentation:** startup, board, enemy, HUD, reward and settings scenes.
+1. **Presentation:** playable Spin board, enemy HUD, reward and settings scenes.
 2. **Gameplay rules:** board generation, match groups, gem effects, combat resolution, stance and cascade rules.
 3. **Application services:** scene routing, localization, lifecycle, and future save/settings services.
 4. **Platform:** Godot runtime, Android lifecycle, local filesystem and export pipeline.
@@ -44,18 +44,18 @@ Implemented and covered by automated tests:
 - Automatic cascade/gravity/refill and cascade damage falloff.
 - Five gem effect calculations and enemy resistance handling.
 - Tactical Stance modifiers and neutral default behavior.
+- Interactive 6×6 board, stance selection, SPIN button and first enemy encounter screen.
+- Board shuffle, automatic match/cascade display, gem effects and HP updates.
 
 Not yet implemented:
-- Interactive board scene and SPIN button.
-- Stance selection presentation.
-- Enemy encounter UI and full turn loop.
+- Multiple enemy types and boss phase behavior.
 - XP/Level/Gold rewards, Weapon/Armor inventory, shop and upgrades.
 - Local save/resume and tutorial.
 - Device-tested playable Android MVP.
 
 ## 5. State and deterministic rules
 
-The board and each resolution step should be reproducible from an explicit seed and input state. Keep mutable battle state in a dedicated encounter/session owner when that layer is implemented. UI reads snapshots and sends commands; it must not mutate authoritative game state directly.
+The initial board and each resolution step should be reproducible from an explicit seed and input state. The current playable prototype shuffles the existing 36 gems when SPIN is pressed, then resolves matches and cascades. This is an implementation detail for the first playtest build, not an amendment to GDD v1.2; retain it only if the user confirms the interaction feels right. Keep mutable battle state in a dedicated encounter/session owner when that layer is implemented. UI reads snapshots and sends commands; it must not mutate authoritative game state directly.
 
 Provisional balance constants must remain centralized and clearly marked as provisional until playtested. Do not add extra color effects, combo meters, manual rotation, movement, dodge, or sword-attack inputs unless GDD v1.2 is explicitly revised.
 
