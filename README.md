@@ -27,7 +27,8 @@ No manual gem dragging/rotation, character movement, jumping, dodging, or quick/
 - Implemented: interactive 6×6 board, six simultaneous slot reels with the approved 0.6s motion, match clearing, gravity/refill and cascades, visible match highlighting, animated cascade beats, enemy/player HP and Thai/English UI.
 - The approved Attack / Defense / Recovery Stack rules are represented in a deterministic resolver. Live gauge capacities, Defense conversion, Citrine enhancement rate and potion recovery formula are intentionally not guessed; playable-screen integration is still in progress.
 - Runtime prototype HP / enemy HP / retaliation values remain provisional and unchanged pending the equipment/system integration and balance pass.
-- Still pending: integrate the style resolver and encounter resolver into the playable screen, author the first enemy roster and boss, XP/Level/Gold rewards, Weapon/Armor progression, shop/upgrades, tutorial, local save/resume and full on-device validation.
+- A versioned local save storage service is implemented and covered by CI. It is not yet connected to live game/profile state, so save/resume is not yet available in the playable app.
+- Still pending: integrate the style resolver and encounter resolver into the playable screen, author the first enemy roster and boss, XP/Level/Gold rewards, Weapon/Armor progression, shop/upgrades, tutorial, live save/resume integration and full on-device validation.
 
 The current Android Debug APK is an early playable board prototype, not the completed MVP. CI success alone does not prove the full game loop is playable.
 
