@@ -1,6 +1,6 @@
-# The Nameless Warrior — Approved Game Design Summary v1.2
+# The Nameless Warrior — Approved Game Design Summary v1.2b
 
-**Status:** User-approved baseline with playtest revision 1.2a applied on 11 December 2026. This document remains the current gameplay source of truth.
+**Status:** User-approved baseline with playtest revisions 1.2a and 1.2b applied on 11 December 2026. This document remains the current gameplay source of truth.
 **Supersedes:** Detailed Game Specification v1.1, Final Amendment v1.1-A, and earlier real-time action-game control/combat proposals.
 
 ## 1. Game identity
@@ -19,11 +19,13 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 
 ## 3. Match rules
 
-- Only orthogonally adjacent gems connect; diagonal adjacency does not.
-- Connected L, T, and cross shapes count as one group. Disconnected groups resolve separately.
+- A match requires at least three same-color gems in one continuous horizontal or vertical line.
+- Intersecting qualifying lines merge into one L, T, or cross group only when they share one or more cells.
+- Same-color gems merely adjacent to a qualifying line are excluded unless they belong to another qualifying line. Diagonal adjacency never counts.
 - All groups on a board resolve together.
 - Match 3 removes the group and counts as a successful match, but causes no damage and activates no gem-color effect.
 - Match 4 or more activates the gem's color effect. Match 5 is stronger; match 6+ scales with group size.
+- **Playtest revision 1.2b:** Match detection now requires horizontal or vertical lines of at least three. Only intersecting qualifying lines merge; incidental adjacent gems are excluded.
 - **Playtest revision 1.2a:** the enemy retaliates after every completed SPIN, even when a match occurs. A successful match no longer grants a risk-free turn.
 - Guard reduces that retaliation by 25%; Sapphire reduces the next enemy hit by 25%; both stack up to 50%.
 - If the enemy is defeated during the cascade, it does not retaliate.

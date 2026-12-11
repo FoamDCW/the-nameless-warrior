@@ -6,7 +6,7 @@ A dark-fantasy, spin-based gem-combat game for Android.
 
 **Approved design: [GDD v1.2](docs/game-design/gdd-v1.2.md).** It is the single gameplay source of truth and supersedes the earlier real-time action-game specifications v1.1 and v1.1-A.
 
-- Board: 6×6, five gem colors, orthogonal connected matches.
+- Board: 6×6, five gem colors; matches require qualifying horizontal or vertical lines.
 - Player action: choose one Tactical Stance, then press one primary SPIN action.
 - Resolution: matches, attacks/defense, gravity and cascades are automatic.
 - Platform: Android ARM64, portrait, offline-first.
@@ -21,7 +21,9 @@ No manual gem dragging/rotation, character movement, jumping, dodging, or quick/
 
 ## Implementation status
 
-- Implemented and tested rules foundation: 6×6 connected match detection, seeded board generation, gravity/refill, cascade resolution, five gem effects, combat resolution and Tactical Stances.
+- Approved match-rule revision 1.2b: Match 3+ requires a straight horizontal or vertical line; intersecting qualifying lines merge into L/T/cross groups, while incidental adjacent gems do not match.
+
+- Implemented and tested rules foundation: 6×6 horizontal/vertical line-match detection, seeded board generation, gravity/refill, cascade resolution, five gem effects, combat resolution and Tactical Stances.
 - Implemented: interactive 6×6 board, Tactical Stance selection, animated SPIN reveal with random board shuffle, visible match highlighting, animated cascade beats, gem effects, enemy/player HP and Thai/English UI.
 - Playtest revision 1.2a: enemy retaliates after every completed SPIN; Guard/Sapphire reduce the hit up to 50%; Emerald base healing reduced to 3 HP per gem to prevent Focus from dominating.
 - Prototype detail for playtesting: SPIN currently shuffles the existing 36 gems before automatic resolution. This is an implementation choice for the first playable build, not a change to the approved GDD; its feel will be reviewed through user testing.
@@ -31,7 +33,7 @@ No manual gem dragging/rotation, character movement, jumping, dodging, or quick/
 
 ## Development rules
 
-1. GDD v1.2 is the sole gameplay authority. If another document, prototype or test conflicts with it, update that material; do not change the approved design implicitly.
+1. GDD v1.2b is the sole gameplay authority. If another document, prototype or test conflicts with it, update that material; do not change the approved design implicitly.
 2. Keep only systems that support the spin-based gem game. Do not retain superseded real-time action-game controls or combat scaffolding as active project code.
 3. Work on feature branches and pull requests; do not commit directly to `main`.
 4. Review each diff and require all CI checks to pass before merging.
