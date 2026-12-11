@@ -11,9 +11,9 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 
 **SPIN → MATCH → ATTACK/DEFEND → CASCADE → REWARD → PROGRESS → SPIN AGAIN**
 
-- The board is a 6×6 grid using five gem colors. Each SPIN randomly rearranges the positions of the existing 36 gems; it does not add or remove gems during this initial rearrangement.
+- The board is a 6×6 grid using five gem colors. Each SPIN generates a fresh random 6×6 result through six vertical slot reels.
 - The player chooses one Tactical Stance before a spin: **Assault**, **Guard**, or **Focus**.
-- The player presses one primary **SPIN** button. All six vertical reels scroll downward simultaneously, cycling gem symbols continuously before stopping together to reveal a fresh random 6×6 result. The game then checks for qualifying matches, clears them, and applies gravity so gems above fall into empty spaces while new gems enter from the top. Cascades resolve automatically.
+- The player presses one primary **SPIN** button. All six vertical reels accelerate downward together, maintain a steady continuous rotation with symbols changing as they pass the reel boundary, then decelerate smoothly and stop together with a synchronized landing to reveal a fresh random 6×6 result. The game then checks for qualifying matches, clears them, and applies gravity so gems above fall into empty spaces while new gems enter from the top. Cascades resolve automatically.
 - No manual gem dragging, manual rotation, real-time movement, jump, dodge, or quick/heavy attack controls.
 - All match groups from the same board state resolve together. Gravity and refill then continue cascades until no matches remain.
 
