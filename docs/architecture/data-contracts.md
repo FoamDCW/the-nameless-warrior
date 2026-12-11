@@ -1,25 +1,26 @@
 # Data Contracts — The Nameless Warrior
 
-**Status:** Current implementation contract, aligned to approved GDD v1.2bb  
+**Status:** Current implementation contract, aligned to approved GDD v1.2b  
 **Authority:** [GDD v1.2b](../game-design/gdd-v1.2.md)  
 **Scope:** Data shapes and validation boundaries for the spin-based gem-combat game. This document does not authorize new gameplay rules.
 
 ## 1. Authority and invariants
 
-- GDD v1.2 is the only gameplay authority. This contract describes how its current rules are represented in code and data.
+- GDD v1.2b is the only gameplay authority. This contract describes how its current rules are represented in code and data.
 - Data and rule resolution must be deterministic where a seed is supplied.
 - Use stable machine-readable IDs; localized display strings are never save keys.
 - Keep immutable definitions separate from mutable run state.
 - Validate inputs at boundaries. Invalid data must fail clearly rather than silently changing a rule.
-- Do not add mechanics, balance values or progression rules that are not approved in GDD v1.2.
+- Do not add mechanics, balance values or progression rules that are not approved in GDD v1.2b.
 
 ## 2. Board and gem data
 
 - Board dimensions are exactly 6 columns by 6 rows for the current MVP.
 - The supported gem colors are Ruby, Amethyst, Sapphire, Emerald and Citrine.
 - Board cells contain a supported gem identifier; empty cells are allowed only during an explicitly modeled resolution step.
-- Only orthogonally adjacent gems connect. Diagonal adjacency does not connect groups.
-- Connected L, T and cross shapes are one group. Disconnected groups resolve separately.
+- A match requires at least three same-color gems in one continuous horizontal or vertical line.
+- Qualifying lines merge into one group only when they share one or more cells; this creates L, T and cross shapes.
+- Merely adjacent same-color cells outside qualifying lines are not included. Diagonal adjacency never counts.
 - All match groups from the same board state resolve together.
 - Board generation accepts a seed for reproducible tests and must avoid an opening automatic match.
 
@@ -57,7 +58,7 @@ The first playable prototype currently shuffles the existing 36 gem positions wh
 - Sapphire reduction lasts until the next enemy attack.
 - Citrine expires after the current SPIN and its cascades; it does not change damage already resolved.
 - Match 3 has no gem-color effect.
-- Base damage, healing and cascade falloff values are provisional as identified in GDD v1.2 and must remain easy to tune. Emerald heals 3 HP per gem in the current playtest balance.
+- Base damage, healing and cascade falloff values are provisional as identified in GDD v1.2b and must remain easy to tune. Emerald heals 3 HP per gem in the current playtest balance.
 
 ## 5. Tactical Stance data
 
@@ -97,7 +98,7 @@ The exact save schema and atomic recovery implementation are not yet complete. A
 
 Validate:
 1. Gem IDs, board dimensions and board cell values.
-2. Match group connectivity and group size.
+2. Horizontal/vertical line qualification, intersecting-run merging, and group size.
 3. Cascade ordering and termination.
 4. Gem effect application and one-use/one-SPIN lifetimes.
 5. Stance normalization and neutral default behavior.
