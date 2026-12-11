@@ -44,11 +44,11 @@ Implemented and covered by automated tests:
 - Automatic cascade/gravity/refill and cascade damage falloff.
 - Five gem effect calculations and enemy resistance handling.
 - Tactical Stance modifiers and neutral default behavior.
+- Interactive 6×6 board, stance selection, SPIN button and first enemy encounter screen.
+- Board shuffle, automatic match/cascade display, gem effects and HP updates.
 
 Not yet implemented:
-- Interactive board scene and SPIN button.
-- Stance selection presentation.
-- Enemy encounter UI and full turn loop.
+- Multiple enemy types and boss phase behavior.
 - XP/Level/Gold rewards, Weapon/Armor inventory, shop and upgrades.
 - Local save/resume and tutorial.
 - Device-tested playable Android MVP.
