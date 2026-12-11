@@ -26,15 +26,15 @@ for file in \
   scripts/combat/attack_definition.gd scripts/combat/combat_controller.gd \
   data/attacks/player_quick_attack.tres data/attacks/player_heavy_attack.tres \
   tests/validate_combat_foundation.gd tests/validate_combat_foundation.sh \
-  docs/architecture/combat-foundation.md \
   scripts/player/player_demo.gd tests/validate_player_demo.gd tests/validate_player_demo.sh \
   scripts/ui/player_touch_controls.gd scenes/ui/player_touch_controls.tscn \
   localization/ui_strings.json .github/workflows/android-debug.yml \
+  docs/game-design/gdd-v1.2.md README.md \
   docs/architecture/technical-architecture.md docs/architecture/project-structure.md \
   docs/architecture/data-contracts.md docs/architecture/ui-localization.md \
-  docs/architecture/player-foundation.md tests/validate_data_contracts.sh \
-  tests/validate_core_runtime.sh tests/validate_ui_localization.sh \
-  tests/validate_player_foundation.sh tests/validate_combat_foundation.sh; do
+  tests/validate_data_contracts.sh tests/validate_core_runtime.sh \
+  tests/validate_ui_localization.sh tests/validate_player_foundation.sh \
+  tests/validate_combat_foundation.sh; do
   require_file "$file"
 done
 
@@ -61,16 +61,19 @@ require_text scripts/core/bootstrap.gd 'CORE_BOOTSTRAP_READY'
 require_text scripts/core/bootstrap.gd 'UI_FOUNDATION_READY'
 require_text scripts/core/bootstrap.gd 'player_demo.tscn'
 
-echo "Checking architecture baseline..."
+echo "Checking current game design authority..."
+require_text README.md "Approved design: GDD v1.2"
+require_text README.md "one primary SPIN action"
+require_text docs/game-design/gdd-v1.2.md "Status:** User-approved"
+require_text docs/game-design/gdd-v1.2.md "SPIN → MATCH → ATTACK/DEFEND → CASCADE"
+require_text docs/game-design/gdd-v1.2.md "No manual gem dragging"
+require_text docs/game-design/gdd-v1.2.md "visible 6×6 board and one SPIN button"
+
+echo "Checking retained technical foundations..."
 require_text docs/architecture/technical-architecture.md "offline-first"
 require_text docs/architecture/technical-architecture.md "atomic"
-require_text docs/architecture/technical-architecture.md "unbanked"
-require_text docs/architecture/technical-architecture.md "No gameplay feature is authorized"
-require_text docs/architecture/project-structure.md "Target layout"
-require_text docs/architecture/project-structure.md "Current implementation status"
-require_text docs/architecture/data-contracts.md "Round 0.4 baseline"
 require_text docs/architecture/data-contracts.md "No gameplay code"
 require_text docs/architecture/ui-localization.md "UI Foundation & Localization"
-require_text docs/architecture/player-foundation.md "Round 0.7 implementation baseline"
+require_text docs/architecture/project-structure.md "Target layout"
 
-echo "PASS: Project structure, architecture and data-contract baseline checks passed."
+echo "PASS: Project structure, current design authority and retained technical baseline checks passed."
