@@ -1,6 +1,6 @@
 # The Nameless Warrior — Approved Game Design Summary v1.2
 
-**Status:** User-approved. This document is the current gameplay source of truth.
+**Status:** User-approved baseline with playtest revision 1.2a applied on 11 December 2026. This document remains the current gameplay source of truth.
 **Supersedes:** Detailed Game Specification v1.1, Final Amendment v1.1-A, and earlier real-time action-game control/combat proposals.
 
 ## 1. Game identity
@@ -24,8 +24,9 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 - All groups on a board resolve together.
 - Match 3 removes the group and counts as a successful match, but causes no damage and activates no gem-color effect.
 - Match 4 or more activates the gem's color effect. Match 5 is stronger; match 6+ scales with group size.
-- Any match, including Match 3, prevents the enemy counterattack for that spin.
-- If the entire spin produces no match, the enemy counterattacks once.
+- **Playtest revision 1.2a:** the enemy retaliates after every completed SPIN, even when a match occurs. A successful match no longer grants a risk-free turn.
+- Guard reduces that retaliation by 25%; Sapphire reduces the next enemy hit by 25%; both stack up to 50%.
+- If the enemy is defeated during the cascade, it does not retaliate.
 - If an enemy dies during a cascade, finish resolving the cascade. The defeated enemy receives no further damage; the next enemy enters after the cascade is complete.
 
 ## 4. Gem effects
@@ -42,14 +43,14 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 - Sapphire's reduction lasts until the next enemy attack.
 - Citrine's bonus ends when the current SPIN and its cascades end; it does not retroactively increase damage already resolved.
 - Match 3 has no gem-color effect.
-- Current balance values are provisional and must be tested: base Ruby/Amethyst damage is 10 per gem; Emerald healing is 10 HP per gem.
+- Current balance values are provisional and must be tested: base Ruby/Amethyst damage is 10 per gem; Emerald healing is 3 HP per gem.
 - Cascade damage falloff is provisional: cascade indices 1–5 = 100%, 6 = 75%, 7 = 50%, 8+ = 25%.
 
 ## 5. Tactical Stances
 
 - **Assault:** +15% Ruby and Amethyst damage for the spin.
 - **Guard:** reduces the next enemy attack by 25%.
-- **Focus:** +25% Emerald healing.
+- **Focus:** +25% Emerald healing. With the reduced Emerald base value, a four-gem match restores 15 HP before other effects.
 - Guard and Sapphire reductions stack, capped at 50%.
 - If no stance is selected, combat resolution is neutral; do not silently apply Assault.
 

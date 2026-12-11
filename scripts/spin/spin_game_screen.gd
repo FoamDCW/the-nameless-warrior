@@ -11,7 +11,7 @@ const GEM_COLORS := [
 ]
 const STARTING_HP := 100
 const STARTING_ENEMY_HP := 240
-const PROVISIONAL_ENEMY_DAMAGE := 12
+const PROVISIONAL_ENEMY_DAMAGE := 18
 
 var _rng := RandomNumberGenerator.new()
 var _board: Array = []
@@ -22,6 +22,7 @@ var _selected_stance: String = ""
 var _player_state: Dictionary = {}
 var _enemy_hp: int = STARTING_ENEMY_HP
 var _spin_count: int = 0
+var _is_spinning: bool = false
 
 var _title_label: Label
 var _subtitle_label: Label
@@ -236,23 +237,31 @@ func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
 
 
 func _on_stance_pressed(stance: String) -> void:
+	if _is_spinning:
+		return
 	_selected_stance = stance
 	_refresh_ui_state()
 
 
 func _on_spin_pressed() -> void:
-	if _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0:
+	if _is_spinning or _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0:
 		return
+	_is_spinning = true
 	_spin_count += 1
 	_shuffle_board()
+	_render_board()
+	_refresh_ui_state()
+	await _animate_spin()
+
 	var initial_groups := SpinEngine.find_groups(_board)
 	var refill_values := _make_refill_values(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT * CascadeResolver.MAX_CASCADES)
 	var cascade_result := CascadeResolver.resolve(_board, refill_values)
 	if not bool(cascade_result.get("ok", false)) and str(cascade_result.get("error", "")) != "max_cascades_reached":
 		_result_label.text = Localizer.get_text("spin_error")
+		_is_spinning = false
+		_refresh_ui_state()
 		return
 
-	_board = cascade_result.board
 	var player_state := SpinCombatResolver.prepare_spin(_player_state, _selected_stance)
 	var citrine_active := false
 	var total_damage := 0
@@ -265,6 +274,12 @@ func _on_spin_pressed() -> void:
 		var groups: Array[Dictionary] = step.groups
 		total_groups += groups.size()
 		total_cleared += int(step.cleared_count)
+		_board = step.board_before
+		_render_board()
+		await _animate_match_groups(groups)
+		_board = step.board_after
+		_render_board()
+		await _animate_cascade_drop()
 		var effect := SpinCombatResolver.resolve_cascade_step(
 			groups,
 			int(step.cascade_index),
@@ -282,16 +297,20 @@ func _on_spin_pressed() -> void:
 			_enemy_hp = maxi(0, _enemy_hp - damage)
 			total_damage += damage
 
+	_board = cascade_result.board
 	_player_state = player_state
 	_player_state["citrine_active"] = false
+	var attack_summary := {"incoming_damage": 0, "shield_absorbed": 0, "hp_damage": 0}
+	if _enemy_hp > 0:
+		# The enemy retaliates after every spin; matching no longer grants a risk-free turn.
+		attack_summary = SpinCombatResolver.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
+		_player_state = attack_summary.player_state
 
 	if initial_groups.is_empty():
-		var attack := SpinCombatResolver.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
-		_player_state = attack.player_state
 		_result_label.text = Localizer.get_text("result_no_match") % [
-			int(attack.incoming_damage),
-			int(attack.shield_absorbed),
-			int(attack.hp_damage)
+			int(attack_summary.incoming_damage),
+			int(attack_summary.shield_absorbed),
+			int(attack_summary.hp_damage)
 		]
 	else:
 		_result_label.text = Localizer.get_text("result_match") % [
@@ -300,7 +319,10 @@ func _on_spin_pressed() -> void:
 			total_cleared,
 			total_damage,
 			total_healing,
-			total_shield
+			total_shield,
+			int(attack_summary.incoming_damage),
+			int(attack_summary.shield_absorbed),
+			int(attack_summary.hp_damage)
 		]
 
 	if _enemy_hp <= 0:
@@ -309,7 +331,50 @@ func _on_spin_pressed() -> void:
 		_result_label.text += "\n" + Localizer.get_text("result_player_defeated")
 	_render_board()
 	_update_hud()
+	_is_spinning = false
 	_refresh_ui_state()
+
+
+func _animate_spin() -> void:
+	var tween := create_tween().set_parallel(true)
+	for index in range(_board_cells.size()):
+		var cell := _board_cells[index]
+		cell.scale = Vector2(0.72, 0.72)
+		cell.rotation = deg_to_rad(-90.0)
+		var delay := float(index % SpinEngine.BOARD_WIDTH) * 0.012
+		tween.tween_property(cell, "scale", Vector2.ONE, 0.28).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(cell, "rotation", 0.0, 0.28).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await tween.finished
+
+
+func _animate_match_groups(groups: Array[Dictionary]) -> void:
+	var tween := create_tween().set_parallel(true)
+	var matched_cells: Array[Button] = []
+	for group in groups:
+		for position in group.cells:
+			var cell: Button = _board_cells[position.y * SpinEngine.BOARD_WIDTH + position.x]
+			if not matched_cells.has(cell):
+				matched_cells.append(cell)
+				cell.scale = Vector2.ONE
+				cell.modulate = Color(2.0, 2.0, 2.0, 1.0)
+				tween.tween_property(cell, "scale", Vector2(1.18, 1.18), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	await get_tree().create_timer(0.32).timeout
+	var clear_tween := create_tween().set_parallel(true)
+	for cell in matched_cells:
+		clear_tween.tween_property(cell, "scale", Vector2.ZERO, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		clear_tween.tween_property(cell, "modulate", Color(1.0, 1.0, 1.0, 0.15), 0.16)
+	await clear_tween.finished
+
+
+func _animate_cascade_drop() -> void:
+	var tween := create_tween().set_parallel(true)
+	for cell in _board_cells:
+		cell.scale = Vector2(1.0, 0.72)
+		tween.tween_property(cell, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		cell.modulate = Color(1.0, 1.0, 1.0, 0.65)
+		tween.tween_property(cell, "modulate", Color.WHITE, 0.20)
+	await tween.finished
 
 
 func _shuffle_board() -> void:
@@ -346,6 +411,9 @@ func _render_board() -> void:
 			var gem := int(_board[y][x])
 			var cell := _board_cells[y * SpinEngine.BOARD_WIDTH + x]
 			cell.text = GEM_SYMBOLS[gem]
+			cell.scale = Vector2.ONE
+			cell.rotation = 0.0
+			cell.modulate = Color.WHITE
 			var base := _button_style(GEM_COLORS[gem], GEM_COLORS[gem].lightened(0.32))
 			cell.add_theme_stylebox_override("normal", base)
 			cell.add_theme_stylebox_override("hover", base)
@@ -367,7 +435,9 @@ func _update_hud() -> void:
 
 
 func _refresh_ui_state() -> void:
-	_spin_button.disabled = _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0
+	_spin_button.disabled = _is_spinning or _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0
+	for stance_button in _stance_buttons.values():
+		stance_button.disabled = _is_spinning
 	for stance in _stance_buttons:
 		var button: Button = _stance_buttons[stance]
 		var stance_fill := Color("#6d512f") if stance == _selected_stance else Color("#332b3b")
@@ -387,7 +457,7 @@ func _refresh_text(_locale: String = "") -> void:
 	if not is_instance_valid(_title_label):
 		return
 	_title_label.text = Localizer.get_text("game_title")
-	_subtitle_label.text = Localizer.get_text("spin_counter") % [_spin_count]
+	_subtitle_label.text = Localizer.get_text("game_subtitle") % [_spin_count]
 	_enemy_name_label.text = Localizer.get_text("enemy_name")
 	_enemy_tell_label.text = Localizer.get_text("enemy_tell")
 	_stance_title_label.text = Localizer.get_text("stance_title")
@@ -417,6 +487,7 @@ func _restart_encounter() -> void:
 		"citrine_active": false,
 	}
 	_enemy_hp = STARTING_ENEMY_HP
+	_is_spinning = false
 	_spin_count = 0
 	_selected_stance = ""
 	for button in _stance_buttons.values():
