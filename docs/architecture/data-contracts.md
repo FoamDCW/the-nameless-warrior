@@ -43,7 +43,7 @@ Rules represented by the result:
 - After removal, gems fall and new gems spawn at the top. Cascades continue until no matches remain.
 - If an enemy is defeated during a cascade, finish resolving the cascade; the defeated enemy receives no more damage and the next enemy enters after the cascade.
 
-Each SPIN scrolls the board downward by one row: existing rows descend, the previous bottom row exits, and a new row enters at the top with one guaranteed horizontal Ruby or Amethyst Match 4+ plus randomized remaining cells. Match resolution then applies gravity and top refill for cascades.
+The board remains stationary between SPIN actions. SPIN checks the current board for matches; it does not scroll, rotate or reshuffle the board. Matched gems are removed, gems above fall under gravity, and new gems refill from the top. Cascades continue until no matches remain. A SPIN with no qualifying match produces no gem effect.
 
 ## 4. Gem effect data
 
