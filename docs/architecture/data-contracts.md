@@ -34,7 +34,8 @@ A match result must identify at least:
 - The resolution/cascade index used for provisional falloff.
 
 Rules represented by the result:
-- Match 3 removes a qualifying horizontal or vertical line and counts as a match, but deals no damage and activates no gem effect.\n- Adjacent same-color cells do not join a match unless they are part of another qualifying line.
+- Match 3 removes a qualifying horizontal or vertical line and counts as a match, but deals no damage and activates no gem effect.
+- Adjacent same-color cells do not join a match unless they are part of another qualifying line.
 - Match 4+ activates the corresponding gem effect; match 5 is stronger and match 6+ scales by group size.
 - Playtest revision 1.2a: the enemy retaliates after every completed SPIN, including successful matches.
 - Guard and Sapphire each reduce the next enemy hit by 25%; they stack up to 50%.
