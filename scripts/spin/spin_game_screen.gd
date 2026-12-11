@@ -383,13 +383,13 @@ func _animate_slot_spin() -> void:
 		var travelled_ratio: float
 		# 20% acceleration, 45% steady rotation, 35% smooth deceleration.
 		if time_ratio < 0.20:
-			var phase := time_ratio / 0.20
-			travelled_ratio = 0.10 * phase * phase
+			var acceleration_phase := time_ratio / 0.20
+			travelled_ratio = 0.10 * acceleration_phase * acceleration_phase
 		elif time_ratio < 0.65:
 			travelled_ratio = 0.10 + 0.60 * ((time_ratio - 0.20) / 0.45)
 		else:
-			var phase := (time_ratio - 0.65) / 0.35
-			travelled_ratio = 0.70 + 0.30 * (1.0 - pow(1.0 - phase, 3.0))
+			var deceleration_phase := (time_ratio - 0.65) / 0.35
+			travelled_ratio = 0.70 + 0.30 * (1.0 - pow(1.0 - deceleration_phase, 3.0))
 		var offset := total_distance * travelled_ratio
 		for x in range(SpinEngine.BOARD_WIDTH):
 			var reel_cells: Array = _slot_reel_cells[x]
