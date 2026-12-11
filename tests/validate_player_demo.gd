@@ -68,6 +68,11 @@ func _run() -> void:
 	assert(quick_feedback != initial_attack_feedback, "Quick attack must update demo feedback")
 	player.request_attack(player.heavy_attack_hold_seconds)
 	assert(attack_label.text != quick_feedback, "Heavy attack must display feedback distinct from quick attack")
+	var feedback_timer := demo.get_node_or_null("AttackFeedbackTimer") as Timer
+	assert(feedback_timer != null and not feedback_timer.is_stopped(), "Attack feedback reset timer must start after an attack")
+	await create_timer(1.0).timeout
+	assert(attack_label.text == initial_attack_feedback, "Attack feedback must return to neutral after release instead of staying stuck")
+	assert(feedback_timer.is_stopped(), "Attack feedback timer must stop after resetting the HUD")
 
 	## Exercise the actual back-button callback and verify the active scene changes.
 	back_button.emit_signal("pressed")
