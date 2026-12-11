@@ -55,7 +55,7 @@ Not yet implemented:
 
 ## 5. State and deterministic rules
 
-The board and each resolution step should be reproducible from an explicit seed and input state. Keep mutable battle state in a dedicated encounter/session owner when that layer is implemented. UI reads snapshots and sends commands; it must not mutate authoritative game state directly.
+The initial board and each resolution step should be reproducible from an explicit seed and input state. The current playable prototype shuffles the existing 36 gems when SPIN is pressed, then resolves matches and cascades. This is an implementation detail for the first playtest build, not an amendment to GDD v1.2; retain it only if the user confirms the interaction feels right. Keep mutable battle state in a dedicated encounter/session owner when that layer is implemented. UI reads snapshots and sends commands; it must not mutate authoritative game state directly.
 
 Provisional balance constants must remain centralized and clearly marked as provisional until playtested. Do not add extra color effects, combo meters, manual rotation, movement, dodge, or sword-attack inputs unless GDD v1.2 is explicitly revised.
 
