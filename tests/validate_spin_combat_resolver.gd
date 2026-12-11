@@ -41,7 +41,7 @@ func _run() -> void:
 		state
 	)
 	assert(result.player_state.hp == 100, "Emerald healing cannot exceed maximum HP")
-	assert(result.shield_gained == 12, "Three HP per gem overflow converts to Shield")
+	assert(result.shield_gained == 7, "Three HP per gem restores five HP and converts seven overflow HP to Shield")
 
 	result = SpinCombatResolver.resolve_cascade_step(
 		[_group(SpinEngine.GemColor.SAPPHIRE, 4)],
