@@ -11,6 +11,7 @@ on:
       - phase-1/gem-effects-combat
       - phase-1/board-generation-stance
       - phase-2/gem-board-scroll-and-combat-balance
+      - phase-3/enemy-encounter-foundation
   workflow_dispatch:
 
 permissions:
@@ -76,6 +77,10 @@ jobs:
       - name: Run Spin combat resolver tests
         shell: bash
         run: bash tests/validate_spin_combat_resolver.sh
+
+      - name: Run approved SPIN style resolver tests
+        shell: bash
+        run: bash tests/validate_spin_style_resolver.sh
 
       - name: Run enemy encounter resolver tests
         shell: bash
