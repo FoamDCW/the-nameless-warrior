@@ -35,6 +35,7 @@ static func resolve(
 	var damage := 0
 	var healing := 0
 	var defense_reduction := 0.0
+	var ultimate_triggered := bool(stack_result.get("ultimate_triggered", false))
 
 	if bool(stack_result.effect_usable):
 		match selected_style:
@@ -70,6 +71,8 @@ static func resolve(
 		"healing": healing,
 		"defense_reduction": defense_reduction,
 		"effect_usable": bool(stack_result.effect_usable),
+		"enhance_deferred": bool(stack_result.get("enhance_deferred", false)),
+		"ultimate_triggered": ultimate_triggered,
 		"potion_used": bool(stack_result.potion_used),
 		"stacks": stack_result.state.stacks.duplicate(true),
 		"style_units_consumed": style_units,
