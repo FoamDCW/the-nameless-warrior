@@ -1,6 +1,6 @@
 # The Nameless Warrior — Approved Game Design Summary v1.2b
 
-**Status:** User-approved baseline with playtest revisions 1.2a and 1.2b applied on 11 December 2026. This document remains the current gameplay source of truth, with the later approved SPIN-style amendment in Section 5 taking precedence over the earlier stance/effect descriptions.
+**Status:** User-approved baseline with playtest revisions 1.2a and 1.2b plus gem simplification revision 1.2c applied on 12 December 2026. This document remains the current gameplay source of truth, with the later approved SPIN-style amendment in Section 5 and four-gem revision taking precedence over earlier descriptions.
 **Supersedes:** Detailed Game Specification v1.1, Final Amendment v1.1-A, and earlier real-time action-game control/combat proposals.
 
 ## 1. Game identity
