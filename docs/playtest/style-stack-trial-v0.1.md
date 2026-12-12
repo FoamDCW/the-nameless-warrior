@@ -20,10 +20,10 @@ This configuration exists solely to make Attack / Defense / Recovery and all fou
 
 ## Implemented playtest behavior
 
-- Ruby and Amethyst contribute to Attack Stack.
+- Ruby is the only Attack gem and contributes to Attack Stack.
 - Sapphire contributes to Defense Stack.
 - Emerald contributes to Recovery Stack and only enhances a potion.
-- Citrine contributes to its own Stack and enhances the selected style.
+- Citrine is the Enhance gem; it contributes to its own Stack and enhances the selected style.
 - The selected style consumes its own stored + current units when its effect is usable; other gauges persist.
 - Overflow is discarded at the configured capacity.
 - A potion is armed before SPIN, only while Recovery is selected; max five per encounter and one per SPIN.
