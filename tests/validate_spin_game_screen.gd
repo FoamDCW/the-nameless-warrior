@@ -27,12 +27,16 @@ func _run() -> void:
 	assert(SpinEngine.is_valid_board(screen._board), "The initial board must be a valid 6x6 board")
 	assert(SpinEngine.find_groups(screen._board).is_empty(), "The initial board must not contain automatic matches")
 	assert(screen._spin_button.disabled, "SPIN must remain disabled until a stance is selected")
+	assert(not screen._encounter_state.is_empty(), "Playable screen must own a validated encounter state")
+	assert(EnemyEncounterResolver.get_active_enemy(screen._encounter_state).id == "gloom_wraith", "The prototype enemy must be registered with the encounter resolver")
 
 	screen._rng.seed = 20261211
 	screen._on_stance_pressed(SpinStanceResolver.ASSAULT)
 	assert(not screen._spin_button.disabled, "Selecting a stance enables SPIN")
 	await screen._on_spin_pressed()
 	assert(screen._spin_count == 1, "Pressing SPIN must resolve one spin")
+	assert(not screen._encounter_state.cascade_active, "Enemy encounter cascade transaction must close after the full cascade")
+	assert(screen._enemy_hp == EnemyEncounterResolver.get_active_enemy(screen._encounter_state).hp or screen._encounter_state.encounter_complete, "Displayed enemy HP must follow encounter state")
 	assert(SpinEngine.is_valid_board(screen._board), "The board must remain valid after spin and cascades")
 	assert(SpinEngine.is_valid_board(screen._last_spin_result_board), "The slot reels must produce a valid 6x6 random result")
 	assert(screen._last_spin_result_board != board_before_spin, "SPIN must generate a fresh reel result rather than rearrange the old gems")

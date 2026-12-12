@@ -11,6 +11,8 @@ on:
       - phase-1/gem-effects-combat
       - phase-1/board-generation-stance
       - phase-2/gem-board-scroll-and-combat-balance
+      - phase-3/enemy-encounter-foundation
+      - phase-4/app-document-parity
   workflow_dispatch:
 
 permissions:
@@ -61,6 +63,10 @@ jobs:
         shell: bash
         run: bash tests/validate_core_runtime.sh
 
+      - name: Run local save service tests
+        shell: bash
+        run: bash tests/validate_local_save_service.sh
+
       - name: Run UI and localization tests
         shell: bash
         run: bash tests/validate_ui_localization.sh
@@ -76,6 +82,10 @@ jobs:
       - name: Run Spin combat resolver tests
         shell: bash
         run: bash tests/validate_spin_combat_resolver.sh
+
+      - name: Run approved SPIN style resolver tests
+        shell: bash
+        run: bash tests/validate_spin_style_resolver.sh
 
       - name: Run enemy encounter resolver tests
         shell: bash

@@ -27,6 +27,8 @@ var _stance_group := ButtonGroup.new()
 var _selected_stance: String = ""
 var _player_state: Dictionary = {}
 var _enemy_hp: int = STARTING_ENEMY_HP
+var _enemy_max_hp: int = STARTING_ENEMY_HP
+var _encounter_state: Dictionary = {}
 var _spin_count: int = 0
 var _is_spinning: bool = false
 
@@ -65,6 +67,7 @@ func _ready() -> void:
 		"stance_guard": false,
 		"citrine_active": false,
 	}
+	_reset_encounter_state()
 	_board = SpinBoardGenerator.generate(_rng.randi())
 	_build_ui()
 	Localizer.locale_changed.connect(_refresh_text)
@@ -296,6 +299,14 @@ func _on_spin_pressed() -> void:
 		_refresh_ui_state()
 		return
 
+	var cascade_started := EnemyEncounterResolver.begin_cascade(_encounter_state)
+	if not bool(cascade_started.get("ok", false)):
+		_result_label.text = Localizer.get_text("spin_error")
+		_is_spinning = false
+		_refresh_ui_state()
+		return
+	_encounter_state = cascade_started.state
+
 	var player_state := SpinCombatResolver.prepare_spin(_player_state, _selected_stance)
 	var citrine_active := false
 	var total_damage := 0
@@ -327,15 +338,27 @@ func _on_spin_pressed() -> void:
 		total_healing += int(effect.healing)
 		total_shield += int(effect.shield_gained)
 		if _enemy_hp > 0:
-			var damage := int(effect.total_damage)
-			_enemy_hp = maxi(0, _enemy_hp - damage)
-			total_damage += damage
+			var encounter_hit := EnemyEncounterResolver.apply_cascade_damage(_encounter_state, int(effect.total_damage))
+			if bool(encounter_hit.get("ok", false)):
+				_encounter_state = encounter_hit.state
+				var active_enemy := EnemyEncounterResolver.get_active_enemy(_encounter_state)
+				_enemy_hp = int(active_enemy.get("hp", 0))
+				total_damage += int(encounter_hit.get("damage_applied", 0))
 
 	_board = cascade_result.board
 	_player_state = player_state
 	_player_state["citrine_active"] = false
+	var cascade_finished := EnemyEncounterResolver.finish_cascade(_encounter_state)
+	if bool(cascade_finished.get("ok", false)):
+		_encounter_state = cascade_finished.state
+		if bool(cascade_finished.get("encounter_complete", false)):
+			_enemy_hp = 0
+		else:
+			var next_enemy: Dictionary = cascade_finished.get("active_enemy", {})
+			_enemy_hp = int(next_enemy.get("hp", 0))
+			_enemy_max_hp = int(next_enemy.get("max_hp", STARTING_ENEMY_HP))
 	var attack_summary := {"incoming_damage": 0, "shield_absorbed": 0, "hp_damage": 0}
-	if _enemy_hp > 0:
+	if EnemyEncounterResolver.can_enemy_retaliate(_encounter_state):
 		# The enemy retaliates after every spin; matching no longer grants a risk-free turn.
 		attack_summary = SpinCombatResolver.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
 		_player_state = attack_summary.player_state
@@ -621,9 +644,9 @@ func _render_board() -> void:
 
 
 func _update_hud() -> void:
-	_enemy_hp_bar.max_value = STARTING_ENEMY_HP
+	_enemy_hp_bar.max_value = _enemy_max_hp
 	_enemy_hp_bar.value = _enemy_hp
-	_enemy_hp_label.text = Localizer.get_text("enemy_hp") % [_enemy_hp, STARTING_ENEMY_HP]
+	_enemy_hp_label.text = Localizer.get_text("enemy_hp") % [_enemy_hp, _enemy_max_hp]
 	_player_hp_bar.max_value = STARTING_HP
 	_player_hp_bar.value = int(_player_state.hp)
 	_player_hp_label.text = Localizer.get_text("player_hp") % [int(_player_state.hp), STARTING_HP]
@@ -677,6 +700,32 @@ func _set_locale(locale: String) -> void:
 	Localizer.set_locale(locale)
 
 
+func _reset_encounter_state() -> void:
+	# Keep the existing prototype enemy values unchanged; this wires encounter ownership
+	# without silently selecting a new balance baseline or inventing a roster.
+	var definitions: Array[Dictionary] = [{
+		"id": "gloom_wraith",
+		"max_hp": STARTING_ENEMY_HP,
+		"behavior": "fast_attacker",
+		"attack_tell": "enemy_tell",
+		"attack_intent": "enemy_attack",
+		"physical_resistance": 0.0,
+		"magic_resistance": 0.0,
+		"is_boss": false,
+	}]
+	var created := EnemyEncounterResolver.create_encounter(definitions)
+	if not bool(created.get("ok", false)):
+		push_error("Could not initialize enemy encounter: " + str(created.get("error", "unknown")))
+		_encounter_state = {}
+		_enemy_hp = 0
+		_enemy_max_hp = STARTING_ENEMY_HP
+		return
+	_encounter_state = created.state
+	var active_enemy := EnemyEncounterResolver.get_active_enemy(_encounter_state)
+	_enemy_hp = int(active_enemy.get("hp", STARTING_ENEMY_HP))
+	_enemy_max_hp = int(active_enemy.get("max_hp", STARTING_ENEMY_HP))
+
+
 func _restart_encounter() -> void:
 	_player_state = {
 		"hp": STARTING_HP,
@@ -686,7 +735,7 @@ func _restart_encounter() -> void:
 		"stance_guard": false,
 		"citrine_active": false,
 	}
-	_enemy_hp = STARTING_ENEMY_HP
+	_reset_encounter_state()
 	_is_spinning = false
 	_spin_count = 0
 	_selected_stance = ""

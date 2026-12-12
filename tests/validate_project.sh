@@ -12,16 +12,17 @@ echo "Checking current project files..."
 for file in \
   project.godot export_presets.cfg scenes/core/bootstrap.tscn scenes/spin/spin_game_screen.tscn \
   scripts/core/bootstrap.gd scripts/core/scene_router.gd scripts/spin/spin_game_screen.gd \
-  scripts/services/app_lifecycle.gd scripts/services/localization_service.gd \
+  scripts/services/app_lifecycle.gd scripts/services/localization_service.gd scripts/services/local_save_service.gd \
   localization/ui_strings.json .github/workflows/android-debug.yml \
   README.md docs/game-design/gdd-v1.2.md \
   docs/architecture/technical-architecture.md docs/architecture/project-structure.md \
   docs/architecture/data-contracts.md docs/architecture/ui-localization.md \
   scripts/spin/spin_engine.gd scripts/spin/cascade_resolver.gd \
   scripts/spin/spin_board_generator.gd scripts/spin/spin_combat_resolver.gd \
-  scripts/spin/spin_stance_resolver.gd scripts/spin/enemy_encounter_resolver.gd \
-  tests/validate_enemy_encounter_resolver.gd tests/validate_enemy_encounter_resolver.sh \
-  tests/validate_spin_game_screen.gd tests/validate_spin_game_screen.sh; do
+  scripts/spin/spin_stance_resolver.gd scripts/spin/spin_style_resolver.gd scripts/spin/enemy_encounter_resolver.gd \
+  tests/validate_spin_style_resolver.gd tests/validate_spin_style_resolver.sh tests/validate_enemy_encounter_resolver.gd tests/validate_enemy_encounter_resolver.sh \
+  tests/validate_spin_game_screen.gd tests/validate_spin_game_screen.sh \
+  tests/validate_local_save_service.gd tests/validate_local_save_service.sh; do
   require_file "$file"
 done
 
@@ -31,6 +32,7 @@ require_text project.godot 'run/main_scene="res://scenes/core/bootstrap.tscn"'
 require_text project.godot 'window/handheld/orientation=1'
 require_text project.godot 'renderer/rendering_method="gl_compatibility"'
 require_text project.godot 'Localizer="*res://scripts/services/localization_service.gd"'
+require_text project.godot 'SaveService="*res://scripts/services/local_save_service.gd"'
 require_text export_presets.cfg 'platform="Android"'
 require_text export_presets.cfg 'architectures/arm64-v8a=true'
 require_text export_presets.cfg 'screen/orientation=1'
@@ -39,11 +41,14 @@ echo "Checking approved Spin game authority..."
 require_text README.md "Approved design: [GDD v1.2]"
 require_text README.md "one primary SPIN action"
 require_text docs/game-design/gdd-v1.2.md "Status:** User-approved"
-require_text docs/game-design/gdd-v1.2.md "SPIN → MATCH → ATTACK/DEFEND → CASCADE"
+require_text docs/game-design/gdd-v1.2.md "CHOOSE STYLE → SPIN → MATCH → APPLY STYLE EFFECT → CASCADE"
+require_text docs/game-design/gdd-v1.2.md "Attack / Defense / Recovery"
+require_text docs/game-design/gdd-v1.2.md "at most 5 potions per encounter"
+require_text scripts/spin/spin_style_resolver.gd "stack_capacity_not_configured"
 require_text docs/game-design/gdd-v1.2.md "Visible 6×6 board and one SPIN button."
 require_text docs/architecture/data-contracts.md "approved GDD v1.2"
 require_text docs/architecture/technical-architecture.md "sole gameplay authority"
-require_text README.md "simultaneous downward slot-reel SPIN animation"
+require_text README.md "six simultaneous slot reels"
 require_text scripts/spin/enemy_encounter_resolver.gd "class_name EnemyEncounterResolver"
 require_text scripts/spin/enemy_encounter_resolver.gd "BOSS_PHASE_TWO_THRESHOLD"
 require_text scripts/spin/enemy_encounter_resolver.gd "BOSS_PHASE_THREE_THRESHOLD"
