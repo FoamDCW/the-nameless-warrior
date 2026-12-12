@@ -155,6 +155,47 @@ static func finish_cascade(encounter_state: Dictionary) -> Dictionary:
 	}
 
 
+static func apply_counter_damage(encounter_state: Dictionary, damage: int) -> Dictionary:
+	var next_state := encounter_state.duplicate(true)
+	if bool(next_state.get("encounter_complete", true)) or bool(next_state.get("cascade_active", false)):
+		return {"ok": false, "error": "counter_damage_not_available"}
+	var enemies: Array = next_state.get("enemies", [])
+	var active_index := int(next_state.get("active_index", -1))
+	if active_index < 0 or active_index >= enemies.size():
+		return {"ok": false, "error": "active_enemy_missing"}
+	var enemy: Dictionary = enemies[active_index]
+	var previous_hp := int(enemy.get("hp", 0))
+	var applied_damage := mini(previous_hp, maxi(0, damage))
+	var current_hp := previous_hp - applied_damage
+	enemy["hp"] = current_hp
+	var previous_phase := int(enemy.get("phase", 1))
+	var current_phase := previous_phase
+	if bool(enemy.get("is_boss", false)):
+		current_phase = boss_phase_for_hp(current_hp, int(enemy.get("max_hp", 1)))
+	enemy["phase"] = current_phase
+	enemies[active_index] = enemy
+	next_state["enemies"] = enemies
+	var defeated := current_hp <= 0
+	if defeated:
+		next_state["active_index"] = active_index + 1
+	var next_index := int(next_state.get("active_index", 0))
+	var complete := next_index >= enemies.size()
+	next_state["encounter_complete"] = complete
+	var next_enemy: Dictionary = {}
+	if not complete:
+		next_enemy = enemies[next_index].duplicate(true)
+	return {
+		"ok": true,
+		"state": next_state,
+		"damage_applied": applied_damage,
+		"enemy_defeated": defeated,
+		"phase_changed": current_phase != previous_phase,
+		"phase": current_phase,
+		"encounter_complete": complete,
+		"active_enemy": next_enemy,
+	}
+
+
 static func can_enemy_retaliate(encounter_state: Dictionary) -> bool:
 	if bool(encounter_state.get("encounter_complete", true)):
 		return false
