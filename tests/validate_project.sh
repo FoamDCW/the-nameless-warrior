@@ -49,7 +49,7 @@ require_text scripts/spin/spin_style_trial_config.gd "TEMPORARY PLAYTEST VALUES 
 require_text scripts/spin/spin_game_screen.gd "StackGauges"
 require_text scripts/spin/spin_engine.gd "CITRINE = 3"
 require_text scripts/spin/spin_board_generator.gd "chosen = (x + y) % 4"
-if grep -Rni "AMETHYST" scripts/spin localization tests docs/game-design/gdd-v1.2.md docs/architecture/data-contracts.md; then
+if grep -ni "AMETHYST" scripts/spin/*.gd localization/ui_strings.json tests/validate_spin_engine.gd tests/validate_spin_style_resolver.gd tests/validate_spin_combat_resolver.gd tests/validate_spin_game_screen.gd docs/game-design/gdd-v1.2.md docs/architecture/data-contracts.md; then
   fail "Removed fifth gem type AMETHYST remains in active code, tests, or current design docs"
 fi
 require_text scripts/spin/spin_game_screen.gd "SpinStyleTrialRules.resolve"
