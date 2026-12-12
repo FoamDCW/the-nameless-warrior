@@ -7,7 +7,7 @@
     "enemy_hp": "Enemy HP  %d / %d",
     "player_hp": "YOUR HP  %d / %d",
     "shield_value": "SHIELD  %d",
-    "board_legend": "R Ruby  ·  S Sapphire  ·  E Emerald  ·  C Citrine  ·  A Amethyst",
+    "board_legend": "R Ruby (Attack)  ·  S Sapphire (Defense)  ·  E Emerald (Recovery)  ·  C Citrine (Enhance)",
     "stance_title": "CHOOSE YOUR SPIN STYLE",
     "stance_assault": "ASSAULT",
     "stance_guard": "GUARD",
@@ -29,7 +29,7 @@
     "stack_attack": "ATTACK STACK  %d / %d",
     "stack_defense": "DEFENSE STACK  %d / %d",
     "stack_recovery": "RECOVERY STACK  %d / %d",
-    "stack_citrine": "CITRINE STACK  %d / %d"
+    "stack_citrine": "ENHANCE STACK  %d / %d"
   },
   "th": {
     "game_title": "นักรบนิรนาม",
@@ -39,7 +39,7 @@
     "enemy_hp": "พลังชีวิตศัตรู  %d / %d",
     "player_hp": "พลังชีวิตของคุณ  %d / %d",
     "shield_value": "โล่ป้องกัน  %d",
-    "board_legend": "R ทับทิม · S ไพลิน · E มรกต · C ซิทริน · A อเมทิสต์",
+    "board_legend": "R ทับทิม (โจมตี) · S ไพลิน (ป้องกัน) · E มรกต (ฟื้นฟู) · C ซิทริน (เพิ่มประสิทธิภาพ)",
     "stance_title": "เลือกรูปแบบ SPIN",
     "stance_assault": "บุก",
     "stance_guard": "ป้องกัน",
@@ -61,6 +61,6 @@
     "stack_attack": "เกจโจมตี  %d / %d",
     "stack_defense": "เกจป้องกัน  %d / %d",
     "stack_recovery": "เกจฟื้นฟู  %d / %d",
-    "stack_citrine": "เกจซิทริน  %d / %d"
+    "stack_citrine": "เกจเพิ่มประสิทธิภาพ  %d / %d"
   }
 }
