@@ -13,7 +13,7 @@ require_text "$doc" "Qualifying lines merge into one group only when they share 
 require_text "$doc" "Merely adjacent same-color cells outside qualifying lines are not included"
 require_text "$doc" "Match 3 removes a qualifying horizontal or vertical line"
 require_text "$doc" "Ruby"
-require_text "$doc" "Amethyst"
+require_text "$doc" "The supported gem colors are Ruby, Sapphire, Emerald and Citrine."
 require_text "$doc" "Sapphire"
 require_text "$doc" "Emerald"
 require_text "$doc" "Citrine"
