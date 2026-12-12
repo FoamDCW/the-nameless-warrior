@@ -18,6 +18,11 @@ func _run() -> void:
 	assert(screen._slot_reel_symbol_ids.size() == 6, "Each reel must keep a stable symbol strip while spinning")
 	assert(screen._effects_layer != null, "Match bursts must render on a viewport-level effects layer")
 	assert(screen._effects_layer.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Gem effects must not block touch input")
+	var original_cell_width := screen._reel_cell_size.x
+	screen._apply_responsive_layout(360.0)
+	assert(screen._reel_cell_size.x < original_cell_width, "Narrow phones must scale reel columns down")
+	assert(screen._reel_cell_size.x * 6.0 + 20.0 <= 336.1, "Six columns and their gaps must fit a 360px viewport")	screen._apply_responsive_layout(720.0)
+	assert(is_equal_approx(screen._reel_cell_size.x, 88.0), "Standard-width phones should retain the original readable gem size")
 	screen._spawn_gem_burst(screen._board_cells[0], SpinEngine.GemColor.RUBY, 5)
 	assert(screen._effects_layer.get_child_count() >= 9, "A large match must create a ring and a burst of gem particles")
 	for reel_index in range(screen._slot_reel_cells.size()):
@@ -49,7 +54,7 @@ func _run() -> void:
 	assert(screen._last_spin_result_board != board_before_spin, "SPIN must generate a fresh reel result rather than rearrange the old gems")
 	for reel_cells in screen._slot_reel_cells:
 		for reel_row in range(reel_cells.size()):
-			assert(is_equal_approx(reel_cells[reel_row].position.y, float(reel_row - 1) * 81.0), "All reels must finish aligned on the same cell pitch")
+			assert(is_equal_approx(reel_cells[reel_row].position.y, float(reel_row - 1) * screen._reel_cell_pitch), "All reels must finish aligned on the same cell pitch")
 	assert(SpinEngine.find_groups(screen._board).is_empty(), "All matches and cascades must resolve before SPIN completes")
 	assert(screen._enemy_hp >= 0 and screen._enemy_hp <= screen.STARTING_ENEMY_HP, "Enemy HP must stay within bounds")
 	assert(screen._player_state.hp >= 0 and screen._player_state.hp <= screen.STARTING_HP, "Player HP must stay within bounds")
