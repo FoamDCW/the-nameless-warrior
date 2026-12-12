@@ -19,7 +19,6 @@ static func generate(seed_value: int) -> Array:
 				SpinEngine.GemColor.SAPPHIRE,
 				SpinEngine.GemColor.EMERALD,
 				SpinEngine.GemColor.CITRINE,
-				SpinEngine.GemColor.AMETHYST,
 			]
 			var chosen := SpinEngine.GemColor.RUBY
 			var placed := false
@@ -34,7 +33,7 @@ static func generate(seed_value: int) -> Array:
 					break
 			if not placed:
 				# Safe deterministic fallback with no equal orthogonal neighbors.
-				chosen = (x + y) % 5
+				chosen = (x + y) % 4
 				board[y][x] = chosen
 			else:
 				board[y][x] = chosen
