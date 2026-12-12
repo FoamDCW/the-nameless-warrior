@@ -379,7 +379,6 @@ func _on_spin_pressed() -> void:
 		# The enemy retaliates after every spin; matching no longer grants a risk-free turn.
 		attack_summary = SpinStyleTrialRules.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
 		_player_state = attack_summary.player_state
-		_player_state = attack_summary.player_state
 
 	if initial_groups.is_empty():
 		_result_label.text = Localizer.get_text("result_no_match") % [
