@@ -32,6 +32,8 @@ This configuration exists solely to make Attack / Defense / Recovery and all fou
 - Emerald contributes to Recovery Stack and only enhances a potion.
 - Citrine is the Enhance gem; it contributes to its own Stack and enhances the selected style.
 - The selected style consumes its own stored + current units when its effect is usable; other gauges persist.
+- A full Enhance Stack is banked if the selected style has no Stack/effect to enhance. It remains full while the player keeps the same style selected, then automatically applies on the next SPIN that produces or uses that style's Stack; no style switch is required.
+- Enhance is consumed only when it is actually applied to a usable selected-style effect.
 - Overflow is discarded at the configured capacity.
 - A potion is armed before SPIN, only while Recovery is selected; max five per encounter and one per SPIN.
 - Recovery without a potion does not heal and does not consume Recovery/Citrine Stack.
