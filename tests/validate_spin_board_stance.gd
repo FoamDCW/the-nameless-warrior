@@ -15,10 +15,17 @@ func _run() -> void:
 		assert(SpinEngine.is_valid_board(board), "Every generated board must be valid")
 		assert(SpinEngine.find_groups(board).is_empty(), "Every generated board must avoid opening matches")
 		var gem_counts := [0, 0, 0, 0]
-		for row in board:
-			for gem in row:
+		var adjacent_pairs := 0
+		for y in range(6):
+			for x in range(6):
+				var gem: int = board[y][x]
 				gem_counts[gem] += 1
+				if x < 5 and board[y][x + 1] == gem:
+					adjacent_pairs += 1
+				if y < 5 and board[y + 1][x] == gem:
+					adjacent_pairs += 1
 		assert(gem_counts == [9, 9, 9, 9], "Every generated board must contain exactly nine of each gem type")
+		assert(adjacent_pairs >= 8, "C-style generation should create some nearby pairs / small clusters")
 
 	var state := {"hp": 60, "max_hp": 100, "shield": 0}
 	var assault := SpinStanceResolver.prepare_spin(state, SpinStanceResolver.ASSAULT)
