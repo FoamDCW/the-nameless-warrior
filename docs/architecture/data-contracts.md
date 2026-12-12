@@ -16,7 +16,7 @@
 ## 2. Board and gem data
 
 - Board dimensions are exactly 6 columns by 6 rows for the current MVP.
-- The supported gem colors are Ruby, Amethyst, Sapphire, Emerald and Citrine.
+- The supported gem colors are Ruby, Sapphire, Emerald and Citrine.
 - Board cells contain a supported gem identifier; empty cells are allowed only during an explicitly modeled resolution step.
 - A match requires at least three same-color gems in one continuous horizontal or vertical line.
 - Qualifying lines merge into one group only when they share one or more cells; this creates L, T and cross shapes.
@@ -47,15 +47,14 @@ Rules represented by the result:
 | Gem | Stack |
 |---|---|
 | Ruby | Attack |
-| Amethyst | Attack |
 | Sapphire | Defense |
 | Emerald | Recovery |
-| Citrine | Separate enhancement Stack |
+| Citrine | Separate Enhance Stack |
 
 - Only Match 4+ contributes to a Stack. Match 3 has no style effect.
 - Contributions from a non-selected style accumulate in that style's gauge.
 - Only the selected style effect activates during a SPIN.
-- Attack combines stored Attack Stack and current Ruby/Amethyst contributions, then consumes that gauge. Base attack damage is provisionally 10 per activated gem before resistance and cascade falloff.
+- Attack combines stored Attack Stack and current Ruby contributions only, then consumes that gauge. Base attack damage is provisionally 10 per activated gem before resistance and cascade falloff.
 - Defense combines stored Defense Stack and current Sapphire contributions, then consumes that gauge. Its final conversion to defense strength is not yet configured.
 - Recovery requires a potion activated before SPIN. The player can carry at most 5 potions per encounter and use at most one per SPIN.
 - Emerald does not heal HP directly. It contributes to Recovery Stack and enhances the potion effect. Without a potion, Emerald has no recovery effect and the Recovery gauge is retained.
