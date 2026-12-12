@@ -14,6 +14,11 @@ func _run() -> void:
 		var board := SpinBoardGenerator.generate(seed_value)
 		assert(SpinEngine.is_valid_board(board), "Every generated board must be valid")
 		assert(SpinEngine.find_groups(board).is_empty(), "Every generated board must avoid opening matches")
+		var gem_counts := [0, 0, 0, 0]
+		for row in board:
+			for gem in row:
+				gem_counts[gem] += 1
+		assert(gem_counts == [9, 9, 9, 9], "Every generated board must contain exactly nine of each gem type")
 
 	var state := {"hp": 60, "max_hp": 100, "shield": 0}
 	var assault := SpinStanceResolver.prepare_spin(state, SpinStanceResolver.ASSAULT)
