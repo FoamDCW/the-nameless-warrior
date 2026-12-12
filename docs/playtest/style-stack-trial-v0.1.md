@@ -11,8 +11,9 @@ This configuration exists solely to make Attack / Defense / Recovery and all fou
 | Recovery Stack capacity | 20 units |
 | Citrine Stack capacity | 10 units |
 | Attack damage per consumed Attack unit | 10 |
-| Defense reduction per consumed Defense unit | 5% |
-| Defense reduction cap | 50% |
+| Temporary prototype character Defense stat | 10 (trial only; matches the example) |
+| Defense mitigation | Flat character Defense stat after a Sapphire match |
+| Defense Stack counter-reflection | 50% of the incoming enemy attack |
 | Potion base recovery | 30% max HP |
 | Recovery bonus per consumed Emerald unit | 2% max HP |
 | Citrine bonus per consumed Citrine unit | 2% |
