@@ -21,6 +21,8 @@ var _last_spin_result_board: Array = []
 var _reel_previous_wraps: Array = []
 var _reel_cell_pitch: float = 81.0
 var _reel_length: float = 567.0
+var _gem_grid: HBoxContainer
+var _reel_cell_size := Vector2(88, 76)
 var _stance_buttons: Dictionary = {}
 var _stance_group := ButtonGroup.new()
 var _selected_stance: String = ""
@@ -74,6 +76,8 @@ func _ready() -> void:
 	_style_state = SpinStyleTrialRules.create_state()
 	_board = SpinBoardGenerator.generate(_rng.randi())
 	_build_ui()
+	_apply_responsive_layout()
+	get_viewport().size_changed.connect(_apply_responsive_layout)
 	Localizer.locale_changed.connect(_refresh_text)
 	_refresh_text()
 	_render_board()
@@ -145,11 +149,11 @@ func _build_ui() -> void:
 	board_panel.add_child(board_content)
 	_legend_label = _make_label("board_legend", 13, Color("#c8bdcc"))
 	board_content.add_child(_legend_label)
-	var grid := HBoxContainer.new()
-	grid.name = "GemBoard"
-	grid.alignment = BoxContainer.ALIGNMENT_CENTER
-	grid.add_theme_constant_override("separation", 5)
-	board_content.add_child(grid)
+	_gem_grid = HBoxContainer.new()
+	_gem_grid.name = "GemBoard"
+	_gem_grid.alignment = BoxContainer.ALIGNMENT_CENTER
+	_gem_grid.add_theme_constant_override("separation", 5)
+	board_content.add_child(_gem_grid)
 	_board_cells.resize(SpinEngine.BOARD_WIDTH * SpinEngine.BOARD_HEIGHT)
 	_slot_reel_cells.clear()
 	_slot_reel_symbol_ids.clear()
@@ -159,7 +163,7 @@ func _build_ui() -> void:
 		reel.custom_minimum_size = Vector2(88, 481)
 		reel.size = reel.custom_minimum_size
 		reel.clip_contents = true
-		grid.add_child(reel)
+		_gem_grid.add_child(reel)
 		var reel_cells: Array[Button] = []
 		var reel_symbol_ids: Array[int] = []
 		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
@@ -256,6 +260,35 @@ func _build_ui() -> void:
 	_effects_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_effects_layer.z_index = 100
 	add_child(_effects_layer)
+
+
+func _apply_responsive_layout(viewport_width: float = -1.0) -> void:
+	if _gem_grid == null or _slot_reel_cells.size() != SpinEngine.BOARD_WIDTH:
+		return
+	var width := viewport_width if viewport_width > 0.0 else get_viewport_rect().size.x
+	if width <= 0.0:
+		return
+	const SIDE_MARGIN := 24.0
+	const COLUMN_GAP := 4.0
+	var available_width := maxf(1.0, width - SIDE_MARGIN)
+	var cell_width := minf(88.0, (available_width - COLUMN_GAP * float(SpinEngine.BOARD_WIDTH - 1)) / float(SpinEngine.BOARD_WIDTH))
+	cell_width = maxf(36.0, cell_width)
+	var cell_height := cell_width * (76.0 / 88.0)
+	var cell_pitch := cell_height + 5.0
+	_reel_cell_size = Vector2(cell_width, cell_height)
+	_reel_cell_pitch = cell_pitch
+	_reel_length = cell_pitch * float(SpinEngine.BOARD_HEIGHT + 1)
+	_gem_grid.add_theme_constant_override("separation", int(COLUMN_GAP))
+	for x in range(SpinEngine.BOARD_WIDTH):
+		var reel: Control = _gem_grid.get_child(x)
+		reel.custom_minimum_size = Vector2(cell_width, cell_pitch * float(SpinEngine.BOARD_HEIGHT))
+		reel.size = reel.custom_minimum_size
+		for reel_row in range(_slot_reel_cells[x].size()):
+			var cell: Button = _slot_reel_cells[x][reel_row]
+			cell.custom_minimum_size = _reel_cell_size
+			cell.size = _reel_cell_size
+			cell.position = Vector2(0.0, float(reel_row - 1) * cell_pitch)
+			cell.add_theme_font_size_override("font_size", clampi(roundi(cell_width * 0.31), 13, 27))
 
 
 func _make_panel() -> PanelContainer:
@@ -417,9 +450,9 @@ func _on_spin_pressed() -> void:
 
 func _animate_slot_spin() -> void:
 	# Tween interpolation updates every rendered frame while preserving the approved 0.6s spin.
-	const CELL_PITCH := 81.0
+	var cell_pitch := _reel_cell_pitch
 	const SPIN_DURATION := 0.6
-	var reel_length := CELL_PITCH * float(SpinEngine.BOARD_HEIGHT + 1)
+	var reel_length := cell_pitch * float(SpinEngine.BOARD_HEIGHT + 1)
 	var total_distance := reel_length * 5.0
 	var previous_wraps: Array = []
 	for x in range(SpinEngine.BOARD_WIDTH):
@@ -434,7 +467,7 @@ func _animate_slot_spin() -> void:
 			_set_reel_cell_gem(cell, gem_id)
 		previous_wraps.append(wraps_for_reel)
 	_reel_previous_wraps = previous_wraps
-	_reel_cell_pitch = CELL_PITCH
+	_reel_cell_pitch = cell_pitch
 	_reel_length = reel_length
 	var tween := create_tween()
 	# Fast pickup, sustained rotation, then a sharp but smooth landing.
@@ -445,7 +478,7 @@ func _animate_slot_spin() -> void:
 	for x in range(SpinEngine.BOARD_WIDTH):
 		for reel_row in range(SpinEngine.BOARD_HEIGHT + 1):
 			var cell: Button = _slot_reel_cells[x][reel_row]
-			cell.position.y = float(reel_row - 1) * CELL_PITCH
+			cell.position.y = float(reel_row - 1) * cell_pitch
 	_render_board()
 	var stop_tween := create_tween().set_parallel(true)
 	for cell in _board_cells:
