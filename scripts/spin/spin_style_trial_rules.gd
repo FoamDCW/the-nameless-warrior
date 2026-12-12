@@ -91,7 +91,7 @@ static func apply_enemy_attack(player_state: Dictionary, incoming_damage: int) -
 	var defense_value := maxi(0, int(next_player.get("trial_defense_value", 0))) if defense_active else 0
 	var damage_after_defense := maxi(0, raw_damage - defense_value)
 	var reflect_enabled := defense_active and bool(next_player.get("trial_defense_reflect_enabled", false))
-	var reflected_damage := roundi(float(raw_damage) * 0.5) if reflect_enabled else 0
+	var reflected_damage := roundi(float(raw_damage) * SpinStyleTrialConfig.DEFENSE_REFLECT_RATIO) if reflect_enabled else 0
 	var hp := maxi(0, int(next_player.get("hp", 100)))
 	var shield := maxi(0, int(next_player.get("shield", 0)))
 	var absorbed := mini(shield, damage_after_defense)
@@ -110,5 +110,5 @@ static func apply_enemy_attack(player_state: Dictionary, incoming_damage: int) -
 		"shield_absorbed": absorbed,
 		"hp_damage": hp_damage,
 		"reflected_damage": reflected_damage,
-		"reflection_ratio": 0.5 if reflect_enabled else 0.0,
+		"reflection_ratio": SpinStyleTrialConfig.DEFENSE_REFLECT_RATIO if reflect_enabled else 0.0,
 	}
