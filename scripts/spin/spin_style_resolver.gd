@@ -65,15 +65,26 @@ static func resolve_spin(
 
 	var current := _count_activated_gems(groups)
 	var next_stacks := stacks.duplicate(true)
-	var selected_has_effect := int(stacks[selected_style]) + int(current[selected_style]) > 0
+	var selected_stack_before_spin := int(stacks[selected_style])
+	var selected_capacity := int(capacities[selected_style])
+	var selected_accumulated := selected_stack_before_spin + int(current[selected_style])
+	var selected_has_effect := selected_accumulated > 0
+	var selected_was_full_before_spin := selected_stack_before_spin >= selected_capacity
+	var selected_becomes_full_this_spin := not selected_was_full_before_spin and selected_accumulated >= selected_capacity
+	var citrine_accumulated := int(stacks["citrine"]) + int(current["citrine"])
+	var has_enhance := citrine_accumulated > 0
 	var potion_armed := bool(state.get("potion_armed", false))
 	if potion_armed and selected_style != RECOVERY:
 		return {"ok": false, "error": "armed_potion_requires_recovery_style"}
+	# A Stack that reaches capacity during this SPIN is held full with Enhance
+	# for the following SPIN. It must not fire the ultimate in the same round.
+	var defer_for_next_spin := selected_becomes_full_this_spin and has_enhance
+	var ultimate_triggered := selected_was_full_before_spin and has_enhance and selected_has_effect
 	# Recovery's potion is the base effect; Emerald Stack only enhances it.
-	# Citrine is banked independently: it is spent only when the currently
-	# selected style has a usable effect. Keeping the same style selected is enough;
-	# no style change is needed to activate a previously filled Enhance gauge.
-	var effect_usable := (selected_style == RECOVERY and potion_armed) or (selected_style != RECOVERY and selected_has_effect)
+	# Enhance works with any usable partial Stack. A full Stack that was already
+	# full at SPIN start upgrades that activation to the style's ultimate.
+	var base_effect_usable := (selected_style == RECOVERY and potion_armed) or (selected_style != RECOVERY and selected_has_effect)
+	var effect_usable := base_effect_usable and not defer_for_next_spin
 	var consumed_style_units := 0
 	var consumed_citrine_units := 0
 
@@ -87,7 +98,8 @@ static func resolve_spin(
 			consumed_citrine_units = mini(accumulated, cap)
 			next_stacks[stack_id] = 0
 		else:
-			# Non-selected gauges persist; overflow is discarded at their configured cap.
+			# Preserve a newly completed Stack and its Enhance for the next SPIN.
+			# All other non-selected gauges persist; overflow is discarded at cap.
 			next_stacks[stack_id] = mini(accumulated, cap)
 
 	var next_state := state.duplicate(true)
@@ -101,6 +113,8 @@ static func resolve_spin(
 		"state": next_state,
 		"selected_style": selected_style,
 		"effect_usable": effect_usable,
+		"enhance_deferred": defer_for_next_spin,
+		"ultimate_triggered": ultimate_triggered,
 		"style_units_consumed": consumed_style_units,
 		"citrine_units_consumed": consumed_citrine_units,
 		"potion_used": potion_armed,
