@@ -8,7 +8,6 @@ enum GemColor {
 	SAPPHIRE = 1,
 	EMERALD = 2,
 	CITRINE = 3,
-	AMETHYST = 4,
 }
 
 const BOARD_WIDTH: int = 6
@@ -26,7 +25,7 @@ static func is_valid_board(board: Array) -> bool:
 		if not row is Array or row.size() != BOARD_WIDTH:
 			return false
 		for value in row:
-			if not (value is int) or value < GemColor.EMPTY or value > GemColor.AMETHYST:
+			if not (value is int) or value < GemColor.EMPTY or value > GemColor.CITRINE:
 				return false
 	return true
 
@@ -127,7 +126,7 @@ static func calculate_damage(groups: Array[Dictionary], cascade_index: int, citr
 		var size: int = int(group.get("size", 0))
 		if size < EFFECT_MATCH:
 			continue
-		if color == GemColor.RUBY or color == GemColor.AMETHYST:
+		if color == GemColor.RUBY:
 			raw_damage += size * BASE_DAMAGE_PER_GEM
 
 	var damage: float = float(raw_damage) * cascade_damage_multiplier(cascade_index)
