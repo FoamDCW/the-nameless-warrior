@@ -125,5 +125,42 @@ func _run() -> void:
 	assert(next_attack_spin.style_units_consumed == 4 and next_attack_spin.citrine_units_consumed == 8, "Stored full Enhance automatically boosts the next usable Attack SPIN")
 	assert(next_attack_spin.state.stacks.citrine == 0, "Enhance resets only after it has been applied to a usable style")
 
+	# Enhance boosts a partial selected Stack immediately; it does not wait for full capacity.
+	var partial_enhance_state := SpinStyleResolver.create_state()
+	partial_enhance_state.stacks.attack = 4
+	partial_enhance_state.stacks.citrine = 3
+	var partial_enhance := SpinStyleResolver.resolve_spin([], SpinStyleResolver.ATTACK, partial_enhance_state, capacities)
+	assert(partial_enhance.effect_usable and not partial_enhance.ultimate_triggered, "Enhance boosts a non-full selected Stack immediately")
+	assert(partial_enhance.style_units_consumed == 4 and partial_enhance.citrine_units_consumed == 3, "Normal Enhance consumes the available partial Stack and Enhance")
+	assert(partial_enhance.state.stacks.attack == 0 and partial_enhance.state.stacks.citrine == 0, "Normal Enhance clears only the applied gauges")
+
+	# If this SPIN fills the selected Stack, keep both full Stack and Enhance for next SPIN.
+	var fills_this_spin := SpinStyleResolver.create_state()
+	fills_this_spin.stacks.attack = 8
+	fills_this_spin.stacks.citrine = 3
+	var newly_full := SpinStyleResolver.resolve_spin(
+		[_group(SpinEngine.GemColor.RUBY, 4)],
+		SpinStyleResolver.ATTACK,
+		fills_this_spin,
+		capacities
+	)
+	assert(newly_full.enhance_deferred and not newly_full.ultimate_triggered, "A Stack that becomes full during this SPIN defers Enhance and ultimate")
+	assert(newly_full.state.stacks.attack == 12 and newly_full.state.stacks.citrine == 3, "Newly full Stack and Enhance remain banked until next SPIN")
+	var next_full_spin := SpinStyleResolver.resolve_spin(
+		[],
+		SpinStyleResolver.ATTACK,
+		newly_full.state,
+		capacities
+	)
+	assert(next_full_spin.ultimate_triggered and next_full_spin.effect_usable, "A Stack already full at the start of the next SPIN triggers the ultimate with Enhance")
+	assert(next_full_spin.style_units_consumed == 12 and next_full_spin.citrine_units_consumed == 3, "Ultimate activation consumes the full selected Stack and stored Enhance")
+	assert(next_full_spin.state.stacks.attack == 0 and next_full_spin.state.stacks.citrine == 0, "Ultimate activation clears both consumed gauges")
+
+	# A full Stack without Enhance remains a normal full-Stack activation.
+	var full_without_enhance := SpinStyleResolver.create_state()
+	full_without_enhance.stacks.attack = 12
+	var regular_full := SpinStyleResolver.resolve_spin([], SpinStyleResolver.ATTACK, full_without_enhance, capacities)
+	assert(regular_full.effect_usable and not regular_full.ultimate_triggered, "A full Stack alone does not trigger the ultimate")
+
 	print("SPIN_STYLE_RESOLVER_TESTS_PASSED")
 	quit(0)
