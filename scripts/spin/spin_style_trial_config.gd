@@ -10,6 +10,7 @@ const STACK_CAPACITIES := {
 	"citrine": 10,
 }
 
+const PLAYER_BASE_DEFENSE := 10 # Temporary prototype stat, matching the user's 18 vs 10 example.
 const ATTACK_DAMAGE_PER_UNIT := 10.0
 const DEFENSE_REFLECT_RATIO := 0.50
 const POTION_BASE_RECOVERY_RATIO := 0.30
