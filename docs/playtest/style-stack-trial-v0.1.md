@@ -41,7 +41,7 @@ This configuration exists solely to make Attack / Defense / Recovery and all fou
 - Overflow is discarded at the configured capacity.
 - A potion is armed before SPIN, only while Recovery is selected; max five per encounter and one per SPIN.
 - Recovery without a potion does not heal and does not consume Recovery/Citrine Stack.
-- Defense reduction applies to the next enemy attack only.
+- When Defense is selected and the current SPIN finds no Sapphire match, the enemy attack deals full damage; the saved Defense Stack remains banked and other gem Stacks continue accumulating.\n- When the current SPIN finds Sapphire, activate the character's flat Defense stat for the next enemy hit: incoming damage 18 against Defense 10 becomes 8 damage.\n- Spending Defense Stack also reflects 50% of the enemy's raw incoming attack back to the enemy. The resolver reports this as `reflected_damage` for the encounter to apply.\n- Defense mitigation and reflection each apply to one enemy attack only.
 
 ## Promotion gate
 
