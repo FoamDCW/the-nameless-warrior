@@ -21,7 +21,8 @@ func _run() -> void:
 	var original_cell_width := screen._reel_cell_size.x
 	screen._apply_responsive_layout(360.0)
 	assert(screen._reel_cell_size.x < original_cell_width, "Narrow phones must scale reel columns down")
-	assert(screen._reel_cell_size.x * 6.0 + 20.0 <= 336.1, "Six columns and their gaps must fit a 360px viewport")	screen._apply_responsive_layout(720.0)
+	assert(screen._reel_cell_size.x * 6.0 + 20.0 <= 336.1, "Six columns and their gaps must fit a 360px viewport")
+	screen._apply_responsive_layout(720.0)
 	assert(is_equal_approx(screen._reel_cell_size.x, 88.0), "Standard-width phones should retain the original readable gem size")
 	screen._spawn_gem_burst(screen._board_cells[0], SpinEngine.GemColor.RUBY, 5)
 	assert(screen._effects_layer.get_child_count() >= 9, "A large match must create a ring and a burst of gem particles")
