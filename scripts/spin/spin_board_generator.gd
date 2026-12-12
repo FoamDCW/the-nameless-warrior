@@ -39,9 +39,9 @@ static func _fill_balanced_board(board: Array, remaining: Array[int], index: int
 		candidates[i] = candidates[swap_index]
 		candidates[swap_index] = temp
 
-	# C-style distribution: favor a color that touches one existing matching
-	# neighbor, forming pairs / small clusters without completing a line of 3.
-	var priority_groups: Array = [[], [], []]
+	# C-style distribution: gently weight colors that touch an existing
+	# matching neighbor. Weighted ordering still leaves room for randomness.
+	var weighted_candidates: Array[int] = []
 	for color in candidates:
 		if remaining[color] <= 0:
 			continue
@@ -54,15 +54,26 @@ static func _fill_balanced_board(board: Array, remaining: Array[int], index: int
 			neighbors += 1
 		if y > 0 and board[y - 1][x] == color:
 			neighbors += 1
-		priority_groups[neighbors].append(color)
+		var weight := 1 + neighbors
+		for _ticket in range(weight):
+			weighted_candidates.append(color)
 
-	for priority in range(2, -1, -1):
-		for color in priority_groups[priority]:
-			board[y][x] = color
-			remaining[color] -= 1
-			if _fill_balanced_board(board, remaining, index + 1, rng):
-				return true
-			remaining[color] += 1
-			board[y][x] = SpinEngine.GemColor.EMPTY
+	for i in range(weighted_candidates.size() - 1, 0, -1):
+		var swap_index := rng.randi_range(0, i)
+		var temp: int = weighted_candidates[i]
+		weighted_candidates[i] = weighted_candidates[swap_index]
+		weighted_candidates[swap_index] = temp
+
+	var tried: Dictionary = {}
+	for color in weighted_candidates:
+		if tried.has(color):
+			continue
+		tried[color] = true
+		board[y][x] = color
+		remaining[color] -= 1
+		if _fill_balanced_board(board, remaining, index + 1, rng):
+			return true
+		remaining[color] += 1
+		board[y][x] = SpinEngine.GemColor.EMPTY
 
 	return false
