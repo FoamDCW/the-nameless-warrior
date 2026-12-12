@@ -27,17 +27,15 @@ static func resolve_cascade_step(
 	var sapphire_activated: bool = SpinEngine.has_effect_group(groups, SpinEngine.GemColor.SAPPHIRE)
 
 	var ruby_gems: int = _count_effect_gems(groups, SpinEngine.GemColor.RUBY)
-	var amethyst_gems: int = _count_effect_gems(groups, SpinEngine.GemColor.AMETHYST)
 	var emerald_gems: int = _count_effect_gems(groups, SpinEngine.GemColor.EMERALD)
 
 	var cascade_multiplier: float = SpinEngine.cascade_damage_multiplier(cascade_index)
 	var citrine_multiplier: float = 1.0 + SpinEngine.CITRINE_DAMAGE_BONUS if citrine_active else 1.0
 	var stance_damage_multiplier: float = SpinStanceResolver.damage_multiplier(selected_stance)
 	var physical_resistance: float = clampf(float(enemy_resistances.get("physical", 0.0)), 0.0, 1.0)
-	var magic_resistance: float = clampf(float(enemy_resistances.get("magic", 0.0)), 0.0, 1.0)
 	var physical_damage: int = roundi(float(ruby_gems * SpinEngine.BASE_DAMAGE_PER_GEM) * cascade_multiplier * citrine_multiplier * stance_damage_multiplier * (1.0 - physical_resistance))
-	var magic_damage: int = roundi(float(amethyst_gems * SpinEngine.BASE_DAMAGE_PER_GEM) * cascade_multiplier * citrine_multiplier * stance_damage_multiplier * (1.0 - magic_resistance))
-	var total_damage: int = physical_damage + magic_damage
+	var magic_damage: int = 0
+	var total_damage: int = physical_damage
 
 	var healing: int = roundi(float(emerald_gems * EMERALD_HEAL_PER_GEM) * SpinStanceResolver.healing_multiplier(selected_stance))
 	var hp_after_heal: int = mini(max_hp, hp + healing)
