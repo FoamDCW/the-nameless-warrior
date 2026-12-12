@@ -12,6 +12,7 @@ on:
       - phase-1/board-generation-stance
       - phase-2/gem-board-scroll-and-combat-balance
       - phase-3/enemy-encounter-foundation
+      - phase-4/app-document-parity
   workflow_dispatch:
 
 permissions:
