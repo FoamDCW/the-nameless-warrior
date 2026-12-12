@@ -1,7 +1,7 @@
 class_name SpinBoardGenerator
 extends RefCounted
-## Seeded 6x6 board creation. Each of the four gem types appears exactly nine times.
-## Generation also guarantees there is no automatic opening match.
+## Seeded 6x6 board creation. Each gem appears exactly nine times.
+## Nearby pairs / small clusters are favored, but opening matches are forbidden.
 
 static func generate(seed_value: int) -> Array:
 	var rng := RandomNumberGenerator.new()
@@ -13,7 +13,7 @@ static func generate(seed_value: int) -> Array:
 		row.fill(SpinEngine.GemColor.EMPTY)
 		board.append(row)
 
-	# A 6x6 board has 36 cells, so an exact four-way split is nine gems each.
+	# A 6x6 board has 36 cells: exactly nine of each of the four gem types.
 	var remaining: Array[int] = [9, 9, 9, 9]
 	var generated := _fill_balanced_board(board, remaining, 0, rng)
 	assert(generated, "A balanced board without an opening match must be generated")
@@ -32,13 +32,16 @@ static func _fill_balanced_board(board: Array, remaining: Array[int], index: int
 		SpinEngine.GemColor.EMERALD,
 		SpinEngine.GemColor.CITRINE,
 	]
-	# Seeded Fisher-Yates shuffle keeps boards reproducible for a given seed.
+	# Shuffle first so equal-priority colors remain seed-randomized.
 	for i in range(candidates.size() - 1, 0, -1):
 		var swap_index := rng.randi_range(0, i)
 		var temp: int = candidates[i]
 		candidates[i] = candidates[swap_index]
 		candidates[swap_index] = temp
 
+	# C-style distribution: favor a color that touches one existing matching
+	# neighbor, forming pairs / small clusters without completing a line of 3.
+	var priority_groups: Array = [[], [], []]
 	for color in candidates:
 		if remaining[color] <= 0:
 			continue
@@ -46,12 +49,20 @@ static func _fill_balanced_board(board: Array, remaining: Array[int], index: int
 			continue
 		if y >= 2 and board[y - 1][x] == color and board[y - 2][x] == color:
 			continue
+		var neighbors := 0
+		if x > 0 and board[y][x - 1] == color:
+			neighbors += 1
+		if y > 0 and board[y - 1][x] == color:
+			neighbors += 1
+		priority_groups[neighbors].append(color)
 
-		board[y][x] = color
-		remaining[color] -= 1
-		if _fill_balanced_board(board, remaining, index + 1, rng):
-			return true
-		remaining[color] += 1
-		board[y][x] = SpinEngine.GemColor.EMPTY
+	for priority in range(2, -1, -1):
+		for color in priority_groups[priority]:
+			board[y][x] = color
+			remaining[color] -= 1
+			if _fill_balanced_board(board, remaining, index + 1, rng):
+				return true
+			remaining[color] += 1
+			board[y][x] = SpinEngine.GemColor.EMPTY
 
 	return false
