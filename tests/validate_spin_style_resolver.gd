@@ -102,5 +102,28 @@ func _run() -> void:
 	)
 	assert(match_three.current_gem_units.recovery == 0, "Match 3 does not fill a style gauge")
 
+
+	# A full Enhance Stack waits for the selected style; the player does not need
+	# to switch away and back. The next matching Attack SPIN consumes it automatically.
+	var waiting_enhance_state := SpinStyleResolver.create_state()
+	var enhance_full := SpinStyleResolver.resolve_spin(
+		[_group(SpinEngine.GemColor.CITRINE, 8)],
+		SpinStyleResolver.ATTACK,
+		waiting_enhance_state,
+		capacities
+	)
+	assert(enhance_full.ok and enhance_full.state.stacks.citrine == 8, "Full Enhance Stack is banked while the selected style has no Stack to enhance")
+	assert(enhance_full.state.stacks.attack == 0, "Filling Enhance alone does not create an Attack effect")
+	var next_attack_spin := SpinStyleResolver.resolve_spin(
+		[_group(SpinEngine.GemColor.RUBY, 4)],
+		SpinStyleResolver.ATTACK,
+		enhance_full.state,
+		capacities
+	)
+	assert(next_attack_spin.ok and next_attack_spin.selected_style == SpinStyleResolver.ATTACK, "The next SPIN uses the already-selected style without requiring a style switch")
+	assert(next_attack_spin.effect_usable, "The next matching style Stack makes the stored Enhance usable")
+	assert(next_attack_spin.style_units_consumed == 4 and next_attack_spin.citrine_units_consumed == 8, "Stored full Enhance automatically boosts the next usable Attack SPIN")
+	assert(next_attack_spin.state.stacks.citrine == 0, "Enhance resets only after it has been applied to a usable style")
+
 	print("SPIN_STYLE_RESOLVER_TESTS_PASSED")
 	quit(0)
