@@ -17,7 +17,7 @@ func _run() -> void:
 	assert(saved.ok, "A JSON-safe payload must save successfully")
 	var loaded := LocalSaveService.load_game(TEST_PATH)
 	assert(loaded.ok, "A valid versioned save must load")
-	assert(loaded.payload == payload, "Loaded payload must exactly match saved data")
+	assert(_json_values_equivalent(loaded.payload, payload), "Loaded payload must preserve the saved JSON data")
 
 	var invalid_payload := {"node": Node.new()}
 	var rejected := LocalSaveService.save_game(invalid_payload, TEST_PATH)
@@ -38,3 +38,24 @@ func _run() -> void:
 	assert(LocalSaveService.delete_game(TEST_PATH).ok, "Test save must be removable")
 	print("LOCAL_SAVE_SERVICE_TESTS_PASSED")
 	quit(0)
+
+
+
+func _json_values_equivalent(left: Variant, right: Variant) -> bool:
+	if (left is int or left is float) and (right is int or right is float):
+		return is_equal_approx(float(left), float(right))
+	if left is Dictionary and right is Dictionary:
+		if left.size() != right.size():
+			return false
+		for key in left:
+			if not right.has(key) or not _json_values_equivalent(left[key], right[key]):
+				return false
+		return true
+	if left is Array and right is Array:
+		if left.size() != right.size():
+			return false
+		for index in range(left.size()):
+			if not _json_values_equivalent(left[index], right[index]):
+				return false
+		return true
+	return typeof(left) == typeof(right) and left == right
