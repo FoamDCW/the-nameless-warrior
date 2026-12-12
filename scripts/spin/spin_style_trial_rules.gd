@@ -34,7 +34,8 @@ static func resolve(
 	)
 	var damage := 0
 	var healing := 0
-	var defense_reduction := 0.0
+	var defense_value := 0
+	var defense_reflect_enabled := false
 	var ultimate_triggered := bool(stack_result.get("ultimate_triggered", false))
 
 	if bool(stack_result.effect_usable):
@@ -46,12 +47,15 @@ static func resolve(
 					* (1.0 + citrine_bonus)
 				)
 			SpinStyleResolver.DEFENSE:
-				defense_reduction = minf(
-					SpinStyleTrialConfig.DEFENSE_REDUCTION_CAP,
-					float(style_units) * SpinStyleTrialConfig.DEFENSE_REDUCTION_PER_UNIT
-					+ citrine_bonus
-				)
-				next_player["trial_defense_reduction"] = defense_reduction
+				# Defense is a flat character stat. A successful Sapphire match
+				# arms it for the next enemy hit; spending Defense Stack also
+				# enables a 50% counter-reflection of that hit.
+				var base_defense := maxi(0, int(next_player.get("defense", 0)))
+				defense_value = roundi(float(base_defense) * (1.0 + citrine_bonus))
+				defense_reflect_enabled = style_units > 0
+				next_player["trial_defense_active"] = true
+				next_player["trial_defense_value"] = defense_value
+				next_player["trial_defense_reflect_enabled"] = defense_reflect_enabled
 			SpinStyleResolver.RECOVERY:
 				if bool(stack_result.potion_used):
 					var recovery_ratio := (
@@ -69,7 +73,8 @@ static func resolve(
 		"selected_style": selected_style,
 		"damage": damage,
 		"healing": healing,
-		"defense_reduction": defense_reduction,
+		"defense_value": defense_value,
+		"defense_reflect_enabled": defense_reflect_enabled,
 		"effect_usable": bool(stack_result.effect_usable),
 		"enhance_deferred": bool(stack_result.get("enhance_deferred", false)),
 		"ultimate_triggered": ultimate_triggered,
@@ -82,19 +87,28 @@ static func resolve(
 static func apply_enemy_attack(player_state: Dictionary, incoming_damage: int) -> Dictionary:
 	var next_player := player_state.duplicate(true)
 	var raw_damage := maxi(0, incoming_damage)
-	var reduction := clampf(float(next_player.get("trial_defense_reduction", 0.0)), 0.0, SpinStyleTrialConfig.DEFENSE_REDUCTION_CAP)
-	var reduced_damage := roundi(float(raw_damage) * (1.0 - reduction))
+	var defense_active := bool(next_player.get("trial_defense_active", false))
+	var defense_value := maxi(0, int(next_player.get("trial_defense_value", 0))) if defense_active else 0
+	var damage_after_defense := maxi(0, raw_damage - defense_value)
+	var reflect_enabled := defense_active and bool(next_player.get("trial_defense_reflect_enabled", false))
+	var reflected_damage := roundi(float(raw_damage) * 0.5) if reflect_enabled else 0
 	var hp := maxi(0, int(next_player.get("hp", 100)))
 	var shield := maxi(0, int(next_player.get("shield", 0)))
-	var absorbed := mini(shield, reduced_damage)
-	var hp_damage := mini(hp, reduced_damage - absorbed)
+	var absorbed := mini(shield, damage_after_defense)
+	var hp_damage := mini(hp, damage_after_defense - absorbed)
 	next_player["shield"] = shield - absorbed
 	next_player["hp"] = hp - hp_damage
-	next_player["trial_defense_reduction"] = 0.0
+	# Defense is valid for one enemy hit only, whether or not it fully blocks it.
+	next_player["trial_defense_active"] = false
+	next_player["trial_defense_value"] = 0
+	next_player["trial_defense_reflect_enabled"] = false
 	return {
 		"player_state": next_player,
 		"incoming_damage": raw_damage,
+		"damage_after_defense": damage_after_defense,
+		"defense_value": defense_value,
 		"shield_absorbed": absorbed,
 		"hp_damage": hp_damage,
-		"damage_reduction": reduction,
+		"reflected_damage": reflected_damage,
+		"reflection_ratio": 0.5 if reflect_enabled else 0.0,
 	}
