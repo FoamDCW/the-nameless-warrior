@@ -13,6 +13,7 @@ func _run() -> void:
 	await process_frame
 
 	assert(screen._board_cells.size() == 36, "The UI must display exactly 36 visible gem cells")
+	assert(screen.GEM_SYMBOLS.size() == 4 and screen.GEM_COLORS.size() == 4, "The board must display exactly four gem types")
 	assert(screen._slot_reel_cells.size() == 6, "The board must contain six simultaneous slot reels")
 	assert(screen._slot_reel_symbol_ids.size() == 6, "Each reel must keep a stable symbol strip while spinning")
 	assert(screen._effects_layer != null, "Match bursts must render on a viewport-level effects layer")
