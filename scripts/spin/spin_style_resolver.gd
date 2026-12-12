@@ -104,9 +104,9 @@ static func resolve_spin(
 
 	var next_state := state.duplicate(true)
 	next_state["stacks"] = next_stacks
-	next_state["potion_armed"] = false
-	if selected_style == RECOVERY and potion_armed:
-		next_state["potion_armed"] = false
+	# A deferred Recovery ultimate keeps its already-reserved potion armed for
+	# the next SPIN instead of consuming the potion during the waiting round.
+	next_state["potion_armed"] = potion_armed if defer_for_next_spin else false
 
 	return {
 		"ok": true,
@@ -117,7 +117,7 @@ static func resolve_spin(
 		"ultimate_triggered": ultimate_triggered,
 		"style_units_consumed": consumed_style_units,
 		"citrine_units_consumed": consumed_citrine_units,
-		"potion_used": potion_armed,
+		"potion_used": potion_armed and not defer_for_next_spin,
 		"potion_recovery_units": consumed_style_units if selected_style == RECOVERY and potion_armed else 0,
 		"current_gem_units": current,
 	}
