@@ -18,6 +18,12 @@ This configuration exists solely to make Attack / Defense / Recovery and all fou
 | Citrine bonus per consumed Citrine unit | 2% |
 | Citrine bonus cap | 30% |
 
+## Board distribution
+
+- The 6×6 board contains exactly 9 Ruby, 9 Sapphire, 9 Emerald, and 9 Citrine gems per generated board.
+- Distribution is exact, not merely a 25% random probability per gem type.
+- The seeded generator preserves reproducibility and still prevents automatic opening matches.
+
 ## Implemented playtest behavior
 
 - Ruby is the only Attack gem and contributes to Attack Stack.
