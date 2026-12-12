@@ -28,7 +28,7 @@ func _run() -> void:
 	state = result.state
 
 	result = SpinStyleResolver.resolve_spin(
-		[_group(SpinEngine.GemColor.AMETHYST, 4), _group(SpinEngine.GemColor.CITRINE, 4)],
+		[_group(SpinEngine.GemColor.RUBY, 4), _group(SpinEngine.GemColor.CITRINE, 4)],
 		SpinStyleResolver.ATTACK,
 		state,
 		capacities
@@ -80,14 +80,14 @@ func _run() -> void:
 
 	var overflow_state := SpinStyleResolver.create_state()
 	result = SpinStyleResolver.resolve_spin(
-		[_group(SpinEngine.GemColor.RUBY, 6), _group(SpinEngine.GemColor.AMETHYST, 6)],
+		[_group(SpinEngine.GemColor.RUBY, 6)],
 		SpinStyleResolver.DEFENSE,
 		overflow_state,
 		capacities
 	)
 	assert(result.state.stacks.attack == 12, "Unselected gauge stores only up to its configured finite capacity")
 	result = SpinStyleResolver.resolve_spin(
-		[_group(SpinEngine.GemColor.RUBY, 6), _group(SpinEngine.GemColor.AMETHYST, 6)],
+		[_group(SpinEngine.GemColor.RUBY, 6)],
 		SpinStyleResolver.DEFENSE,
 		result.state,
 		capacities
