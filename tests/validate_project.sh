@@ -36,6 +36,8 @@ require_text project.godot 'SaveService="*res://scripts/services/local_save_serv
 require_text export_presets.cfg 'platform="Android"'
 require_text export_presets.cfg 'architectures/arm64-v8a=true'
 require_text export_presets.cfg 'screen/orientation=1'
+require_text export_presets.cfg 'screen/immersive_mode=true'
+require_text scripts/spin/spin_game_screen.gd 'func _apply_responsive_layout'
 
 echo "Checking approved Spin game authority..."
 require_text README.md "Approved design: [GDD v1.2]"
