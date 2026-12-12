@@ -70,6 +70,9 @@ static func resolve_spin(
 	if potion_armed and selected_style != RECOVERY:
 		return {"ok": false, "error": "armed_potion_requires_recovery_style"}
 	# Recovery's potion is the base effect; Emerald Stack only enhances it.
+	# Citrine is banked independently: it is spent only when the currently
+	# selected style has a usable effect. Keeping the same style selected is enough;
+	# no style change is needed to activate a previously filled Enhance gauge.
 	var effect_usable := (selected_style == RECOVERY and potion_armed) or (selected_style != RECOVERY and selected_has_effect)
 	var consumed_style_units := 0
 	var consumed_citrine_units := 0
