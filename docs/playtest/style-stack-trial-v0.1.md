@@ -33,3 +33,7 @@ This configuration exists solely to make Attack / Defense / Recovery and all fou
 ## Promotion gate
 
 Do not copy these values into the approved GDD or final balance data until the user has tested the APK and explicitly accepts the results. Record feedback on: perceived Attack value, Defense survivability, potion usefulness, Stack pacing, Citrine impact, and whether any style feels mandatory or weak.
+
+
+## Build status
+The branch is configured to run the Android Debug APK workflow on every push. Treat CI success as code/build validation only; on-device playtesting is still required before promotion.
