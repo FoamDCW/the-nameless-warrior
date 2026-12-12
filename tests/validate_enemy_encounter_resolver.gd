@@ -74,6 +74,12 @@ func _run() -> void:
 	assert(not finished.enemy_advanced, "A surviving enemy is not replaced")
 	assert(EnemyEncounterResolver.get_active_enemy(state).id == "guardian", "The current enemy remains active")
 
+	var counter_hit := EnemyEncounterResolver.apply_counter_damage(state, 25)
+	assert(counter_hit.ok and counter_hit.damage_applied == 25, "Reflected damage is applied to the active enemy outside the cascade")
+	assert(counter_hit.active_enemy.hp == 125, "Counter-damage updates the active enemy's HP")
+	state = counter_hit.state
+
+
 	var boss_state_result := EnemyEncounterResolver.create_encounter([
 		_enemy("boss", 1000, "heavy_attacker", true)
 	])
