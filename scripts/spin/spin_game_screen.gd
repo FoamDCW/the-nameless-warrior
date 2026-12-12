@@ -71,6 +71,7 @@ func _ready() -> void:
 		"sapphire_guard": false,
 		"stance_guard": false,
 		"citrine_active": false,
+		"defense": SpinStyleTrialConfig.PLAYER_BASE_DEFENSE,
 	}
 	_reset_encounter_state()
 	_style_state = SpinStyleTrialRules.create_state()
@@ -413,11 +414,23 @@ func _on_spin_pressed() -> void:
 			var next_enemy: Dictionary = cascade_finished.get("active_enemy", {})
 			_enemy_hp = int(next_enemy.get("hp", 0))
 			_enemy_max_hp = int(next_enemy.get("max_hp", STARTING_ENEMY_HP))
-	var attack_summary := {"incoming_damage": 0, "shield_absorbed": 0, "hp_damage": 0}
+	var attack_summary := {"incoming_damage": 0, "shield_absorbed": 0, "hp_damage": 0, "reflected_damage": 0}
 	if EnemyEncounterResolver.can_enemy_retaliate(_encounter_state):
-		# The enemy retaliates after every spin; matching no longer grants a risk-free turn.
+		# The enemy retaliates after every spin; a successful Defense match can
+		# reduce this hit and reflect half of it back after the enemy attacks.
 		attack_summary = SpinStyleTrialRules.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
 		_player_state = attack_summary.player_state
+		var reflected_damage := int(attack_summary.get("reflected_damage", 0))
+		if reflected_damage > 0:
+			var counter_hit := EnemyEncounterResolver.apply_counter_damage(_encounter_state, reflected_damage)
+			if bool(counter_hit.get("ok", false)):
+				_encounter_state = counter_hit.state
+				if bool(counter_hit.get("encounter_complete", false)):
+					_enemy_hp = 0
+				else:
+					var counter_target: Dictionary = counter_hit.get("active_enemy", {})
+					_enemy_hp = int(counter_target.get("hp", 0))
+					_enemy_max_hp = int(counter_target.get("max_hp", STARTING_ENEMY_HP))
 
 	if initial_groups.is_empty():
 		_result_label.text = Localizer.get_text("result_no_match") % [
@@ -438,6 +451,8 @@ func _on_spin_pressed() -> void:
 			int(attack_summary.hp_damage)
 		]
 
+	if int(attack_summary.get("reflected_damage", 0)) > 0:
+		_result_label.text += "\n" + (Localizer.get_text("result_reflected") % [int(attack_summary.reflected_damage)])
 	if _enemy_hp <= 0:
 		_result_label.text += "\n" + Localizer.get_text("result_enemy_defeated")
 	if int(_player_state.hp) <= 0:
@@ -815,6 +830,7 @@ func _restart_encounter() -> void:
 		"sapphire_guard": false,
 		"stance_guard": false,
 		"citrine_active": false,
+		"defense": SpinStyleTrialConfig.PLAYER_BASE_DEFENSE,
 	}
 	_reset_encounter_state()
 	_is_spinning = false
