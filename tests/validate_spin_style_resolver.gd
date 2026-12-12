@@ -85,14 +85,14 @@ func _run() -> void:
 		overflow_state,
 		capacities
 	)
-	assert(result.state.stacks.attack == 12, "Unselected gauge stores only up to its configured finite capacity")
+	assert(result.state.stacks.attack == 6, "Unselected gauge stores the six activated Ruby units collected on this SPIN")
 	result = SpinStyleResolver.resolve_spin(
-		[_group(SpinEngine.GemColor.RUBY, 6)],
+		[_group(SpinEngine.GemColor.RUBY, 8)],
 		SpinStyleResolver.DEFENSE,
 		result.state,
 		capacities
 	)
-	assert(result.state.stacks.attack == 12, "Overflow beyond finite capacity is discarded")
+	assert(result.state.stacks.attack == 12, "Accumulation is capped at capacity and excess units are discarded")
 
 	var match_three := SpinStyleResolver.resolve_spin(
 		[_group(SpinEngine.GemColor.EMERALD, 3)],
