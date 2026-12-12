@@ -76,7 +76,7 @@ static func _apply_gravity_and_refill(board: Array, refill_values: Array, refill
 			if refill_index >= refill_values.size():
 				return -1
 			var color: int = int(refill_values[refill_index])
-			if color < SpinEngine.GemColor.RUBY or color > SpinEngine.GemColor.AMETHYST:
+			if color < SpinEngine.GemColor.RUBY or color > SpinEngine.GemColor.CITRINE:
 				return -1
 			board[write_y][x] = color
 			refill_index += 1
