@@ -6,7 +6,7 @@ A dark-fantasy, spin-based gem-combat game for Android.
 
 **Approved design: [GDD v1.2](docs/game-design/gdd-v1.2.md)**, including the later approved Attack / Defense / Recovery Stack amendment in Section 5.
 
-- Board: 6×6, five gem colors; matches require qualifying horizontal or vertical lines.
+- Board: 6×6, four gem colors; matches require qualifying horizontal or vertical lines.
 - Player action: choose Attack, Defense or Recovery, then press one primary SPIN action.
 - Resolution: only the selected style activates; unselected style gems are banked in their own Stack.
 - Recovery: potions are activated before SPIN, maximum five per encounter; Emerald enhances potion effectiveness and never heals directly.
@@ -67,4 +67,4 @@ Never commit passwords, signing keys, access tokens, keystores, credentials or l
 
 
 ## Current style/Stack playtest
-The visible SPIN screen now uses Attack / Defense / Recovery with four Stack gauges and pre-SPIN potion arming on the Phase 5 draft branch. Temporary values are isolated in `scripts/spin/spin_style_trial_config.gd` and documented in `docs/playtest/style-stack-trial-v0.1.md`; they are not final balance and must not be promoted without user approval.
+The visible SPIN screen now uses four gem types (Attack/Ruby, Defense/Sapphire, Recovery/Emerald, Enhance/Citrine), three selectable styles and four Stack gauges and pre-SPIN potion arming on the Phase 5 draft branch. Temporary values are isolated in `scripts/spin/spin_style_trial_config.gd` and documented in `docs/playtest/style-stack-trial-v0.1.md`; they are not final balance and must not be promoted without user approval.
