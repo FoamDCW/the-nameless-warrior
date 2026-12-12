@@ -47,6 +47,11 @@ require_text docs/game-design/gdd-v1.2.md "at most 5 potions per encounter"
 require_text scripts/spin/spin_style_resolver.gd "stack_capacity_not_configured"
 require_text scripts/spin/spin_style_trial_config.gd "TEMPORARY PLAYTEST VALUES ONLY"
 require_text scripts/spin/spin_game_screen.gd "StackGauges"
+require_text scripts/spin/spin_engine.gd "CITRINE = 3"
+require_text scripts/spin/spin_board_generator.gd "chosen = (x + y) % 4"
+if grep -Rni "AMETHYST" scripts/spin localization tests docs/game-design/gdd-v1.2.md docs/architecture/data-contracts.md; then
+  fail "Removed fifth gem type AMETHYST remains in active code, tests, or current design docs"
+fi
 require_text scripts/spin/spin_game_screen.gd "SpinStyleTrialRules.resolve"
 require_text docs/game-design/gdd-v1.2.md "Visible 6×6 board and one SPIN button."
 require_text docs/architecture/data-contracts.md "approved GDD v1.2"
