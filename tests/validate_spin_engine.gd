@@ -70,11 +70,13 @@ func _run() -> void:
 	for x in range(4):
 		board[0][x] = SpinEngine.GemColor.RUBY
 	for x in range(4):
-		board[2][x] = SpinEngine.GemColor.AMETHYST
+		board[2][x] = SpinEngine.GemColor.RUBY
 	groups = SpinEngine.find_groups(board)
 	assert(groups.size() == 2, "Disconnected qualifying lines remain separate groups")
-	assert(SpinEngine.calculate_damage(groups, 1) == 80, "Four Ruby and four Amethyst gems both deal damage")
+	assert(SpinEngine.calculate_damage(groups, 1) == 80, "Two Ruby matches both contribute to Attack")
 	assert(SpinEngine.calculate_damage(groups, 1, true) == 100, "Citrine adds 25 percent to damage not yet resolved")
+	board[4][0] = 4
+	assert(not SpinEngine.is_valid_board(board), "Removed fifth gem IDs must be rejected")
 
 	board = _empty_board()
 	for x in range(3):
