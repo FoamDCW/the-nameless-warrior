@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - phase-5/experimental-style-stack-playtest
   pull_request:
     branches:
       - main
