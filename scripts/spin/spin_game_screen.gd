@@ -25,6 +25,9 @@ var _reel_length: float = 567.0
 var _stance_buttons: Dictionary = {}
 var _stance_group := ButtonGroup.new()
 var _selected_stance: String = ""
+var _style_state: Dictionary = SpinStyleTrialRules.create_state()
+var _stack_labels: Dictionary = {}
+var _potion_button: Button
 var _player_state: Dictionary = {}
 var _enemy_hp: int = STARTING_ENEMY_HP
 var _enemy_max_hp: int = STARTING_ENEMY_HP
@@ -68,6 +71,7 @@ func _ready() -> void:
 		"citrine_active": false,
 	}
 	_reset_encounter_state()
+	_style_state = SpinStyleTrialRules.create_state()
 	_board = SpinBoardGenerator.generate(_rng.randi())
 	_build_ui()
 	Localizer.locale_changed.connect(_refresh_text)
@@ -180,7 +184,7 @@ func _build_ui() -> void:
 	var stance_row := HBoxContainer.new()
 	stance_row.add_theme_constant_override("separation", 6)
 	content.add_child(stance_row)
-	for stance in ["assault", "guard", "focus"]:
+	for stance in [SpinStyleResolver.ATTACK, SpinStyleResolver.DEFENSE, SpinStyleResolver.RECOVERY]:
 		var stance_button := Button.new()
 		stance_button.name = "Stance_" + stance
 		stance_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -191,6 +195,20 @@ func _build_ui() -> void:
 		stance_button.pressed.connect(_on_stance_pressed.bind(stance))
 		stance_row.add_child(stance_button)
 		_stance_buttons[stance] = stance_button
+
+	var stack_panel := VBoxContainer.new()
+	stack_panel.name = "StackGauges"
+	stack_panel.add_theme_constant_override("separation", 3)
+	content.add_child(stack_panel)
+	for stack_id in SpinStyleResolver.STACK_IDS:
+		var stack_label := _make_label("stack_" + stack_id, 13, Color("#d7c6a5"))
+		stack_panel.add_child(stack_label)
+		_stack_labels[stack_id] = stack_label
+	_potion_button = Button.new()
+	_potion_button.name = "PotionButton"
+	_potion_button.custom_minimum_size = Vector2(0, 46)
+	_potion_button.pressed.connect(_on_potion_pressed)
+	content.add_child(_potion_button)
 
 	_spin_button = Button.new()
 	_spin_button.name = "SpinButton"
@@ -307,10 +325,20 @@ func _on_spin_pressed() -> void:
 		return
 	_encounter_state = cascade_started.state
 
-	var player_state := SpinCombatResolver.prepare_spin(_player_state, _selected_stance)
-	var citrine_active := false
-	var total_damage := 0
-	var total_healing := 0
+	var all_spin_groups: Array[Dictionary] = []
+	for step in cascade_result.steps:
+		for group in step.groups:
+			all_spin_groups.append(group)
+	var trial_effect := SpinStyleTrialRules.resolve(all_spin_groups, _selected_stance, _style_state, _player_state)
+	if not bool(trial_effect.get("ok", false)):
+		_result_label.text = Localizer.get_text("spin_error")
+		_is_spinning = false
+		_refresh_ui_state()
+		return
+	_style_state = trial_effect.style_state
+	_player_state = trial_effect.player_state
+	var total_damage := int(trial_effect.damage)
+	var total_healing := int(trial_effect.healing)
 	var total_shield := 0
 	var total_groups := 0
 	var total_cleared := 0
@@ -325,29 +353,16 @@ func _on_spin_pressed() -> void:
 		_board = step.board_after
 		_render_board()
 		await _animate_cascade_drop()
-		var effect := SpinCombatResolver.resolve_cascade_step(
-			groups,
-			int(step.cascade_index),
-			player_state,
-			{},
-			citrine_active,
-			_selected_stance
-		)
-		player_state = effect.player_state
-		citrine_active = bool(effect.citrine_active)
-		total_healing += int(effect.healing)
-		total_shield += int(effect.shield_gained)
-		if _enemy_hp > 0:
-			var encounter_hit := EnemyEncounterResolver.apply_cascade_damage(_encounter_state, int(effect.total_damage))
-			if bool(encounter_hit.get("ok", false)):
-				_encounter_state = encounter_hit.state
-				var active_enemy := EnemyEncounterResolver.get_active_enemy(_encounter_state)
-				_enemy_hp = int(active_enemy.get("hp", 0))
-				total_damage += int(encounter_hit.get("damage_applied", 0))
+
 
 	_board = cascade_result.board
-	_player_state = player_state
-	_player_state["citrine_active"] = false
+	if _enemy_hp > 0 and total_damage > 0:
+		var encounter_hit := EnemyEncounterResolver.apply_cascade_damage(_encounter_state, total_damage)
+		if bool(encounter_hit.get("ok", false)):
+			_encounter_state = encounter_hit.state
+			var active_enemy := EnemyEncounterResolver.get_active_enemy(_encounter_state)
+			_enemy_hp = int(active_enemy.get("hp", 0))
+			total_damage = int(encounter_hit.get("damage_applied", 0))
 	var cascade_finished := EnemyEncounterResolver.finish_cascade(_encounter_state)
 	if bool(cascade_finished.get("ok", false)):
 		_encounter_state = cascade_finished.state
@@ -360,7 +375,8 @@ func _on_spin_pressed() -> void:
 	var attack_summary := {"incoming_damage": 0, "shield_absorbed": 0, "hp_damage": 0}
 	if EnemyEncounterResolver.can_enemy_retaliate(_encounter_state):
 		# The enemy retaliates after every spin; matching no longer grants a risk-free turn.
-		attack_summary = SpinCombatResolver.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
+		attack_summary = SpinStyleTrialRules.apply_enemy_attack(_player_state, PROVISIONAL_ENEMY_DAMAGE)
+		_player_state = attack_summary.player_state
 		_player_state = attack_summary.player_state
 
 	if initial_groups.is_empty():
@@ -651,6 +667,7 @@ func _update_hud() -> void:
 	_player_hp_bar.value = int(_player_state.hp)
 	_player_hp_label.text = Localizer.get_text("player_hp") % [int(_player_state.hp), STARTING_HP]
 	_shield_label.text = Localizer.get_text("shield_value") % [int(_player_state.shield)]
+	_refresh_stack_hud()
 	_enemy_name_label.text = Localizer.get_text("enemy_name")
 	_enemy_tell_label.text = Localizer.get_text("enemy_tell")
 	_title_label.text = Localizer.get_text("game_title")
@@ -670,6 +687,8 @@ func _refresh_ui_state() -> void:
 		button.add_theme_stylebox_override("pressed", stance_style)
 		button.add_theme_stylebox_override("hover", stance_style)
 	_spin_button.text = Localizer.get_text("spin_button")
+	_potion_button.disabled = _is_spinning or _selected_stance != SpinStyleResolver.RECOVERY or bool(_style_state.get("potion_armed", false)) or int(_style_state.get("potions_remaining", 0)) <= 0
+	_potion_button.text = Localizer.get_text("potion_button") % [int(_style_state.get("potions_remaining", 0))] + (" ✓" if bool(_style_state.get("potion_armed", false)) else "")
 	if _enemy_hp <= 0 or int(_player_state.hp) <= 0:
 		_restart_button.show()
 	else:
@@ -687,14 +706,32 @@ func _refresh_text(_locale: String = "") -> void:
 	_legend_label.text = Localizer.get_text("board_legend")
 	_spin_button.text = Localizer.get_text("spin_button")
 	_restart_button.text = Localizer.get_text("restart_button")
-	_stance_buttons["assault"].text = Localizer.get_text("stance_assault")
-	_stance_buttons["guard"].text = Localizer.get_text("stance_guard")
-	_stance_buttons["focus"].text = Localizer.get_text("stance_focus")
+	_stance_buttons[SpinStyleResolver.ATTACK].text = Localizer.get_text("style_attack")
+	_stance_buttons[SpinStyleResolver.DEFENSE].text = Localizer.get_text("style_defense")
+	_stance_buttons[SpinStyleResolver.RECOVERY].text = Localizer.get_text("style_recovery")
+	_potion_button.text = Localizer.get_text("potion_button") % [int(_style_state.get("potions_remaining", 0))]
 	_language_buttons["en"].text = Localizer.get_text("language_english")
 	_language_buttons["th"].text = Localizer.get_text("language_thai")
 	_update_hud()
 	_refresh_ui_state()
 
+
+func _on_potion_pressed() -> void:
+	if _is_spinning or _selected_stance != SpinStyleResolver.RECOVERY:
+		return
+	var armed := SpinStyleTrialRules.arm_potion(_style_state, _selected_stance)
+	if bool(armed.get("ok", false)):
+		_style_state = armed.state
+		_refresh_ui_state()
+		_refresh_stack_hud()
+
+func _refresh_stack_hud() -> void:
+	if _stack_labels.is_empty():
+		return
+	var stacks: Dictionary = _style_state.get("stacks", {})
+	for stack_id in SpinStyleResolver.STACK_IDS:
+		var capacity := int(SpinStyleTrialConfig.STACK_CAPACITIES[stack_id])
+		_stack_labels[stack_id].text = Localizer.get_text("stack_" + stack_id) % [int(stacks.get(stack_id, 0)), capacity]
 
 func _set_locale(locale: String) -> void:
 	Localizer.set_locale(locale)
@@ -739,6 +776,7 @@ func _restart_encounter() -> void:
 	_is_spinning = false
 	_spin_count = 0
 	_selected_stance = ""
+	_style_state = SpinStyleTrialRules.create_state()
 	for button in _stance_buttons.values():
 		button.button_pressed = false
 	_rng.randomize()
