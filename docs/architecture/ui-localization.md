@@ -28,6 +28,14 @@ The startup screen and runtime English/Thai switching are application foundation
 
 Use a dark charcoal/plum base, restrained warm-gold emphasis, readable contrast, scalable portrait containers and touch targets. Board and gem readability take priority over decorative effects.
 
+## Android display and responsive layout
+
+- Android export uses `screen/immersive_mode=true` to hide system bars and present the game edge-to-edge in portrait orientation.
+- The six-reel gem board calculates each reel's width from the current viewport width, preserving all six columns and their gaps on narrow phones while retaining the original 88px cell width when space allows.
+- Cell height, reel pitch, scrolling distance and symbol font size follow the calculated cell width; viewport resize events recalculate the layout.
+- Vertical content remains inside a full-viewport `ScrollContainer`, so shorter screens can scroll without clipping the SPIN and stance controls.
+- Automated screen tests exercise both a 360px-wide viewport and the standard 720px reference width.
+
 ## Validation
 
 `tests/validate_ui_localization.sh` checks required resources, matching English/Thai key sets, bundled Thai glyph coverage and headless startup markers.
