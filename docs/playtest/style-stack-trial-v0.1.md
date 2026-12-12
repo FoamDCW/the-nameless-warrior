@@ -18,11 +18,12 @@ This configuration exists solely to make Attack / Defense / Recovery and all fou
 | Citrine bonus per consumed Citrine unit | 2% |
 | Citrine bonus cap | 30% |
 
-## Board distribution
+## Board distribution — C-style small clusters
 
-- The 6×6 board contains exactly 9 Ruby, 9 Sapphire, 9 Emerald, and 9 Citrine gems per generated board.
-- Distribution is exact, not merely a 25% random probability per gem type.
-- The seeded generator preserves reproducibility and still prevents automatic opening matches.
+- Every generated 6×6 board contains exactly 9 Ruby, 9 Sapphire, 9 Emerald, and 9 Citrine gems.
+- The generator gently favors placing a gem beside one of the same type, creating nearby pairs and small clusters while retaining randomized positions.
+- Straight matches of three or more are still forbidden on the initial board; the player must SPIN to create matches.
+- The seeded generator remains reproducible. Automated tests check exact counts, absence of opening matches, and a minimum amount of adjacency across 100 seeds.
 
 ## Implemented playtest behavior
 
