@@ -1,13 +1,12 @@
 extends Control
 ## First playable Spin screen. UI relays intent to the deterministic rules layer.
 
-const GEM_SYMBOLS := ["R", "S", "E", "C", "A"]
+const GEM_SYMBOLS := ["R", "S", "E", "C"]
 const GEM_COLORS := [
 	Color("#a93643"),
 	Color("#347eae"),
 	Color("#3b9567"),
 	Color("#c49a3d"),
-	Color("#8053a5"),
 ]
 const STARTING_HP := 100
 const STARTING_ENEMY_HP := 240
@@ -485,7 +484,7 @@ func _generate_spin_result_board() -> Array:
 	for _y in range(SpinEngine.BOARD_HEIGHT):
 		var row: Array[int] = []
 		for _x in range(SpinEngine.BOARD_WIDTH):
-			row.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST))
+			row.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.CITRINE))
 		result.append(row)
 	return result
 
@@ -648,7 +647,7 @@ func _animate_cascade_drop() -> void:
 func _make_refill_values(count: int) -> Array[int]:
 	var values: Array[int] = []
 	for _index in range(count):
-		values.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST))
+		values.append(_rng.randi_range(SpinEngine.GemColor.RUBY, SpinEngine.GemColor.CITRINE))
 	return values
 
 
