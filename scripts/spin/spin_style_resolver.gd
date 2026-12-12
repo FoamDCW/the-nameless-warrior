@@ -119,7 +119,7 @@ static func _count_activated_gems(groups: Array[Dictionary]) -> Dictionary:
 			continue
 		var color := int(group.get("color", SpinEngine.GemColor.EMPTY))
 		match color:
-			SpinEngine.GemColor.RUBY, SpinEngine.GemColor.AMETHYST:
+			SpinEngine.GemColor.RUBY:
 				counts[ATTACK] += size
 			SpinEngine.GemColor.SAPPHIRE:
 				counts[DEFENSE] += size
