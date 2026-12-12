@@ -293,6 +293,8 @@ func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
 func _on_stance_pressed(stance: String) -> void:
 	if _is_spinning:
 		return
+	if bool(_style_state.get("potion_armed", false)) and stance != SpinStyleResolver.RECOVERY:
+		return
 	_selected_stance = stance
 	_refresh_ui_state()
 
@@ -676,8 +678,9 @@ func _update_hud() -> void:
 
 func _refresh_ui_state() -> void:
 	_spin_button.disabled = _is_spinning or _selected_stance.is_empty() or _enemy_hp <= 0 or int(_player_state.hp) <= 0
-	for stance_button in _stance_buttons.values():
-		stance_button.disabled = _is_spinning
+	for stance in _stance_buttons:
+		var stance_button: Button = _stance_buttons[stance]
+		stance_button.disabled = _is_spinning or (bool(_style_state.get("potion_armed", false)) and stance != SpinStyleResolver.RECOVERY)
 	for stance in _stance_buttons:
 		var button: Button = _stance_buttons[stance]
 		var stance_fill := Color("#6d512f") if stance == _selected_stance else Color("#332b3b")
