@@ -18,7 +18,7 @@ func _run() -> void:
 	assert(screen._slot_reel_symbol_ids.size() == 6, "Each reel must keep a stable symbol strip while spinning")
 	assert(screen._effects_layer != null, "Match bursts must render on a viewport-level effects layer")
 	assert(screen._effects_layer.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Gem effects must not block touch input")
-	var original_cell_width := screen._reel_cell_size.x
+	var original_cell_width: float = float(screen._reel_cell_size.x)
 	screen._apply_responsive_layout(360.0)
 	assert(screen._reel_cell_size.x < original_cell_width, "Narrow phones must scale reel columns down")
 	assert(screen._reel_cell_size.x * 6.0 + 20.0 <= 336.1, "Six columns and their gaps must fit a 360px viewport")
