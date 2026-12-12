@@ -28,12 +28,12 @@ func _run() -> void:
 	assert(result.citrine_active, "Citrine remains active for later cascades")
 
 	result = SpinCombatResolver.resolve_cascade_step(
-		[_group(SpinEngine.GemColor.AMETHYST, 4)],
+		[_group(SpinEngine.GemColor.RUBY, 4)],
 		1,
 		state,
-		{"magic": 0.5}
+		{"physical": 0.5}
 	)
-	assert(result.magic_damage == 20, "Magic resistance reduces Amethyst damage")
+	assert(result.physical_damage == 20 and result.magic_damage == 0, "Ruby is the only Attack gem; magic gem damage is removed")
 
 	result = SpinCombatResolver.resolve_cascade_step(
 		[_group(SpinEngine.GemColor.EMERALD, 4)],
