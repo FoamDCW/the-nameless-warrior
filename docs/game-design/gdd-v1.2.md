@@ -56,7 +56,7 @@ The carry limit is at most 5 potions per encounter.
 
 ### Attack
 - Ruby Match 4+ contributions fill the Attack Stack when Attack is not selected.
-- When Attack is selected, its stored Stack combines with the current SPIN's Ruby/Amethyst contributions and is consumed; the Attack gauge then resets to zero.
+- When Attack is selected, its stored Stack combines with the current SPIN's Ruby contributions and is consumed; the Attack gauge then resets to zero.
 - Attack damage remains subject to the existing enemy resistance and cascade rules.
 
 ### Defense
