@@ -27,6 +27,7 @@ var _stance_group := ButtonGroup.new()
 var _selected_stance: String = ""
 var _style_state: Dictionary = SpinStyleTrialRules.create_state()
 var _stack_labels: Dictionary = {}
+var _stack_bars: Dictionary = {}
 var _potion_button: Button
 var _player_state: Dictionary = {}
 var _enemy_hp: int = STARTING_ENEMY_HP
@@ -204,6 +205,12 @@ func _build_ui() -> void:
 		var stack_label := _make_label("stack_" + stack_id, 13, Color("#d7c6a5"))
 		stack_panel.add_child(stack_label)
 		_stack_labels[stack_id] = stack_label
+		var stack_bar := ProgressBar.new()
+		stack_bar.name = "StackBar_" + stack_id
+		stack_bar.custom_minimum_size = Vector2(0, 10)
+		stack_bar.show_percentage = false
+		stack_panel.add_child(stack_bar)
+		_stack_bars[stack_id] = stack_bar
 	_potion_button = Button.new()
 	_potion_button.name = "PotionButton"
 	_potion_button.custom_minimum_size = Vector2(0, 46)
@@ -733,7 +740,10 @@ func _refresh_stack_hud() -> void:
 	var stacks: Dictionary = _style_state.get("stacks", {})
 	for stack_id in SpinStyleResolver.STACK_IDS:
 		var capacity := int(SpinStyleTrialConfig.STACK_CAPACITIES[stack_id])
-		_stack_labels[stack_id].text = Localizer.get_text("stack_" + stack_id) % [int(stacks.get(stack_id, 0)), capacity]
+		var current := int(stacks.get(stack_id, 0))
+		_stack_labels[stack_id].text = Localizer.get_text("stack_" + stack_id) % [current, capacity]
+		_stack_bars[stack_id].max_value = capacity
+		_stack_bars[stack_id].value = current
 
 func _set_locale(locale: String) -> void:
 	Localizer.set_locale(locale)
