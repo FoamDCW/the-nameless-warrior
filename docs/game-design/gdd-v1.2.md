@@ -11,7 +11,7 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 
 **CHOOSE STYLE → SPIN → MATCH → APPLY STYLE EFFECT → CASCADE → REWARD → PROGRESS → SPIN AGAIN**
 
-- The board is a 6×6 grid using five gem colors. Each SPIN generates a fresh random 6×6 result through six vertical slot reels.
+- The board is a 6×6 grid using four gem colors. Each SPIN generates a fresh random 6×6 result through six vertical slot reels.
 - Before each SPIN, the player selects one of three styles: **Attack**, **Defense**, or **Recovery**. A potion, when used, must be activated before SPIN.
 - The player presses one primary **SPIN** button. All six vertical reels accelerate downward together, maintain a steady continuous rotation with symbols changing as they pass the reel boundary, then decelerate smoothly and stop together with a synchronized landing to reveal a fresh random 6×6 result. The game then checks for qualifying matches, clears them, and applies gravity so gems above fall into empty spaces while new gems enter from the top. Cascades resolve automatically.
 - No manual gem dragging, manual rotation, real-time movement, jump, dodge, or quick/heavy attack controls.
@@ -34,16 +34,15 @@ A dark-fantasy gem-combat game for Android. The player progresses through hostil
 
 | Gem | Contribution for Match 4+ |
 |---|---|
-| Ruby | Attack Stack; contributes physical attack |
-| Amethyst | Attack Stack; contributes magic attack |
+| Ruby | Attack Stack; the sole Attack gem |
 | Sapphire | Defense Stack |
 | Emerald | Recovery Stack; enhances a potion's recovery effect, never direct HP healing |
-| Citrine | Separate Citrine Stack that enhances the currently selected style |
+| Citrine | Separate Enhance Stack that improves the currently selected style |
 
 - Match 3 has no gem-color effect and does not add to a style Stack.
 - Gems of a style that is not currently selected are banked in that style's Stack for later use.
 - Only the selected style's effect is applied during a SPIN. Non-selected style effects do not activate.
-- Attack uses Ruby and Amethyst contributions. Existing provisional base damage is 10 per activated gem before enemy resistance and cascade falloff; the selected Attack Stack combines stored and current Attack contributions.
+- Attack uses Ruby contributions only. Existing provisional base damage is 10 per activated gem before enemy resistance and cascade falloff; the selected Attack Stack combines stored and current Attack contributions.
 - Defense uses Sapphire contributions. Its final conversion to damage reduction is a balance parameter and must not be guessed.
 - Recovery uses a potion. Emerald contributes only to the potion's effectiveness; Emerald never heals HP by itself. Without a potion, Emerald has no recovery effect.
 - Shield, if produced by a separately approved effect, absorbs damage before HP and persists until consumed. Do not create Shield from Emerald overflow under this amended style model.
@@ -56,7 +55,7 @@ This section records the user's later approved design decisions and supersedes t
 The carry limit is at most 5 potions per encounter.
 
 ### Attack
-- Ruby and Amethyst Match 4+ contributions fill the Attack Stack when Attack is not selected.
+- Ruby Match 4+ contributions fill the Attack Stack when Attack is not selected.
 - When Attack is selected, its stored Stack combines with the current SPIN's Ruby/Amethyst contributions and is consumed; the Attack gauge then resets to zero.
 - Attack damage remains subject to the existing enemy resistance and cascade rules.
 
@@ -78,7 +77,7 @@ The carry limit is at most 5 potions per encounter.
 - A selected style uses all of its accumulated Stack plus the current SPIN contribution, then resets that style's gauge to zero.
 - All other style gauges persist when switching styles; changing the selected style never erases them.
 - Each gauge has a finite capacity. Any amount that would exceed capacity is lost rather than carried over.
-- Citrine has a separate Stack. It enhances the selected style's current effect; it is not an independent attack, defense or healing effect.
+- Citrine has a separate Enhance Stack. It improves the selected style's current effect; it is not an independent attack, defense or healing effect.
 - Exact capacities for all four gauges, Citrine's enhancement rate, Defense conversion and potion recovery parameters remain unresolved. Implement these as required configuration values; do not insert illustrative values into the live game.
 
 ## 6. Enemies and bosses
@@ -109,7 +108,7 @@ Bosses have three phases, changing at 70% and 30% HP. Phase transitions last app
 The first playable milestone must include:
 - Visible 6×6 board and one SPIN button.
 - Match detection and automatic cascade resolution.
-- All five gem colors and their approved style contributions.
+- All four gem colors and their approved style contributions.
 - Attack, Defense and Recovery style selection with separate Stack gauges.
 - Potion inventory and Recovery flow with the approved five-potion encounter limit.
 - Two or three enemy types and one boss.
