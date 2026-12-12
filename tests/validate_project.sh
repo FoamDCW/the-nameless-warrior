@@ -48,7 +48,9 @@ require_text scripts/spin/spin_style_resolver.gd "stack_capacity_not_configured"
 require_text scripts/spin/spin_style_trial_config.gd "TEMPORARY PLAYTEST VALUES ONLY"
 require_text scripts/spin/spin_game_screen.gd "StackGauges"
 require_text scripts/spin/spin_engine.gd "CITRINE = 3"
-require_text scripts/spin/spin_board_generator.gd "chosen = (x + y) % 4"
+require_text scripts/spin/spin_board_generator.gd "var remaining: Array[int] = [9, 9, 9, 9]"
+require_text scripts/spin/spin_board_generator.gd "static func _fill_balanced_board"
+require_text scripts/spin/spin_board_generator.gd "C-style distribution"
 if grep -ni "AMETHYST" scripts/spin/*.gd localization/ui_strings.json tests/validate_spin_engine.gd tests/validate_spin_style_resolver.gd tests/validate_spin_combat_resolver.gd tests/validate_spin_game_screen.gd docs/game-design/gdd-v1.2.md docs/architecture/data-contracts.md; then
   fail "Removed fifth gem type AMETHYST remains in active code, tests, or current design docs"
 fi
