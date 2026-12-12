@@ -10,11 +10,11 @@ func _make_board() -> Array:
 	for y in range(SpinEngine.BOARD_HEIGHT):
 		var row: Array[int] = []
 		for x in range(SpinEngine.BOARD_WIDTH):
-			row.append((x * 2 + y * 2 + 1) % 5)
+			row.append((x + y * 2) % 4)
 		board.append(row)
 	# Keep the first two columns controlled so only the intended Ruby group matches.
-	var first_column: Array[int] = [4, 1, 3, 0, 0, 0]
-	var second_column: Array[int] = [1, 2, 4, 3, 1, 2]
+	var first_column: Array[int] = [3, 1, 2, 0, 0, 0]
+	var second_column: Array[int] = [1, 2, 3, 1, 2, 3]
 	for y in range(SpinEngine.BOARD_HEIGHT):
 		board[y][0] = first_column[y]
 		board[y][1] = second_column[y]
@@ -62,6 +62,6 @@ func _make_no_match_board() -> Array:
 	for y in range(SpinEngine.BOARD_HEIGHT):
 		var row: Array[int] = []
 		for x in range(SpinEngine.BOARD_WIDTH):
-			row.append((x + y) % 5)
+			row.append((x + y * 2) % 4)
 		board.append(row)
 	return board
