@@ -79,11 +79,12 @@ static func resolve_spin(
 	# A Stack that reaches capacity during this SPIN is held full with Enhance
 	# for the following SPIN. It must not fire the ultimate in the same round.
 	var defer_for_next_spin := selected_becomes_full_this_spin and has_enhance
-	var ultimate_triggered := selected_was_full_before_spin and has_enhance and selected_has_effect
+	var defense_match_found := int(current[DEFENSE]) > 0
+	var ultimate_triggered := selected_was_full_before_spin and has_enhance and selected_has_effect and (selected_style != DEFENSE or defense_match_found)
 	# Recovery's potion is the base effect; Emerald Stack only enhances it.
 	# Enhance works with any usable partial Stack. A full Stack that was already
 	# full at SPIN start upgrades that activation to the style's ultimate.
-	var base_effect_usable := (selected_style == RECOVERY and potion_armed) or (selected_style != RECOVERY and selected_has_effect)
+	var base_effect_usable := (selected_style == RECOVERY and potion_armed) or (selected_style == DEFENSE and defense_match_found and selected_has_effect) or (selected_style == ATTACK and selected_has_effect)
 	var effect_usable := base_effect_usable and not defer_for_next_spin
 	var consumed_style_units := 0
 	var consumed_citrine_units := 0
