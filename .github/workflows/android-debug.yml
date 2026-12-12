@@ -12,6 +12,8 @@ on:
       - phase-1/board-generation-stance
       - phase-2/gem-board-scroll-and-combat-balance
       - phase-3/enemy-encounter-foundation
+      - phase-4/app-document-parity
+      - phase-5/experimental-style-stack-playtest
   workflow_dispatch:
 
 permissions:
@@ -85,6 +87,10 @@ jobs:
       - name: Run approved SPIN style resolver tests
         shell: bash
         run: bash tests/validate_spin_style_resolver.sh
+
+      - name: Run experimental Attack Defense Recovery Stack tests
+        shell: bash
+        run: bash tests/validate_spin_style_trial_rules.sh
 
       - name: Run enemy encounter resolver tests
         shell: bash

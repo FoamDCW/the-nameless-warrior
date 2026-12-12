@@ -1,0 +1,35 @@
+# Style / Stack Playtest Values v0.1
+
+**Status:** Temporary playtest configuration only. These values are not approved final balance and do not amend GDD v1.2b.
+
+This configuration exists solely to make Attack / Defense / Recovery and all four Stack gauges playable for user testing. If the playtest passes, these values will be reviewed and only then promoted into the live balance configuration.
+
+| Parameter | Temporary value |
+|---|---:|
+| Attack Stack capacity | 20 units |
+| Defense Stack capacity | 20 units |
+| Recovery Stack capacity | 20 units |
+| Citrine Stack capacity | 10 units |
+| Attack damage per consumed Attack unit | 10 |
+| Defense reduction per consumed Defense unit | 5% |
+| Defense reduction cap | 50% |
+| Potion base recovery | 30% max HP |
+| Recovery bonus per consumed Emerald unit | 2% max HP |
+| Citrine bonus per consumed Citrine unit | 2% |
+| Citrine bonus cap | 30% |
+
+## Implemented playtest behavior
+
+- Ruby and Amethyst contribute to Attack Stack.
+- Sapphire contributes to Defense Stack.
+- Emerald contributes to Recovery Stack and only enhances a potion.
+- Citrine contributes to its own Stack and enhances the selected style.
+- The selected style consumes its own stored + current units when its effect is usable; other gauges persist.
+- Overflow is discarded at the configured capacity.
+- A potion is armed before SPIN, only while Recovery is selected; max five per encounter and one per SPIN.
+- Recovery without a potion does not heal and does not consume Recovery/Citrine Stack.
+- Defense reduction applies to the next enemy attack only.
+
+## Promotion gate
+
+Do not copy these values into the approved GDD or final balance data until the user has tested the APK and explicitly accepts the results. Record feedback on: perceived Attack value, Defense survivability, potion usefulness, Stack pacing, Citrine impact, and whether any style feels mandatory or weak.

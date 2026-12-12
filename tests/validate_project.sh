@@ -19,8 +19,8 @@ for file in \
   docs/architecture/data-contracts.md docs/architecture/ui-localization.md \
   scripts/spin/spin_engine.gd scripts/spin/cascade_resolver.gd \
   scripts/spin/spin_board_generator.gd scripts/spin/spin_combat_resolver.gd \
-  scripts/spin/spin_stance_resolver.gd scripts/spin/spin_style_resolver.gd scripts/spin/enemy_encounter_resolver.gd \
-  tests/validate_spin_style_resolver.gd tests/validate_spin_style_resolver.sh tests/validate_enemy_encounter_resolver.gd tests/validate_enemy_encounter_resolver.sh \
+  scripts/spin/spin_stance_resolver.gd scripts/spin/spin_style_resolver.gd scripts/spin/spin_style_trial_config.gd scripts/spin/spin_style_trial_rules.gd scripts/spin/enemy_encounter_resolver.gd \
+  tests/validate_spin_style_resolver.gd tests/validate_spin_style_resolver.sh tests/validate_spin_style_trial_rules.gd tests/validate_spin_style_trial_rules.sh tests/validate_enemy_encounter_resolver.gd tests/validate_enemy_encounter_resolver.sh \
   tests/validate_spin_game_screen.gd tests/validate_spin_game_screen.sh \
   tests/validate_local_save_service.gd tests/validate_local_save_service.sh; do
   require_file "$file"
@@ -45,6 +45,9 @@ require_text docs/game-design/gdd-v1.2.md "CHOOSE STYLE → SPIN → MATCH → A
 require_text docs/game-design/gdd-v1.2.md "Attack / Defense / Recovery"
 require_text docs/game-design/gdd-v1.2.md "at most 5 potions per encounter"
 require_text scripts/spin/spin_style_resolver.gd "stack_capacity_not_configured"
+require_text scripts/spin/spin_style_trial_config.gd "TEMPORARY PLAYTEST VALUES ONLY"
+require_text scripts/spin/spin_game_screen.gd "StackGauges"
+require_text scripts/spin/spin_game_screen.gd "SpinStyleTrialRules.resolve"
 require_text docs/game-design/gdd-v1.2.md "Visible 6×6 board and one SPIN button."
 require_text docs/architecture/data-contracts.md "approved GDD v1.2"
 require_text docs/architecture/technical-architecture.md "sole gameplay authority"
